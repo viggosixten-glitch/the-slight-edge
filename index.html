@@ -523,7 +523,7 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:14px;transition:backg
 .camx{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px))}
 .bwnum{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:800;letter-spacing:-.03em;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1}
 .bwnum{gap:.35em}.bwnum .led{height:var(--lh);width:auto;max-width:calc(100% - 2.2em);overflow:visible;flex:none}
-.ledoff rect{fill:rgba(245,244,247,.07)}.ledon rect{fill:#F5F4F7}
+.ledoff rect{fill:rgba(245,244,247,.07)}.ledon rect,.ledon circle{fill:#F5F4F7}
 .ledkg{font-weight:700;color:var(--mu);align-self:flex-end;margin-bottom:.9em;letter-spacing:0;font-variant-numeric:normal}
 .cam svg.fig .p,.cam svg.fig .deco,.cam svg.fig .floor{vector-effect:non-scaling-stroke}
 .bwnum input{width:86%;background:transparent;border:0;color:var(--tx);font:inherit;text-align:center;outline:none;padding:0}
@@ -1391,6 +1391,9 @@ html.kbd .bs{padding-bottom:16px}
 #wk .wkpill{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,calc(100% + 60px));display:flex;align-items:center;gap:9px;height:46px;padding:0 20px 0 16px;border-radius:999px;background:#08080B;color:#F5F4F7;font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap;max-width:calc(100vw - 40px);box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:auto;transition:transform .45s cubic-bezier(.32,.72,0,1)}
 #wk.min .wkpill{transform:translate(-50%,0)}
 #wk .wkpill i{flex:none;width:9px;height:9px;border-radius:50%}
+#wk .wkpill{padding:0 6px 0 6px;gap:0}
+#wk .wkpill .wkx{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#FF3B30;color:#fff;margin-right:8px}
+#wk .wkpill .wkpo{display:flex;align-items:center;gap:9px;height:46px;padding:0 14px 0 4px;color:inherit;font:inherit;min-width:0}
 #wk .wkpill span{overflow:hidden;text-overflow:ellipsis}
 input.obtw,textarea.obtw{color:#fff!important;-webkit-text-fill-color:#fff!important;transition:color .5s,-webkit-text-fill-color .5s}
 input.obtg,textarea.obtg{color:rgba(235,235,245,.3)!important;-webkit-text-fill-color:rgba(235,235,245,.3)!important}
@@ -3480,12 +3483,34 @@ const bwLatest=()=>{const ks=Object.keys(G.bw).sort(),t=today();return G.bw[t]!=
 const SEG={a:[8,0,34,9],b:[41,8,9,34],c:[41,48,9,34],d:[8,81,34,9],e:[0,48,9,34],f:[0,8,9,34],g:[8,40.5,34,9]};
 const SEGD={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg','-':'g'};
 const BW_LED=[146,559,49,19];
+/* Vikten i prickar längs siffrornas form (högupplöst: ~11 prickar på höjden), alltid en decimal */
+const DOTG=(()=>{const A=(cx,cy,r,a0,a1,ry)=>{const p=[],n=48;for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;p.push([cx+r*Math.cos(a),cy+(ry||r)*Math.sin(a)])}return p},
+  L=(x0,y0,x1,y1)=>[[x0,y0],[x1,y1]],Q=(x0,y0,cx,cy,x1,y1)=>{const p=[];for(let i=0;i<=40;i++){const t=i/40,u=1-t;p.push([u*u*x0+2*u*t*cx+t*t*x1,u*u*y0+2*u*t*cy+t*t*y1])}return p},
+  six=[A(20,50,20,0,360),Q(0,50,0,4,34,2)],
+  G={'0':[L(0,20,0,50),A(20,50,20,180,0),L(40,50,40,20),A(20,20,20,0,-180)],
+    '1':[L(8,12,21,0),L(21,0,21,70),L(8,70,34,70)],
+    '2':[A(20,20,20,200,390),L(37.3,30,0,70),L(0,70,40,70)],
+    '3':[A(20,17,17,200,450),A(20,52,18,-90,160)],
+    '4':[L(30,70,30,0),L(30,0,0,48),L(0,48,40,48)],
+    '5':[L(38,1,3,1),L(3,1,3,38),A(20,49,19,-150,140)],
+    '6':six,'9':six.map(st=>st.map(([x,y])=>[40-x,70-y])),
+    '7':[L(0,1,40,1),L(40,1,14,70)],
+    '8':[A(20,16,16,0,360),A(20,51,19,-90,270)],
+    '-':[L(8,35,32,35)]},D=7,out={};
+  /* jämnt fördelade prickar längs varje streck; prickar som hamnar för nära en annan (där streck möts) tas bort */
+  for(const k in G){const dots=[];const add=(x,y)=>{if(!dots.some(([u,v])=>Math.hypot(u-x,v-y)<D*.8))dots.push([x,y])};
+    G[k].forEach(st=>{const seg=[];let T=0;for(let i=1;i<st.length;i++){const l=Math.hypot(st[i][0]-st[i-1][0],st[i][1]-st[i-1][1]);seg.push(l);T+=l}
+      const n=Math.max(1,Math.round(T/D)),sp=T/n;let i=0,base=0;
+      for(let j=0;j<=n;j++){const d=Math.min(T,j*sp);while(i<seg.length-1&&base+seg[i]<d){base+=seg[i];i++}
+        const t=seg[i]?(d-base)/seg[i]:0,[x0,y0]=st[i],[x1,y1]=st[i+1];add(x0+(x1-x0)*t,y0+(y1-y0)*t)}});out[k]=dots}
+  return out})();
+const fmtW1=v=>(Math.round((+v||0)*10)/10).toFixed(1);
 function ledSVG(v,box){
-  const [bx,by,bw,bh]=box||BW_LED,str=v==null?'--.-':fmtW(v).replace(',','.');let x=0,on='',off='';
+  const [bx,by,bw,bh]=box||BW_LED,str=v==null?'--.-':fmtW1(v),r=2.7;let x=0,on='';
   for(const ch of str){
-    if(ch==='.'){on+=`<rect x="${x-4}" y="80" width="10" height="10" rx="3"/>`;x+=12;continue}
-    const lit=SEGD[ch]||'';Object.keys(SEG).forEach(k=>{const [sx,sy,w,h]=SEG[k],r=`<rect x="${x+sx}" y="${sy}" width="${w}" height="${h}" rx="4.5"/>`;if(lit.includes(k))on+=r;else off+=r});x+=64}
-  return `<svg class="ledf" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="-6 -2 ${x-2} 94" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g transform="skewX(-7)"><g class="ledoff">${off}</g><g class="ledon">${on}</g></g></svg>`;
+    if(ch==='.'){on+=`<circle cx="${x+3}" cy="70" r="${r}"/>`;x+=12;continue}
+    const g=DOTG[ch];if(g)g.forEach(([px,py])=>{on+=`<circle cx="${(x+px).toFixed(1)}" cy="${py.toFixed(1)}" r="${r}"/>`});x+=54}
+  return `<svg class="ledf" x="${bx}" y="${by}" width="${bw}" height="${bh}" viewBox="${-r-1} ${-r-1} ${x-14+2*r+2} ${70+2*r+2}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g class="ledon">${on}</g></svg>`;
 }
 const bwDispSVG=bw=>`<rect class="p" x="142" y="555" width="76" height="27" rx="8"/><g class="scr">${ledSVG(bw)}<text class="kgt" x="197" y="576">kg</text></g>`;
 function bwTV(h){
@@ -3509,18 +3534,20 @@ function bwOpen(g){
   C.chH=Math.max(150,Math.round(320*Math.max(120,ch-64)/Math.max(200,cw-32)));
   const u=document.createElement('div');u.className='camui';
   u.innerHTML=`<button class="gback ic camx" aria-label="Tillbaka">${CHEV}</button>
-    ${v==null?`<div class="bwnum" style="left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${dh}px;font-size:${Math.round(dh*.4)}px"><input id="bwi" inputmode="decimal" placeholder="75,0" aria-label="Din vikt i kg" enterkeyhint="done"></div>`:''}
-    <div class="rul vrul" data-rul="bwv" style="left:${rx0}px;width:${Math.max(36,rx1-rx0)}px;top:${y0+dh*.12}px;height:${dh*.76}px;${v!=null?'':'display:none'}" aria-label="Vikt"></div>
+    <div class="bwzone" style="position:absolute;pointer-events:none;left:${x0-10}px;top:${y0-10}px;width:${Math.max(x1,rx0+Math.max(36,rx1-rx0))-x0+20}px;height:${dh+20}px"></div>
+    <div class="rul vrul" data-rul="bwv" style="left:${rx0}px;width:${Math.max(36,rx1-rx0)}px;top:${y0+dh*.12}px;height:${dh*.76}px" aria-label="Vikt"></div>
     <div class="bwtv" style="top:${ct}px;height:${ch}px">${bwTV(C.chH)}</div>`;
   cam.appendChild(u);C.ui=u;
-  const setNum=x=>{const s=cl.querySelector('[data-part="vikt"] svg.ledf');if(s)s.outerHTML=ledSVG(x)};C.setNum=setNum;
+  /* Zonen guiden visar i vågen: pilen, siffrorna och linjalen (allt man behöver trycka på) */
+  {const z=u.querySelector('.bwzone'),a=u.querySelector('.camx').getBoundingClientRect(),rv=u.querySelector('.vrul').getBoundingClientRect(),
+     L=Math.min(a.left,x0)-8,T=Math.min(a.top,y0)-8,Rr=Math.max(x1,rv.right)+8,B=Math.max(y0+dh,rv.bottom)+8;
+   Object.assign(z.style,{left:L+'px',top:T+'px',width:(Rr-L)+'px',height:(B-T)+'px'})}
+  /* Siffrorna ritas om högst en gång per bildruta, även när linjalen passerar många steg i ett svep */
+  let nRaf=0,nVal=null;const setNum=x=>{nVal=x;if(nRaf)return;nRaf=requestAnimationFrame(()=>{nRaf=0;const s=cl.querySelector('[data-part="vikt"] svg.ledf');if(s)s.outerHTML=ledSVG(nVal)})};C.setNum=setNum;
   const vr=u.querySelector('.vrul');
-  const mount=val=>{vr.style.display='';C.rul=mkRuler(vr,{vert:true,value:val,step:.1,min:30,max:250,major:10,sp:8,acc:'#F5F4F7',fmt:x=>String(Math.round(x)),onChange:setNum,onEnd:bwAuto})};
-  if(v!=null)mount(v);
-  else{const inp=u.querySelector('#bwi');const ok=()=>{const x=num(inp.value);if(!(x>=30&&x<=250)){gToast('Skriv vikten i kg, t.ex. 83,25');return}
-      G.bw[today()]=Math.round(x*100)/100;gsave();renderGym();const f=document.querySelector('#gym svg.fig');if(f)f.style.visibility='hidden';
-      inp.parentNode.remove();setNum(x);mount(x);u.querySelector('.bwtv').innerHTML=bwTV(C.chH)};
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}})}
+  /* Ingen vikt än: linjalen börjar på 0,0 kg och man rullar fram sin vikt som vanligt */
+  C.rul=mkRuler(vr,{vert:true,value:v!=null?v:0,step:.1,min:0,max:250,major:10,sp:8,acc:'#F5F4F7',fmt:x=>String(Math.round(x)),onChange:setNum,onEnd:bwAuto});
+  if(v==null)setNum(0);
   u.querySelector('.camx').onclick=bwClose;
   /* Tillbaka: svep från vänsterkanten eller nedåt från toppen */
   let gs=null;
@@ -3531,14 +3558,14 @@ function bwOpen(g){
   cl.animate([C.R0,C.R1],{duration:640,easing:CAM_E,fill:'forwards'}).onfinish=()=>{if(ui.bwc===C&&!C.closing)camSharp(C,true)};
   C.lines.forEach(x=>x.animate([{strokeWidth:'2.6'},{strokeWidth:'1.7'}],{duration:640,easing:CAM_E,fill:'forwards'}));
   C.others.forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}));
-  u.querySelectorAll('.camx,.vrul,.bwnum').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:280,delay:460,easing:'ease-out',fill:'backwards'}));
+  u.querySelectorAll('.camx,.vrul').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:280,delay:460,easing:'ease-out',fill:'backwards'}));
   /* Diagrammet slås på som en gammal tv: en ljus linje som öppnar sig */
   u.querySelector('.bwtv').animate([{transform:'scale(0,.006)',filter:'brightness(4)',opacity:1},{transform:'scale(1,.006)',filter:'brightness(3)',offset:.4},{transform:'scale(1,1)',filter:'brightness(1)'}],{duration:440,delay:520,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'});
   setTimeout(()=>{gBusy=false},660);
 }
 /* Sparar direkt när linjalen släpps, och visar en tillfällig Ångra */
 function bwAuto(x){
-  const C=ui.bwc,t=today(),prev=G.bw[t];x=Math.round(x*100)/100;if(prev===x)return;
+  const C=ui.bwc,t=today(),prev=G.bw[t];x=Math.round(x*100)/100;if(prev===x||x<20)return;
   G.bw[t]=x;gsave();renderGym();if(C){const f=document.querySelector('#gym svg.fig');if(f)f.style.visibility='hidden';const tv=C.ui.querySelector('.bwtv');if(tv)tv.innerHTML=bwTV(C.chH)}
   bubble('Sparad',{action:()=>{if(prev==null)delete G.bw[t];else G.bw[t]=prev;gsave();renderGym();const D=ui.bwc;
     if(D){const f=document.querySelector('#gym svg.fig');if(f)f.style.visibility='hidden';const b=bwLatest();if(b!=null){if(D.rul)D.rul.set(b,true);D.setNum(b)}const tv=D.ui.querySelector('.bwtv');if(tv)tv.innerHTML=bwTV(D.chH)}},label:'Ångra',key:'undo'});
@@ -3558,7 +3585,7 @@ function bwClose(){
   const fin=()=>{camEnd(C);ui.bwc=null;const g=document.querySelector('#gym [data-part="vikt"]');if(g)gOn(g,false);gBusy=false};
   if(RM()){fin();return}
   const u=C.ui,RE='cubic-bezier(1,0,.68,.28)';
-  u.querySelectorAll('.camx,.vrul,.bwnum').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}));
+  u.querySelectorAll('.camx,.vrul').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}));
   u.querySelector('.bwtv').animate([{transform:'scale(1,1)',filter:'brightness(1)',opacity:1},{transform:'scale(1,.006)',filter:'brightness(3)',opacity:1,offset:.55},{transform:'scale(0,.006)',filter:'brightness(4)',opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
   C.others.forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:320,delay:420,fill:'both'}));
   C.lines.forEach(x=>x.animate([{strokeWidth:'1.7'},{strokeWidth:'2.6'}],{duration:620,delay:120,easing:RE,fill:'both'}));
@@ -5552,7 +5579,9 @@ const OB_STEPS=[
  {sec:'gym',sel:'#gym svg.fig',t:'Tryck på en muskel',p:'Vilken som helst. Varje muskelgrupp har sina egna övningar.',pad:4,wait:()=>!!obQ('#gv')||!!ui.bwc},
  {sec:'gym',sel:'#gv [data-g="addex"]',t:'Dina övningar',p:'Här lägger du till övningar. Vikt och reps rullar du fram, och när första setet når 8 reps föreslår appen tyngre vikt.',next:1,skip:()=>!obQ('#gv [data-g="addex"]')},
  {sec:'gym',sel:'#gv .gback',t:'Tillbaka',p:'Tryck på Tillbaka.',skip:()=>!obQ('#gv'),wait:()=>!obQ('#gv')},
- {sec:'gym',sel:'#gym [data-part="vikt"]',t:'Vågen',p:'Tryck på vågen och skriv in din vikt. Nästa gång rullar du bara fram den.',pause:()=>obBusy()||((!!ui.bwc||!!obQ('#gv'))&&!(G.bw||{})[today()]),init:f=>{f.v=(G.bw||{})[today()]},watch:f=>{if(ui.bwc)f.op=1},wait:f=>{const v=(G.bw||{})[today()];return v!=null&&(v!==f.v||!!f.op)}},
+ {sec:'gym',sel:'#gym [data-part="vikt"]',t:'Vågen',p:'Tryck på vågen för att väga dig.',allow:'.cam',pause:()=>obBusy()||!!obQ('#gv')||(!!ui.bwc&&!!ui.bwc.closing),
+   sub:{when:()=>!!ui.bwc&&!ui.bwc.closing,sel:'.cam .bwzone',t:'Din vikt',p:'Rulla för att ställa in din vikt. Tryck på pilen uppe till vänster när du är klar.'},
+   watch:f=>{if(ui.bwc)f.op=1},wait:f=>!!f.op&&!ui.bwc&&(G.bw||{})[today()]!=null},
  {sec:'gym',sel:'.cam .camx,#gv .gback',t:'Sparad',p:'Tryck på pilen för att gå tillbaka.',skip:()=>!ui.bwc&&!obQ('#gv'),wait:()=>!ui.bwc&&!obQ('#gv')},
  {sec:'gym',sel:'#gym .gdt.td',block:1,pad:6,t:'Dagens pass',p:'Pluppen längst till höger högst upp är idag. Tryck på den när du har tränat, så blir den blå, passet loggas och Gym i Habits fylls i.',next:1,skip:()=>!obQ('#gym .gdt.td')},
  {sec:'gym',sel:'.pager [data-page="1"]',page:1,t:'Habits',p:'Tryck på det lila pillret som lyser.',wait:()=>ui.page===1},
@@ -5643,7 +5672,7 @@ function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div')
     <div class="wksc"></div><svg class="wkdim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="wkring"></div><div class="wkblk"></div>
     <div class="wkp"><div class="wkt"><button class="bk" aria-label="Tillbaka" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Hoppa över</button></div>
       <div class="wkc"></div><div class="wkb"><button class="go">Fortsätt</button></div></div><div class="wksafe"></div>
-    <button class="wkpill" aria-label="Visa guiden igen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button>`;
+    <div class="wkpill"><button class="wkx" aria-label="Avsluta guiden"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="wkpo" aria-label="Visa guiden igen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button></div>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
   o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn&&!OB_STEPS[j].q)j--;obGo(Math.max(0,j),-1)};
@@ -5651,7 +5680,8 @@ function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div')
     if(OB.fsKey==='install'){obGo(0);return}
     if(OB.st&&OB.st.fs==='end'){obEnd();return}obNext()};
   o.querySelector('.wkc').onclick=()=>{const n=o.querySelector('.wkc').lastElementChild;if(n&&n.dataset.c){vib(6);n.classList.toggle('cmp');obFit()}};
-  o.querySelector('.wkpill').onclick=()=>{vib(6);obMin(false)};
+  o.querySelector('.wkpill .wkpo').onclick=()=>{vib(6);obMin(false)};
+  o.querySelector('.wkpill .wkx').onclick=()=>{vib(8);obEnd()};
   /* svep i panelen = nästa/förra helskärm */
   let sx=null;const pnl=o.querySelector('.wkp');pnl.addEventListener('pointerdown',e=>{sx={x:e.clientX,y:e.clientY}});
   pnl.addEventListener('pointerup',e=>{if(!sx||!OB||!OB.st||!OB.st.fs)return sx=null;const dx=e.clientX-sx.x,dy=e.clientY-sx.y;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?obNext():o.querySelector('.bk').click()}});
@@ -5698,7 +5728,8 @@ function obGo(i,dir){
 /* Panelen växer om texten inte får plats, och krymper när det inte finns någon knapp */
 /* Regel: --wph är panelens höjd UTAN skärmens säkra zoner (notch/hemindikator). CSS lägger till rätt zon beroende på om panelen
    ligger nederst eller överst, så ett lägesbyte kan aldrig äta upp textens plats. */
-function obSafe(){const p=obQ('#wk .wksafe');if(!p)return{t:0,b:0};const c=getComputedStyle(p);return{t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0}}
+let obSafeC=null;addEventListener('resize',()=>{obSafeC=null});addEventListener('orientationchange',()=>{obSafeC=null});
+function obSafe(){if(obSafeC)return obSafeC;const p=obQ('#wk .wksafe');if(!p)return{t:0,b:0};const c=getComputedStyle(p);return obSafeC={t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0}}
 function obFit(){const o=obRoot(),pn=o.querySelector('.wkp'),box=o.querySelector('.wkc'),n=box.lastElementChild;if(!n)return;
   n.style.bottom='auto';n.style.overflow='visible';const need=n.scrollHeight;n.style.bottom='';n.style.overflow='';
   const sf=obSafe(),cs=getComputedStyle(pn),btn=o.querySelector('.wkb .go').style.display!=='none',base=(btn?Math.min(300,Math.max(250,innerHeight*.34)):170)-sf.b;
@@ -5769,6 +5800,7 @@ document.addEventListener('pointerdown',e=>{
   const t=e.target;if(!t||!t.closest||t.closest('#wk .wkp,#wk .wkpill,#wk .wkblk,.bso,.cm,.gchoice'))return;
   const el=obEl(OB.st);if(el&&el.contains(t))return;
   if(OB.st.q&&t.closest('#qo'))return;
+  if(OB.st.allow&&t.closest(OB.st.allow))return;
   obTap={x:e.clientX,y:e.clientY,t:performance.now(),id:OB.id}},true);
 /* Regel: guiden krymper vid ett rent tryck utanför panelen, eller när man har scrollat minst en hel skärmhöjd. Ett litet svep gör ingenting. */
 let obTap=null;
@@ -5798,6 +5830,7 @@ function obCovered(el){const r=el.getBoundingClientRect(),l=Math.max(0,r.left),t
   if(rr-l<4||b-t<4)return false;const top=document.elementsFromPoint((l+rr)/2,(t+b)/2).find(n=>!n.closest('#wk'));
   return !!top&&!el.contains(top)&&!top.contains(el)}
 function obExitCheck(st,now){
+  if(now-(OB.exC||0)<180)return;OB.exC=now;   /* räcker 5 ggr/s; elementsFromPoint varje bildruta laggar */
   let want=null;const el=obEl0(st);
   if(el&&!st.q&&!OB.subOn&&obCovered(el))want=OB_EXIT.find(x=>{try{if(!x.when())return false}catch(e){return false}const b=obQ(x.sel);return !!b&&!el.contains(b)})||null;
   if(want!==OB.exW){OB.exW=want;OB.exT=now}
