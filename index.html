@@ -5531,14 +5531,13 @@ const OB_STEPS=[
  {sec:'edge',cur:'Din edge',t:'Här tar du din edge',p:'Varje dag svarar du på frågorna och bockar av dina tre saker. Här ser du också resan och ekonomin.'},
  {sec:'edge',sel:'#app .hero',t:'Det som driver dig',p:'Här visas något du drömmer om, med dagens citat. En resa, något du vill ha, den du vill bli. Exempelbilden ligger kvar tills du lägger in egna med + uppe till höger.',btn:1,
    init:f=>{f.n=imgList().length},wait:f=>imgList().length>f.n},
- {sec:'edge',sel:'#app .hero',t:'Dagens frågor',p:'Fyra korta frågor som öppnas av sig själva varje morgon. Det tar ett par minuter, och för varje fråga står det här varför den finns.',next:1,skip:()=>answered(today())},
- {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:'Dagens frågor',p:'',skip:()=>answered(today()),init:()=>{if(!obQ('#qo')&&!answered(today()))openQ()},wait:()=>!obQ('#qo')},
+ {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:'Dagens frågor',p:'',init:()=>{const q=obQ('#qo');if(!q||(typeof qs!=='undefined'&&qs&&qs.t!==today()))openQ()},wait:()=>!obQ('#qo')},
  {sec:'edge',sel:'#ring',t:()=>answered(today())?'Halva dagens edge':'Ringen',
    p:()=>`Svaren ${answered(today())?'fyllde':'fyller'} vänster halva av ringen: +0,5 %. Tre klara saker fyller höger halva och ger hela 1 %. Ingenting alls: −1 %. Gör den viktigaste först, så är dagen vunnen även om resten spricker.`,next:1},
  {sec:'edge',sel:()=>obQ('#app .swipe:not(.tom)>.habit:not(.done)'),t:'Bocka av',p:'Dina tre saker ligger i Att göra. Tryck på en när den är klar.',skip:()=>!obQ('#app .swipe:not(.tom)>.habit:not(.done)'),init:f=>{f.d=doneCount(today())},wait:f=>doneCount(today())>f.d},
  {sec:'edge',sel:'#remh .rbtn',t:'Lägg till',p:'Dyker något nytt upp under dagen? Tryck på +.',init:f=>{f.n=S.rem.length},wait:f=>{if(S.rem.length>f.n){OB.g.nid=S.rem[0].id;return true}}},
  {sec:'edge',sel:obRow,t:'Håll in för att ändra',p:'Håll kvar fingret tills den vita linjen har gått runt. Så ändrar du saker i hela appen.',skip:()=>!obRow(),init:f=>{f.cm=0},watch:f=>{if(obQ('.cm'))f.cm=1},wait:f=>f.cm&&!obQ('.cm')},
- {sec:'edge',sel:obRow,t:'Svep för att ta bort',p:'Dra raden åt vänster.',skip:()=>!obRow(),init:f=>{f.n=S.rem.length},wait:f=>S.rem.length<f.n},
+ {sec:'edge',sel:()=>{const r=obRow();return r&&r.parentNode},t:'Svep för att ta bort',p:'Dra raden åt vänster och tryck på Ta bort.',skip:()=>!obRow(),init:f=>{f.n=S.rem.length},wait:f=>S.rem.length<f.n},
  {sec:'edge',sel:'.bubw .bub button',t:'Ångra',p:'Ångrade du dig? Tryck på Ångra innan den försvinner. Det går överallt där man tar bort något.',pad:5,skip:()=>!obQ('.bubw .bub button'),wait:()=>!obQ('.bubw .bub button')},
  {sec:'edge',sel:'#app .tomh',t:'Imorgon',p:'Skriv morgondagens saker på kvällen med +. Klockan 04:00 hamnar de bland dagens tre. I en sömnstudie somnade de som skrev en att göra-lista före läggdags ungefär nio minuter snabbare.',src:'Scullin m.fl. (2018), Journal of Experimental Psychology: General',next:1},
  {sec:'edge',sel:'#jcard',t:'Resan',p:'Din kurva mot de tre vägarna: grön 1 %, vit 0,5 % och röd −1 % om dagen. Tryck på en dag för att se den.',next:1},
@@ -5553,7 +5552,7 @@ const OB_STEPS=[
  {sec:'gym',sel:'#gym svg.fig',t:'Tryck på en muskel',p:'Vilken som helst. Varje muskelgrupp har sina egna övningar.',pad:4,wait:()=>!!obQ('#gv')||!!ui.bwc},
  {sec:'gym',sel:'#gv [data-g="addex"]',t:'Dina övningar',p:'Här lägger du till övningar. Vikt och reps rullar du fram, och när första setet når 8 reps föreslår appen tyngre vikt.',next:1,skip:()=>!obQ('#gv [data-g="addex"]')},
  {sec:'gym',sel:'#gv .gback',t:'Tillbaka',p:'Tryck på Tillbaka.',skip:()=>!obQ('#gv'),wait:()=>!obQ('#gv')},
- {sec:'gym',sel:'#gym [data-part="vikt"]',t:'Vågen',p:'Tryck på vågen och skriv in din vikt. Nästa gång rullar du bara fram den.',pause:()=>obBusy()||((!!ui.bwc||!!obQ('#gv'))&&!(G.bw||{})[today()]),init:f=>{f.v=(G.bw||{})[today()]},wait:f=>(G.bw||{})[today()]!=null&&(G.bw||{})[today()]!==f.v},
+ {sec:'gym',sel:'#gym [data-part="vikt"]',t:'Vågen',p:'Tryck på vågen och skriv in din vikt. Nästa gång rullar du bara fram den.',pause:()=>obBusy()||((!!ui.bwc||!!obQ('#gv'))&&!(G.bw||{})[today()]),init:f=>{f.v=(G.bw||{})[today()]},watch:f=>{if(ui.bwc)f.op=1},wait:f=>{const v=(G.bw||{})[today()];return v!=null&&(v!==f.v||!!f.op)}},
  {sec:'gym',sel:'.cam .camx,#gv .gback',t:'Sparad',p:'Tryck på pilen för att gå tillbaka.',skip:()=>!ui.bwc&&!obQ('#gv'),wait:()=>!ui.bwc&&!obQ('#gv')},
  {sec:'gym',sel:'#gym .gdt.td',block:1,pad:6,t:'Dagens pass',p:'Pluppen längst till höger högst upp är idag. Tryck på den när du har tränat, så blir den blå, passet loggas och Gym i Habits fylls i.',next:1,skip:()=>!obQ('#gym .gdt.td')},
  {sec:'gym',sel:'.pager [data-page="1"]',page:1,t:'Habits',p:'Tryck på det lila pillret som lyser.',wait:()=>ui.page===1},
@@ -5647,7 +5646,7 @@ function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div')
     <button class="wkpill" aria-label="Visa guiden igen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
-  o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn)j--;obGo(Math.max(0,j),-1)};
+  o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn&&!OB_STEPS[j].q)j--;obGo(Math.max(0,j),-1)};
   o.querySelector('.go').onclick=()=>{if(!OB)return;vib(6);obTypeStop();
     if(OB.fsKey==='install'){obGo(0);return}
     if(OB.st&&OB.st.fs==='end'){obEnd();return}obNext()};
@@ -5686,7 +5685,7 @@ function obGo(i,dir){
   if(!OB)return;const st=OB_STEPS[i];if(!st){obEnd();return}
   OB.timers.forEach(clearTimeout);OB.timers=[];OB.id++;cancelAnimationFrame(OB.raf);
   if(!st.fs){let sk=false;try{sk=!!(st.skip&&st.skip())}catch(e){sk=true}if(sk){obGo(i+(dir<0?-1:1),dir);return}}
-  OB.i=i;OB.st=st;OB.f={};OB.done=false;OB.sc=0;OB.lk='';OB.t0=performance.now();OB.qstep=-1;OB.subOn=false;
+  OB.i=i;OB.st=st;OB.f={};OB.done=false;OB.sc=0;OB.lk='';OB.t0=performance.now();OB.qstep=-1;OB.subOn=false;OB.ex=null;OB.exW=null;OB.exEl=null;obMinBase();
   if(OB.glow){OB.glow.classList.remove('wkglow');OB.glow=null}
   const o=obRoot();o.querySelectorAll('.wkcur').forEach(x=>x.remove());OB.cur=0;o.classList.remove('cur');
   o.querySelector('.bk').hidden=i===0;
@@ -5760,18 +5759,51 @@ function obShowApp(st,dir){
   OB.raf=requestAnimationFrame(obTick);
 }
 function obAppButtons(){const st=OB.st;if(!st||st.fs)return;
-  if(OB.subOn||(st.q&&obQ('#qo'))){obButtons({hide:true});return}
+  if(OB.subOn||OB.ex||(st.q&&obQ('#qo'))){obButtons({hide:true});return}
   obButtons(st.next||st.btn||!st.wait?{go:'Fortsätt'}:{hide:true})}
 /* Tryck utanför panelen: guiden krymper till en liten pill nederst. Tryck på pillen för att fortsätta där du var. */
-function obMin(on){if(!OB)return;const o=obRoot();OB.min=!!on;o.classList.toggle('min',OB.min);OB.lk='';OB.sc=0;
+function obMin(on){if(!OB)return;const o=obRoot();OB.min=!!on;o.classList.toggle('min',OB.min);OB.lk='';OB.sc=0;if(!on){quiet(900);obMinBase()}
   if(!on&&OB.st&&!OB.st.fs&&PG[OB.st.sec]!=null&&ui.page!==PG[OB.st.sec])goPage(PG[OB.st.sec])}
 document.addEventListener('pointerdown',e=>{
   if(!OB||OB.min||!OB.st||OB.st.fs||OB.cur||OB.kb)return;const o=obQ('#wk');if(!o||o.classList.contains('paused'))return;
   const t=e.target;if(!t||!t.closest||t.closest('#wk .wkp,#wk .wkpill,#wk .wkblk,.bso,.cm,.gchoice'))return;
   const el=obEl(OB.st);if(el&&el.contains(t))return;
   if(OB.st.q&&t.closest('#qo'))return;
-  obMin(true)},true);
-function obEl(st){const s0=OB&&OB.subOn&&st.sub&&st.sub.sel?st.sub.sel:st.sel;let s=null;try{s=typeof s0==='function'?s0():obQ(s0)}catch(e){}return s&&s.isConnected?s:null}
+  obTap={x:e.clientX,y:e.clientY,t:performance.now(),id:OB.id}},true);
+/* Regel: guiden krymper vid ett rent tryck utanför panelen, eller när man har scrollat minst en hel skärmhöjd. Ett litet svep gör ingenting. */
+let obTap=null;
+document.addEventListener('pointermove',e=>{if(obTap&&Math.hypot(e.clientX-obTap.x,e.clientY-obTap.y)>10)obTap=null},true);
+document.addEventListener('pointercancel',()=>{obTap=null},true);
+document.addEventListener('pointerup',e=>{const p=obTap;obTap=null;if(!p||!OB||OB.min||OB.id!==p.id||OB.kb)return;
+  /* trycket kan vara det som för guiden vidare (t.ex. Ta bort bredvid raden): vänta och se innan den krymper */
+  if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<=10&&performance.now()-p.t<500)setTimeout(()=>{if(OB&&OB.id===p.id&&!OB.done&&!OB.min&&!OB.kb)obMin(true)},320)},true);
+const obScB=new WeakMap();let obScWin=0;
+function obMinBase(){obScWin=scrollY}
+document.addEventListener('scroll',e=>{if(!OB||OB.min||!OB.st||OB.st.fs||OB.cur||OB.kb)return;
+  const tg=e.target,win=tg===document||tg===document.documentElement||tg===document.body,y=win?scrollY:tg.scrollTop;
+  if(tg&&tg.closest&&tg.closest('#wk'))return;
+  if(isQuiet()){if(win)obScWin=y;else obScB.set(tg,y);return}
+  const b=win?obScWin:(obScB.has(tg)?obScB.get(tg):(obScB.set(tg,y),y));
+  if(Math.abs(y-b)>=innerHeight*.95)obMin(true)},true);
+function obEl0(st){const s0=OB&&OB.subOn&&st.sub&&st.sub.sel?st.sub.sel:st.sel;let s=null;try{s=typeof s0==='function'?s0():obQ(s0)}catch(e){}return s&&s.isConnected?s:null}
+function obEl(st){if(OB&&OB.ex&&OB.exEl&&OB.exEl.isConnected)return OB.exEl;return obEl0(st)}
+/* Regel: täcks det guiden pekar på av en öppen vy (vågen, en muskel, ekonomin, en stor widget) pekar guiden först på vyns
+   tillbaka-knapp. Gäller alla steg, så man kan aldrig fastna bakom en vy man glömt att gå ut ur. */
+const OB_EXIT=[
+  {when:()=>!!ui.bwc&&!ui.bwc.closing,sel:'.cam .camx',p:'Tryck på pilen för att gå ut ur vågen.'},
+  {when:()=>!!obQ('#gv'),sel:'#gv .gback',p:'Tryck på Tillbaka.'},
+  {when:()=>!!obQ('#cfv:not([data-closing])'),sel:'#cfv .gback',p:'Tryck på Tillbaka.'},
+  {when:()=>typeof pbOpen!=='undefined'&&!!pbOpen,sel:'#pbg .pbw.big .pbbn',p:'Tryck på namnet för att stänga widgeten.'}];
+function obCovered(el){const r=el.getBoundingClientRect(),l=Math.max(0,r.left),t=Math.max(0,r.top),rr=Math.min(innerWidth,r.right),b=Math.min(innerHeight,r.bottom);
+  if(rr-l<4||b-t<4)return false;const top=document.elementsFromPoint((l+rr)/2,(t+b)/2).find(n=>!n.closest('#wk'));
+  return !!top&&!el.contains(top)&&!top.contains(el)}
+function obExitCheck(st,now){
+  let want=null;const el=obEl0(st);
+  if(el&&!st.q&&!OB.subOn&&obCovered(el))want=OB_EXIT.find(x=>{try{if(!x.when())return false}catch(e){return false}const b=obQ(x.sel);return !!b&&!el.contains(b)})||null;
+  if(want!==OB.exW){OB.exW=want;OB.exT=now}
+  if(want===OB.ex||now-OB.exT<300)return;
+  OB.ex=want;OB.exEl=want?obQ(want.sel):null;OB.lk='';OB.sc=0;
+  if(want){obButtons({hide:true});obPanel({s:st.sec,k:SECN[st.sec],t:'Gå ut först',p:want.p},1)}else{obAppButtons();obPanel(OB.pc,-1)}}
 function obTick(now){
   if(!OB||!OB.st||OB.st.fs)return;OB.raf=requestAnimationFrame(obTick);
   const st=OB.st,o=obQ('#wk');if(!o)return;
@@ -5795,6 +5827,7 @@ function obTick(now){
   if(st.page!=null&&!OB.glow){const g=obEl(st);if(g){g.classList.add('wkglow');OB.glow=g}}
   const blk=o.querySelector('.wkblk');
   if(paused||OB.min||OB.cur||OB.kb){blk.classList.remove('on');return}
+  obExitCheck(st,now);
   const el=obEl(st);const W=innerWidth,H=innerHeight,pn=o.querySelector('.wkp');
   if(!el){o.classList.remove('hole');blk.classList.remove('on');return}
   let r=el.getBoundingClientRect();if(r.width<2||r.height<2){o.classList.remove('hole');return}
@@ -5815,7 +5848,7 @@ function obTick(now){
   const key=[x,y,w,h,W,H].map(v=>Math.round(v)).join(',');if(key===OB.lk)return;OB.lk=key;const f=n=>n.toFixed(1);
   o.querySelector('.wkdim path').setAttribute('d',`M-10 -10H${W+10}V${H+10}H-10Z M${f(x+rad)} ${f(y)}H${f(x+w-rad)}A${f(rad)} ${f(rad)} 0 0 1 ${f(x+w)} ${f(y+rad)}V${f(y+h-rad)}A${f(rad)} ${f(rad)} 0 0 1 ${f(x+w-rad)} ${f(y+h)}H${f(x+rad)}A${f(rad)} ${f(rad)} 0 0 1 ${f(x)} ${f(y+h-rad)}V${f(y+rad)}A${f(rad)} ${f(rad)} 0 0 1 ${f(x+rad)} ${f(y)}Z`);
   Object.assign(o.querySelector('.wkring').style,{transform:`translate(${f(x)}px,${f(y)}px)`,width:f(w)+'px',height:f(h)+'px',borderRadius:f(rad)+'px'});
-  blk.classList.toggle('on',!!st.block);if(st.block)Object.assign(blk.style,{transform:`translate(${f(x)}px,${f(y)}px)`,width:f(w)+'px',height:f(h)+'px'});
+  blk.classList.toggle('on',!!st.block&&!OB.ex);if(st.block)Object.assign(blk.style,{transform:`translate(${f(x)}px,${f(y)}px)`,width:f(w)+'px',height:f(h)+'px'});
 }
 function obEnd(){
   if(!OB)return;cancelAnimationFrame(OB.raf);OB.timers.forEach(clearTimeout);obTypeStop();if(OB.glow)OB.glow.classList.remove('wkglow');OB=null;
