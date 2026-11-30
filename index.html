@@ -1326,7 +1326,7 @@ html.kbd .bs{padding-bottom:16px}
 #wk .wkl{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
 #wk.fs .wkl.on{opacity:1}
 #wk.fs .wkbg{pointer-events:auto}
-#wk .wksc{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);bottom:calc(var(--wph) - 30px);pointer-events:none}
+#wk .wksc{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);bottom:calc(var(--wph) + env(safe-area-inset-bottom,0px) - 30px);pointer-events:none}
 #wk.fs .wksc{pointer-events:auto}
 #wk .wks{position:absolute;inset:0;display:grid;place-items:center;padding:8px 22px 40px}
 #wk .wkdim{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .3s ease}
@@ -1337,14 +1337,15 @@ html.kbd .bs{padding-bottom:16px}
 #wk .wkring::after{content:'';position:absolute;inset:0;border:2px solid #F5F4F7;border-radius:inherit;animation:wkring 1.6s cubic-bezier(.45,0,.3,1) infinite}
 #wk.app.hole .wkring{opacity:1}
 @keyframes wkring{0%,100%{opacity:1}50%{opacity:.4}}
-#wk .wkp{position:absolute;left:0;right:0;bottom:0;height:var(--wph);pointer-events:auto;background:#08080B;border-radius:38px 38px 0 0;
+#wk .wkp{position:absolute;left:0;right:0;bottom:0;height:calc(var(--wph) + env(safe-area-inset-bottom,0px));pointer-events:auto;background:#08080B;border-radius:38px 38px 0 0;
   padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.35);
   transition:transform .45s cubic-bezier(.32,.72,0,1),border-radius .3s,height .35s cubic-bezier(.32,.72,0,1)}
-#wk .wkp.top{top:0;bottom:auto;border-radius:0 0 38px 38px;padding-top:calc(14px + env(safe-area-inset-top,0px));box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#wk .wkp.top{top:0;bottom:auto;height:calc(var(--wph) + env(safe-area-inset-top,0px));border-radius:0 0 38px 38px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #wk.paused .wkp{transform:translateY(calc(100% + 20px))}
 #wk.paused .wkp.top{transform:translateY(calc(-100% - 20px))}
 #wk.paused .wkdim,#wk.paused .wkring{opacity:0!important}
 #wk.kb .wkp{transform:translateY(calc(100% + 20px))}#wk.kb .wkp.top{transform:translateY(calc(-100% - 20px))}
+#wk.kb .wkdim,#wk.kb .wkring{opacity:0!important}#wk.kb .wkdim path,#wk.kb .wkblk{pointer-events:none!important}
 #wk.paused .wkdim path{pointer-events:none!important}
 #wk .wkt{display:flex;align-items:center;gap:10px;height:30px;flex:none}
 #wk .wkt .bk{width:30px;height:30px;display:grid;place-items:center;color:#B9B8C2;margin-left:-6px}
@@ -1354,7 +1355,8 @@ html.kbd .bs{padding-bottom:16px}
 #wk .wkpr i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g);transition:width .45s cubic-bezier(.32,.72,0,1)}
 #wk .wkt .wkskip{font-weight:700;font-size:14px;color:#8E8D98;padding:6px 0 6px 6px}
 #wk .wkc{position:relative;flex:1;min-height:0;margin-top:10px}
-#wk .wkci{position:absolute;inset:0;overflow:hidden}
+#wk .wkci{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#wk .wkci::-webkit-scrollbar{display:none}
+#wk .wksafe{position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #wk .wkk{display:inline-block;font-weight:800;font-size:14px;letter-spacing:-.01em;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:3px}
 #wk .wkci h2{margin:0;font-weight:800;font-size:clamp(22px,6.4vw,26px);line-height:1.12;letter-spacing:-.03em;color:#F5F4F7}
 #wk .wkci p{margin:7px 0 0;font-weight:600;font-size:15px;line-height:1.4;color:#A9A8B3}
@@ -5118,6 +5120,10 @@ function pbDragEnd(p){
 /* ---------- gummiband i hela appen: kort, rader och widgets hänger efter lite när man scrollar och fjädrar tillbaka.
    Ju längre från fingret, desto mer släpar de, så att de drar i varandra (som Apples Meddelanden). Gymmet scrollar inte. ---------- */
 const pbSt=new WeakMap(),pbSpr={raf:0,t:0,lastY:0,anchor:null,live:new Set()};
+/* Regel: gummibanden svarar bara på scroll som fingret gör. När ett fält får fokus, tangentbordet öppnas/stängs eller appen själv scrollar är de tysta. */
+let quietT=0;const quiet=ms=>{quietT=Math.max(quietT,performance.now()+ms)},isQuiet=()=>performance.now()<quietT||document.documentElement.classList.contains('kbd');
+document.addEventListener('focusin',e=>{if(e.target&&e.target.matches&&e.target.matches('input,textarea'))quiet(900)},true);
+document.addEventListener('focusout',e=>{if(e.target&&e.target.matches&&e.target.matches('input,textarea'))quiet(900)},true);
 const pbS=el=>{let v=pbSt.get(el);if(!v){v={y:0,v:0};pbSt.set(el,v)}return v};
 const SPRSEL=['#pbg .pbw','#pgin > *, #pr .pch','#app > *',null];
 window.addEventListener('touchstart',e=>{if(e.touches[0])pbSpr.anchor=e.touches[0].clientY},{passive:true});
@@ -5125,7 +5131,7 @@ let pbSprD=0;
 function pbSprReset(){pbSpr.live.forEach(el=>{el.style.translate='';const st=pbS(el);st.y=0;st.v=0});pbSpr.live.clear();pbSprD=0}
 window.addEventListener('scroll',()=>{
   const y=scrollY,d=y-pbSpr.lastY;pbSpr.lastY=y;
-  if(!SPRSEL[ui.page]||RM()||!d||Math.abs(d)>160||pbMorphing||document.body.style.overflow==='hidden')return;
+  if(!SPRSEL[ui.page]||RM()||!d||Math.abs(d)>160||pbMorphing||isQuiet()||document.body.style.overflow==='hidden')return;
   pbSprD+=d;if(!pbSpr.raf){pbSpr.t=performance.now();pbSpr.raf=requestAnimationFrame(pbSprStep)}
 },{passive:true});
 function pbSprStep(t){
@@ -5345,7 +5351,7 @@ addEventListener('online',async()=>{saving=saving.then(flush).then(flushGym).the
   document.addEventListener('touchstart',()=>{touching=true},{passive:true});
   const off=()=>{touching=false};document.addEventListener('touchend',off,{passive:true});document.addEventListener('touchcancel',off,{passive:true});
   addEventListener('scroll',()=>{const t=performance.now(),y=scrollY,v=(y-ly)/Math.max(1,t-lt);vy=t-lt>120?v:vy*.4+v*.6;ly=y;lt=t;
-    if(touching||st||RM()||document.documentElement.classList.contains('gymmode')||document.body.style.overflow==='hidden')return;
+    if(touching||st||RM()||isQuiet()||document.documentElement.classList.contains('gymmode')||document.body.style.overflow==='hidden')return;
     const max=document.documentElement.scrollHeight-innerHeight;if(max<4)return;
     const top=y<=0&&vy<-.3,bot=y>=max-1&&vy>.3;
     if((top||bot)&&t-kick>450){kick=t;s.x=0;s.v=Math.min(2.6,Math.abs(vy))*1000*(top?1:-1)*.6;springTo(s,0,{damping:.86,response:.46},set)}
@@ -5420,10 +5426,15 @@ function remDateSheet(id){const x=S.rem.find(r=>r.id===id);if(!x)return;anchorEl
 
 
 (function(){ /* tangentbordet: lyft ark och bubblor ovanför, håll fältet synligt */
-  const vv=window.visualViewport;if(!vv)return;let was=0;
-  const upd=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));document.documentElement.style.setProperty('--kb',kb+'px');document.documentElement.classList.toggle('kbd',kb>80);
-    if(kb>80&&was<=80){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea')&&!a.closest('.bso,.qo,.gv')){setTimeout(()=>{const r=a.getBoundingClientRect();if(r.bottom>vv.height-16||r.top<70)scrollBy({top:r.top-Math.max(80,(vv.height-r.height)/2),behavior:RM()?'auto':'smooth'})},60)}}
-    was=kb};
+  const vv=window.visualViewport;if(!vv)return;let was=false;
+  /* Om tangentbordet är uppe avgörs bara av dess höjd. Att man panorerar skärmen (offsetTop) får aldrig räknas som att det öppnas eller stängs. */
+  const upd=()=>{const open=innerHeight-vv.height>80,kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
+    document.documentElement.style.setProperty('--kb',kb+'px');document.documentElement.classList.toggle('kbd',open);
+    if(open!==was)quiet(900);
+    /* Regel: iOS flyttar redan fältet ovanför tangentbordet. Appen flyttar bara om fältet faktiskt är dolt, och då bara precis så mycket som behövs. */
+    if(open&&!was){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea')&&!a.closest('.bso,.qo,.gv')){setTimeout(()=>{const r=a.getBoundingClientRect(),top=vv.offsetTop+60,bot=vv.offsetTop+vv.height-16;
+      const d=r.bottom>bot?r.bottom-bot:r.top<top?r.top-top:0;if(d){quiet(900);scrollBy({top:d,behavior:'auto'})}},120)}}
+    was=open};
   vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd();
 })();
 
@@ -5518,10 +5529,10 @@ const obRules=()=>((PB&&PB.list)||[]).reduce((s,w)=>s+(w.r||[]).length,0);
 const OB_STEPS=[
  {fs:'welcome'},{fs:'epik'},{fs:'curve'},{fs:'twice'},{fs:'pages'},
  {sec:'edge',cur:'Din edge',t:'Här tar du din edge',p:'Varje dag svarar du på frågorna och bockar av dina tre saker. Här ser du också resan och ekonomin.'},
- {sec:'edge',sel:'#app .hero',t:'Det som driver dig',p:'Här visas något du drömmer om, med dagens citat. En resa, något du vill ha, den du vill bli. Exempelbilden ligger kvar tills du lägger in egna med + uppe till höger.',glint:1,
+ {sec:'edge',sel:'#app .hero',t:'Det som driver dig',p:'Här visas något du drömmer om, med dagens citat. En resa, något du vill ha, den du vill bli. Exempelbilden ligger kvar tills du lägger in egna med + uppe till höger.',btn:1,
    init:f=>{f.n=imgList().length},wait:f=>imgList().length>f.n},
- {sec:'edge',sel:'#app .hero',t:'Dagens frågor',p:'Fyra korta frågor som öppnas av sig själva varje morgon. Det tar ett par minuter, och för varje fråga står det här varför den finns.',next:1,skip:()=>OB.replay&&answered(today())},
- {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:'Dagens frågor',p:'',skip:()=>OB.replay&&answered(today()),init:()=>{if(!obQ('#qo'))openQ()},wait:()=>!obQ('#qo')},
+ {sec:'edge',sel:'#app .hero',t:'Dagens frågor',p:'Fyra korta frågor som öppnas av sig själva varje morgon. Det tar ett par minuter, och för varje fråga står det här varför den finns.',next:1,skip:()=>answered(today())},
+ {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:'Dagens frågor',p:'',skip:()=>answered(today()),init:()=>{if(!obQ('#qo')&&!answered(today()))openQ()},wait:()=>!obQ('#qo')},
  {sec:'edge',sel:'#ring',t:()=>answered(today())?'Halva dagens edge':'Ringen',
    p:()=>`Svaren ${answered(today())?'fyllde':'fyller'} vänster halva av ringen: +0,5 %. Tre klara saker fyller höger halva och ger hela 1 %. Ingenting alls: −1 %. Gör den viktigaste först, så är dagen vunnen även om resten spricker.`,next:1},
  {sec:'edge',sel:()=>obQ('#app .swipe:not(.tom)>.habit:not(.done)'),t:'Bocka av',p:'Dina tre saker ligger i Att göra. Tryck på en när den är klar.',skip:()=>!obQ('#app .swipe:not(.tom)>.habit:not(.done)'),init:f=>{f.d=doneCount(today())},wait:f=>doneCount(today())>f.d},
@@ -5632,11 +5643,11 @@ function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div')
   o.innerHTML=`<div class="wkbg">${OB_SECS.map(s=>`<div class="wkl pbmesh pbgrain" data-s="${s}" style="--m0:${OBC[s].m0};--m1:${OBC[s].m1};--m2:${OBC[s].m2};--m3:${OBC[s].m3}"></div>`).join('')}</div>
     <div class="wksc"></div><svg class="wkdim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="wkring"></div><div class="wkblk"></div>
     <div class="wkp"><div class="wkt"><button class="bk" aria-label="Tillbaka" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Hoppa över</button></div>
-      <div class="wkc"></div><div class="wkb"><button class="go">Fortsätt</button></div></div>
+      <div class="wkc"></div><div class="wkb"><button class="go">Fortsätt</button></div></div><div class="wksafe"></div>
     <button class="wkpill" aria-label="Visa guiden igen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
-  o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next)j--;obGo(Math.max(0,j),-1)};
+  o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn)j--;obGo(Math.max(0,j),-1)};
   o.querySelector('.go').onclick=()=>{if(!OB)return;vib(6);obTypeStop();
     if(OB.fsKey==='install'){obGo(0);return}
     if(OB.st&&OB.st.fs==='end'){obEnd();return}obNext()};
@@ -5686,10 +5697,14 @@ function obGo(i,dir){
   if(st.fs){OB.min=false;o.classList.remove('min');obShowFs(st.fs,dir)}else{obShowApp(st,dir)}
 }
 /* Panelen växer om texten inte får plats, och krymper när det inte finns någon knapp */
+/* Regel: --wph är panelens höjd UTAN skärmens säkra zoner (notch/hemindikator). CSS lägger till rätt zon beroende på om panelen
+   ligger nederst eller överst, så ett lägesbyte kan aldrig äta upp textens plats. */
+function obSafe(){const p=obQ('#wk .wksafe');if(!p)return{t:0,b:0};const c=getComputedStyle(p);return{t:parseFloat(c.paddingTop)||0,b:parseFloat(c.paddingBottom)||0}}
 function obFit(){const o=obRoot(),pn=o.querySelector('.wkp'),box=o.querySelector('.wkc'),n=box.lastElementChild;if(!n)return;
-  n.style.bottom='auto';const need=n.offsetHeight;n.style.bottom='';
-  const btn=o.querySelector('.wkb .go').style.display!=='none',base=btn?Math.min(300,Math.max(250,innerHeight*.34)):170;
-  const chrome=pn.offsetHeight-box.offsetHeight;o.style.setProperty('--wph',Math.round(Math.min(Math.max(base,need+chrome+6),innerHeight*.62))+'px')}
+  n.style.bottom='auto';n.style.overflow='visible';const need=n.scrollHeight;n.style.bottom='';n.style.overflow='';
+  const sf=obSafe(),cs=getComputedStyle(pn),btn=o.querySelector('.wkb .go').style.display!=='none',base=(btn?Math.min(300,Math.max(250,innerHeight*.34)):170)-sf.b;
+  const chrome=pn.offsetHeight-box.offsetHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)+28;
+  o.style.setProperty('--wph',Math.round(Math.min(Math.max(base,need+chrome+6),innerHeight*.62-Math.max(sf.t,sf.b)))+'px');if(OB)OB.lk=''}
 function obPanel(c,dir){
   const o=obRoot(),box=o.querySelector('.wkc'),C=OBC[c.s]||OBC.edge;const olds=[...box.children];const n=document.createElement('div');n.className='wkci';
   const nb=v=>v&&String(v).replace(/ %/g,'\u00a0%').replace(/ (→)/g,'\u00a0$1');c={...c,t:nb(c.t),p:nb(c.p)};
@@ -5703,6 +5718,7 @@ function obPanel(c,dir){
 function obQCmp(){const o=obRoot(),pn=o.querySelector('.wkp'),box=o.querySelector('.wkc'),n=box.lastElementChild,h=obQ('#app .hero');if(!n||!h)return;
   n.style.bottom='auto';const full=n.offsetHeight;n.style.bottom='';const chrome=pn.offsetHeight-box.offsetHeight;
   if(full+chrome+6>innerHeight-h.offsetHeight-34){n.classList.add('cmp');n.dataset.c='1';obFit()}}
+addEventListener('resize',()=>{if(OB)obFit()});
 function obButtons({go,hide}){const o=obRoot(),g=o.querySelector('.go');g.textContent=go||'Fortsätt';g.style.display=hide?'none':'';obFit()}
 function obShowFs(key,dir){
   const o=obRoot(),d=OB_FS[key];OB.fsKey=key;if(key==='install'){OB.st={fs:'install'};}
@@ -5745,12 +5761,12 @@ function obShowApp(st,dir){
 }
 function obAppButtons(){const st=OB.st;if(!st||st.fs)return;
   if(OB.subOn||(st.q&&obQ('#qo'))){obButtons({hide:true});return}
-  obButtons(st.next||!st.wait?{go:'Fortsätt'}:{hide:true})}
+  obButtons(st.next||st.btn||!st.wait?{go:'Fortsätt'}:{hide:true})}
 /* Tryck utanför panelen: guiden krymper till en liten pill nederst. Tryck på pillen för att fortsätta där du var. */
 function obMin(on){if(!OB)return;const o=obRoot();OB.min=!!on;o.classList.toggle('min',OB.min);OB.lk='';OB.sc=0;
   if(!on&&OB.st&&!OB.st.fs&&PG[OB.st.sec]!=null&&ui.page!==PG[OB.st.sec])goPage(PG[OB.st.sec])}
 document.addEventListener('pointerdown',e=>{
-  if(!OB||OB.min||!OB.st||OB.st.fs||OB.cur)return;const o=obQ('#wk');if(!o||o.classList.contains('paused'))return;
+  if(!OB||OB.min||!OB.st||OB.st.fs||OB.cur||OB.kb)return;const o=obQ('#wk');if(!o||o.classList.contains('paused'))return;
   const t=e.target;if(!t||!t.closest||t.closest('#wk .wkp,#wk .wkpill,#wk .wkblk,.bso,.cm,.gchoice'))return;
   const el=obEl(OB.st);if(el&&el.contains(t))return;
   if(OB.st.q&&t.closest('#qo'))return;
@@ -5772,25 +5788,26 @@ function obTick(now){
   const paused=!OB.cur&&(st.pause?st.pause():obBusy());o.classList.toggle('paused',paused&&!OB.min);
   /* Tangentbordet uppe: panelen går undan så att den aldrig täcker fältet man skriver i */
   const ae=document.activeElement,kb=!!(ae&&ae.matches&&ae.matches('input,textarea,[contenteditable="true"]')&&!ae.closest('#wk'));
-  if(kb!==!!OB.kb){OB.kb=kb;o.classList.toggle('kb',kb);OB.lk='';if(!kb)OB.sc=0}
+  /* Regel: guiden scrollar aldrig medan man skriver, och inte heller när tangentbordet stängs (sidan står kvar där iOS lämnade den) */
+  if(kb!==!!OB.kb){OB.kb=kb;o.classList.toggle('kb',kb);OB.lk='';if(kb)OB.sc=1}
   if(!paused&&!OB.done&&st.wait&&now-(OB.lc||0)>45){OB.lc=now;let ok=false;try{ok=st.wait(OB.f)}catch(e){}
     if(ok){OB.done=true;vib(8);if(!st.next){const id=OB.id;setTimeout(()=>{if(OB&&OB.id===id)obNext()},st.page!=null?0:st.q?150:280)}}}
   if(st.page!=null&&!OB.glow){const g=obEl(st);if(g){g.classList.add('wkglow');OB.glow=g}}
   const blk=o.querySelector('.wkblk');
-  if(paused||OB.min||OB.cur){blk.classList.remove('on');return}
+  if(paused||OB.min||OB.cur||OB.kb){blk.classList.remove('on');return}
   const el=obEl(st);const W=innerWidth,H=innerHeight,pn=o.querySelector('.wkp');
   if(!el){o.classList.remove('hole');blk.classList.remove('on');return}
   let r=el.getBoundingClientRect();if(r.width<2||r.height<2){o.classList.remove('hole');return}
-  const ph=parseFloat(o.style.getPropertyValue('--wph'))||pn.offsetHeight;
+  const sf=obSafe(),wph=parseFloat(o.style.getPropertyValue('--wph'))||pn.offsetHeight-sf.b,phB=wph+sf.b,phT=wph+sf.t;
   /* panelen nederst, eller överst om målet sitter längst ner */
   const canScroll=!el.closest('#gym,#cfv,#gv,.gv,.cam,.pager,.bubw,#pbg .pbw.big');
-  const wantTop=!canScroll&&r.bottom>H-ph-8&&r.top>Math.min(ph+8,H*.4);
+  const wantTop=!canScroll&&r.bottom>H-phB-8&&r.top>Math.min(phT+8,H*.4);
   if(pn.classList.contains('top')!==wantTop){pn.classList.toggle('top',wantTop);OB.lk=''}
-  const vt=wantTop?ph:0,vb=wantTop?H:H-ph;
+  const vt=wantTop?phT:0,vb=wantTop?H:H-phB;
   /* Får målet inte plats mellan panelen och kanten: toppen (eller botten, för frågorna) visas, aldrig mitten */
   const pad0=st.pad!=null?st.pad:7,tall=r.height+2*pad0>vb-vt-16,al=tall?(st.align||'top'):'center';
   if(!OB.sc&&(r.top-pad0<vt+4||r.bottom+pad0>vb-4)){OB.sc=1;const inner=el.closest('#cfv,#gv,.gv');
-    if(inner)el.scrollIntoView({block:al==='center'?'center':al==='top'?'start':'end',behavior:RM()?'auto':'smooth'});
+    quiet(900);if(inner)el.scrollIntoView({block:al==='center'?'center':al==='top'?'start':'end',behavior:RM()?'auto':'smooth'});
     else if(!el.closest('.pager')){const y=al==='top'?scrollY+r.top-pad0-(vt+10):al==='bottom'?scrollY+r.bottom+pad0-(vb-10):scrollY+r.top+r.height/2-(vt+vb)/2;scrollTo({top:Math.max(0,y),behavior:RM()?'auto':'smooth'})}}
   o.classList.add('hole');
   const pad=st.pad!=null?st.pad:7,x=r.left-pad,y=r.top-pad,w=r.width+pad*2,h=r.height+pad*2;
