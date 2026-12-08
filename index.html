@@ -1354,6 +1354,14 @@ html.kbd .bs{padding-bottom:16px}
 @keyframes plMerge{from{transform:translateY(calc(var(--o) - 50%))}to{transform:translateY(-50%)}}
 @keyframes plWhite{to{opacity:1}}
 @keyframes plPop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+/* Dagräknaren (v3.9): dagens första öppning morphar Edge till "Day N-1", som rullar till N som en mätare */
+.pl-d{position:absolute;left:0;right:0;top:0;transform:translateY(-50%);text-align:center;white-space:nowrap;color:#F5F4F7;
+  font:800 clamp(48px,16vw,72px)/1 var(--disp);letter-spacing:-.045em;opacity:0;will-change:transform,opacity}
+.pl-d .oc{display:inline-block;vertical-align:top;height:1.3em;margin:-.15em 0;overflow:hidden;text-align:center;
+  -webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.pl-d .oc>span{display:block;will-change:transform}
+.pl-d .oc b{display:block;height:1.3em;line-height:1.3em;font-weight:inherit}
+.pl-d .om{position:absolute;visibility:hidden;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pl-w,.pl-w i,.pl-s{animation:none!important}.pl-w{transform:translateY(-50%)}.pl-w i{opacity:1}.pl-w:not(:first-child){display:none}}
 /* ================= Walkthrough (v3.3) ================= */
 #wk{position:fixed;inset:0;z-index:93;pointer-events:none;--wph:clamp(250px,34vh,300px)}
@@ -1503,7 +1511,7 @@ html.wkon .pager{z-index:2}
 </style>
 </head>
 <body>
-<div class="pl" id="pl" role="status" aria-label="Laddar"><div class="pl-s"><div class="pl-w" style="--i:0;--g:linear-gradient(90deg,#FF6B5A,#12B76A,#0BB5C9,#2F6BFF,#7C4DFF)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:1;--g:linear-gradient(90deg,#7C3AED,#D946EF)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:2;--g:linear-gradient(90deg,#0A9E42,#10D95B)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:3;--g:linear-gradient(90deg,#2563EB,#22D3EE)" aria-hidden="true"><b>Edge</b><i>Edge</i></div></div></div>
+<div class="pl" id="pl" role="status" aria-label="Laddar"><div class="pl-s"><div class="pl-w" style="--i:0;--g:linear-gradient(90deg,#E8964E,#F4CF82)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:1;--g:linear-gradient(90deg,#7C3AED,#D946EF)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:2;--g:linear-gradient(90deg,#0A9E42,#10D95B)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:3;--g:linear-gradient(90deg,#2563EB,#22D3EE)" aria-hidden="true"><b>Edge</b><i>Edge</i></div></div></div>
 <div class="brand" id="brand"><button class="sbtn hset" id="hset" data-act="settings" aria-label="Settings"></button><div class="bw" aria-hidden="true"><span class="hdt" data-bt="2">Edge</span><span class="hdt g" data-bt="0" style="--g:linear-gradient(90deg,#E8964E,#F4CF82)">Playbook</span><span class="hdt g" data-bt="1" style="--g:linear-gradient(90deg,#7C3AED,#D946EF)">Habits</span><span class="hdt g" data-bt="3" style="--g:linear-gradient(90deg,#2563EB,#22D3EE)">Gym</span></div></div>
 <nav class="pager" aria-label="Pages"><button data-page="0" aria-label="Playbook" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#E8964E,#F4CF82)">Playbook</span><i style="background:linear-gradient(90deg,#E8964E,#F4CF82);opacity:.3"></i></button><button data-page="1" aria-label="Habits" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#7C3AED,#D946EF)">Habits</span><i style="background:linear-gradient(90deg,#7C3AED,#D946EF);opacity:.3"></i></button><button data-page="2" aria-label="My Edge" aria-current="page" style="flex-grow:2.8"><span class="plbl" style="--pg:linear-gradient(90deg,#0A9E42,#10D95B)">My Edge</span><i style="background:linear-gradient(90deg,#0A9E42,#10D95B)"></i></button><button data-page="3" aria-label="Gym" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#2563EB,#22D3EE)">Gym</span><i style="background:linear-gradient(90deg,#2563EB,#22D3EE);opacity:.3"></i></button></nav>
 <div class="pages" id="pages"><div class="track" id="track"><div class="pane off" id="pb"></div><div class="pane off" id="pr"></div><div class="wrap pane" id="app"></div><div class="pane off" id="gym"></div></div></div>
@@ -1694,7 +1702,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const KEY='lifedesigner:v1';
 let S=null, ui={range:'30',tab:0,cost:'priv',chart:'edge',tl:{},anim:'',canim:'',page:2,pday:'t',phv:'w',pwk:0,pmo:0,prr:'30',openEx:{}}, storageOK=false, undoT=null, lastDel=null, noClick=0;
 function fresh(){const t=today();return{start:t,north:'',target:addDays(t,365),goal:3,doneLog:{},fixed:[],bizFixed:[],invoices:[],days:{},salary:null,revenue:{},refl:{},salarySnooze:null}}
-const MAIN_KEYS=['start','startV','north','target','goal','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur'];
+const MAIN_KEYS=['start','startV','north','target','goal','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur','plDay'];
 let mainRef=null,daysCol=null,loaded=false,lastMain='',lastDay={},saveT=null,saving=Promise.resolve();
 const clone=o=>JSON.parse(JSON.stringify(o));
 function mainData(){const o={};MAIN_KEYS.forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});return clone(o)}
@@ -5546,14 +5554,39 @@ function wake(){
     {opacity:1,filter:'blur(7px) brightness(.75) saturate(.8)',offset:.4},
     {opacity:1,filter:'blur(0px) brightness(1) saturate(1)',transform:'none'}],{duration:1500,easing:'cubic-bezier(.22,.8,.24,1)'});
 }
-function preEnd(){const el=document.getElementById('pl');if(!el)return;wake();
+function preEnd(noFly){const el=document.getElementById('pl');if(!el)return;wake();
   const br=document.querySelector('#brand [data-bt="2"]'),w=el.querySelector('.pl-w'),ps=el.querySelector('.pl-s');
-  if(br&&w&&ps&&ps.animate&&!RM()&&document.documentElement.classList.contains('home')){const a=w.getBoundingClientRect(),b=br.getBoundingClientRect();
+  if(noFly!==true&&br&&w&&ps&&ps.animate&&!RM()&&document.documentElement.classList.contains('home')){const a=w.getBoundingClientRect(),b=br.getBoundingClientRect();
     if(b.height>0&&a.height>0){const sc=b.height/a.height,dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
       br.style.opacity='0';ps.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${sc})`}],{duration:400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
       el.style.transition='background-color .34s ease';requestAnimationFrame(()=>{el.style.backgroundColor='rgba(8,8,11,0)'});el.style.pointerEvents='none';
       setTimeout(()=>{br.style.opacity='1';el.remove();pagerIntro()},420);return}}
   el.classList.add('out');setTimeout(()=>el.remove(),320);setTimeout(pagerIntro,220)}
+/* ---------- Dagräknaren (v3.9) ----------
+   Dagens första öppning (ny dag kl 04:00): vita Edge morphar till "Day N-1", som rullar till "Day N" som en vägmätare
+   (bara siffrorna som ändras rullar, högerifrån), sedan tonas preloadern ut. Inte för nya användare (guiden) eller dag 1. */
+function plDayN(){if(RM()||S.ob===0)return 0;const t=today();if(S.plDay===t)return 0;const n=diffDays(S.start,t)+1;return n>=2?n:0}
+function plMorph(n){
+  const el=document.getElementById('pl'),ps=el&&el.querySelector('.pl-s');if(!ps||!ps.animate)return Promise.resolve(null);
+  ps.getAnimations().forEach(a=>a.cancel());
+  const a=String(n-1),b=String(n),pa=a.padStart(b.length,' ');let h='';
+  for(let i=0;i<b.length;i++)h+=pa[i]===b[i]?b[i]:`<span class="oc"><span><b>${pa[i]===' '?'&nbsp;':pa[i]}</b><b>${b[i]}</b></span></span>`;
+  const d=document.createElement('div');d.className='pl-d';d.setAttribute('aria-hidden','true');d.innerHTML=`Day&nbsp;${h}<span class="om"></span>`;ps.appendChild(d);
+  /* Varje rullande kolumn börjar lika bred som gårdagens siffra och glider till dagens, så att raden centreras mjukt */
+  const m=d.querySelector('.om'),wid=c=>{if(c===' ')return 0;m.textContent=c;return m.getBoundingClientRect().width};
+  const cols=[...d.querySelectorAll('.oc')].map(c=>{const [o,nw]=c.querySelectorAll('b');const w0=wid(o.textContent.trim()||' '),w1=wid(nw.textContent);c.style.width=w0+'px';return{c,s:c.firstChild,w0,w1}});
+  const e={duration:300,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'};
+  el.querySelectorAll('.pl-w').forEach(w=>w.animate([{opacity:1,filter:'blur(0px)',scale:1},{opacity:0,filter:'blur(6px)',scale:.92}],{...e,duration:240}));
+  const an=d.animate([{opacity:0,filter:'blur(6px)',scale:1.08},{opacity:1,filter:'blur(0px)',scale:1}],{...e,delay:60});
+  return an.finished.then(()=>cols,()=>cols);
+}
+function plRoll(cols){
+  if(!cols||!cols.length)return Promise.resolve();
+  const last=cols.length-1;
+  return Promise.all(cols.map((o,i)=>{const t={duration:520,delay:(last-i)*70,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'};
+    o.c.animate([{width:o.w0+'px'},{width:o.w1+'px'}],t);
+    return o.s.animate([{transform:'translateY(0)'},{transform:'translateY(-50%)'}],t).finished.catch(()=>{})}));
+}
 /* ================= WALKTHROUGH (v3.3) =================
    Helskärmar (intro + en titelbild per sida i sidans färg) och däremellan riktiga appen: panelen ligger kvar
    nederst (eller överst om målet sitter längst ner) och ett hål i dimningen visar vad man ska trycka på.
@@ -5975,13 +6008,28 @@ function obEnd(){
   /* Dagens bild avkodas medan preloadern spelar, så att den syns direkt */
   const heroReady=new Promise(r=>{try{if(!heroURL()){r();return}const im=new Image();im.src=heroURL();(im.decode?im.decode():Promise.resolve()).then(r,r)}catch(e){r()}});
   const sleep=t=>new Promise(r=>setTimeout(r,Math.max(0,t-performance.now())));
+  const boot=()=>{const hs=document.getElementById('hset');if(hs&&!hs.firstChild)hs.innerHTML=ico('gear',22);day(today());autoClear();promoteTom();ui.boot=true;ui.draw=true;render();renderGym();renderPr();renderPb();setTrack(-2*pagesW());ui.boot=false};
+  /* Dagräknaren (v3.9): avgörs när vita Edge är klar (där studsen annars börjar). Appen byggs bakom medan "Day N-1" står still,
+     sedan rullar siffran till N. Bara när datan redan är laddad, annars vanlig start. */
+  const T_CNT=T_END-300;
+  await Promise.race([st,sleep(T_CNT)]);await sleep(T_CNT);
+  const cntN=done?plDayN():0;
+  if(cntN){
+    S.plDay=today();
+    const cols=await plMorph(cntN);
+    const tRoll=performance.now()+180;
+    await Promise.race([heroReady,sleep(performance.now()+250)]);
+    boot();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await sleep(tRoll);
+    await plRoll(cols);await sleep(performance.now()+300);
+    preEnd(true);
+  }else{
   /* Väntar på data + bild, men högst 0,6 s efter att animationen är klar */
   await Promise.race([Promise.all([st,heroReady]),sleep(T_END+600)]);
   await sleep(T_END);
   const early=done;
-  const boot=()=>{const hs=document.getElementById('hset');if(hs&&!hs.firstChild)hs.innerHTML=ico('gear',22);day(today());autoClear();promoteTom();ui.boot=true;ui.draw=true;render();renderGym();renderPr();renderPb();setTrack(-2*pagesW());ui.boot=false};
   if(early){await new Promise(r=>setTimeout(r,Math.max(0,T_END-performance.now())));boot();requestAnimationFrame(preEnd)}
   else{document.getElementById('app').innerHTML=SKEL;setTrack(-2*pagesW());requestAnimationFrame(preEnd);await st;boot()}
+  }
   if(!navigator.onLine)netPill('Offline · changes save when you are back online');
   save();gsave();prsave();pbsave();
   if(S.ob===0)setTimeout(()=>obStart(false),RM()?0:650);
