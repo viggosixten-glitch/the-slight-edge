@@ -385,6 +385,12 @@ body{overflow-anchor:none}
 @keyframes rin{from{opacity:0;transform:translateY(-14px) scale(.98)}}
 .rcpt .rh{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .rcpt p{margin-top:6px;font-size:15px;font-weight:700;opacity:.9}
+/* Lagret adderar ljus (plus-lighter), så att ringen och strålarna aldrig gör det mörkare under */
+.hbur{position:fixed;z-index:70;width:0;height:0;pointer-events:none;mix-blend-mode:plus-lighter}
+.hbur>*{position:absolute;left:0;top:0;will-change:transform,opacity}
+.hbr{border-radius:9px}
+.hbs{width:3px;height:9px;margin:-4.5px 0 0 -1.5px;border-radius:2px;opacity:0}
+.hbc{overflow:visible}
 .spark{position:fixed;z-index:70;border-radius:50%;pointer-events:none;will-change:transform,opacity}
 /* Mikroanimationer */
 .rise{animation:rise .42s var(--ease-out) both}
@@ -775,8 +781,8 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:16px;transition:backg
 .jseg button.on{color:#F5F4F7}
 .jind{position:absolute;left:0;bottom:0;width:calc(100% / 3);height:46px;pointer-events:none;transform:translateX(calc(var(--ji,0) * 100%));transition:transform .45s cubic-bezier(.32,.72,0,1)}
 .jind::before,.jind::after{content:'';position:absolute;left:22%;right:22%}
-.jind::after{bottom:0;height:3.4px;border-radius:2px;background:#10D95B}
-.jind::before{bottom:2px;height:44px;background:linear-gradient(to top,rgba(16,217,91,.42) 0,rgba(16,217,91,.21) 9px,rgba(16,217,91,.105) 18px,rgba(16,217,91,.05) 27px,rgba(16,217,91,.024) 36px,rgba(16,217,91,0) 44px);
+.jind::after{bottom:0;height:3.4px;border-radius:2px;background:var(--jg,#10D95B);transition:opacity .3s ease}
+.jind::before{bottom:2px;height:44px;background:linear-gradient(to top,rgba(var(--jc,16,217,91),.42) 0,rgba(var(--jc,16,217,91),.21) 9px,rgba(var(--jc,16,217,91),.105) 18px,rgba(var(--jc,16,217,91),.05) 27px,rgba(var(--jc,16,217,91),.024) 36px,rgba(var(--jc,16,217,91),0) 44px);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .jcard .top>div:first-child{min-width:0}
 .jleg{display:flex;align-items:center;gap:14px;margin-top:10px;padding:0 2px;font-size:13px;font-weight:700;color:var(--mu)}
@@ -1106,13 +1112,21 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 
 .hring{position:fixed;z-index:99;pointer-events:none;overflow:visible}
 .hring path{fill:none;stroke:#fff;stroke-width:var(--lw);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
-.prn{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:calc((100% - 40px) * 6 / 9 + 22px);z-index:1;pointer-events:none;font-size:17px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ht,rgb(var(--hc)));background:var(--hgt,var(--hg));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.prr .pc{display:grid;place-items:center;height:auto;aspect-ratio:1;border-radius:7px;background:rgba(var(--hc),.16);transition:transform .5s var(--ease-out)}
+.prn{position:absolute;left:8px;top:50%;transform:translateY(-50%);max-width:calc((100% - 40px) * 6 / 9 + 22px);z-index:1;pointer-events:none;font-size:17px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ht,rgb(var(--hc)));background:var(--hgt,var(--hg));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.prr .pc{display:grid;place-items:center;height:auto;aspect-ratio:1;border-radius:7px;background:var(--hgs,rgba(var(--hc),.16));transition:transform .5s var(--ease-out)}
 .prr .pc.on{background:var(--hg,rgb(var(--hc)))}
-.prr .pc.fut{background:rgba(var(--hc),.06);box-shadow:none}
+.prr .pc.fut{background:var(--hgu,rgba(var(--hc),.06));box-shadow:none}
 .prr .pc.pre{background:transparent}
-.prr .pc.pend{background:transparent;box-shadow:inset 0 0 0 var(--lw) rgba(var(--hc),.95)}
-.prr.done .pc.miss,.prr.done .pc.pend{background:rgba(0,0,0,.2);box-shadow:none}
+/* Dagens ofyllda ruta: kontur i habitens gradient (ramen maskas ut ur en fylld gradient) */
+.prr .pc.pend{background:var(--hg,rgb(var(--hc)));padding:var(--lw);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* Never miss twice (v3.10.1): en missad dag är bara tonad i habitens färg, två i rad blir röda och tre eller fler rödare.
+   Dagens ruta efter en miss (comeback) andas lugnt. */
+.prr .pc.miss.m2{background:rgba(255,91,74,.2)}
+.prr .pc.miss.m3{background:rgba(255,91,74,.34)}
+.prr .pc.pend.cb{animation:cbp 2.2s ease-in-out infinite}
+@keyframes cbp{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.prr .pc.pend.cb{animation:none}}
+.prr.done .pc.miss,.prr.done .pc.pend{background:rgba(0,0,0,.2);box-shadow:none;-webkit-mask:none;mask:none}
 .prr.done .pc.fut{background:rgba(0,0,0,.1)}
 .prr .pc b{color:var(--hf,#fff)!important;font-style:normal;font-family:var(--round);font-size:13px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prr .pc.pop{animation:dotpop .38s cubic-bezier(.2,.8,.2,1)}
@@ -1121,16 +1135,22 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .pwr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .pwr .tk{stroke:rgba(255,255,255,.12)}
 .prr.done .pwr .tk{stroke:rgba(0,0,0,.2)}
-.pwr .pg{stroke:rgb(var(--hc));transition:stroke-dashoffset .6s var(--ease-out)}
+.pwr .pg{transition:stroke-dashoffset .6s var(--ease-out)}
 .pwr.anim .pg{animation:pring .6s var(--ease-out) both}
 @keyframes pring{from{stroke-dashoffset:var(--o0)}}
 .pwr b{position:relative;font-size:13px!important;color:#fff!important}
 .pwr .ck{position:relative;width:15px;height:15px;color:#fff}
 /* Mönster-diagrammet */
-.pch{margin:26px 0 0}
+.pch{margin:32px 0 0}
+/* Habits-diagrammet (v3.10.1): samma rubrik och flikar som Your journey. En habit i fokus (starkast som standard)
+   med ljus under linjen, de andra nedtonade. Tryck på en linje för att byta. */
+.pchh{padding:0 6px 10px}
+.pchh .pchn{background:var(--hgt);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.pchh.sw{animation:fade .3s ease both}
+.pch .jseg{margin-top:6px}
+.pchg.sw{animation:fade .35s ease both}
+.pchl{transition:opacity .3s ease,stroke-width .25s ease}
 .pchs{display:flex;justify-content:center;margin-top:14px}
-.pchh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 10px}
-.pchh b{font-size:22px;font-weight:800;letter-spacing:-.02em}
 .pchw{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pchw svg{display:block;overflow:visible}
 .pchl{transition:opacity .25s ease,stroke-width .2s ease}
@@ -4602,6 +4622,8 @@ const hgOf=p=>{const g=pgOf(p);return `linear-gradient(90deg,rgb(${g[0]}),rgb(${
 const hgtOf=p=>{const g=pgOf(p);return `linear-gradient(90deg,${htOf(g[0])},${htOf(g[1])})`};
 const pcNear=(rgb,used)=>{const a=rgb.split(',').map(Number),d=c=>{const b=c[1].split(',').map(Number);return (a[0]-b[0])**2*.3+(a[1]-b[1])**2*.59+(a[2]-b[2])**2*.11};
   const byDist=[...PCOL].sort((x,y)=>d(x)-d(y));return (byDist.find(c=>!used.includes(c[0]))||byDist[0])[0]};
+/* Gradienten med låg täckning, för tomma rutor (v3.10.1) */
+const hgaOf=(p,a)=>{const g=pgOf(p);return `linear-gradient(90deg,rgba(${g[0]},${a}),rgba(${g[1]},${a}))`};
 const hcOf=p=>(PCOL.find(c=>c[0]===(p&&p.c))||PCOL[1])[1];
 /* Namnets färg: mörka färger (mörkröd, djuplila, plommon …) lyfts lite mot vitt så namnet går att läsa mot svart */
 const htOf=rgb=>{const c=rgb.split(',').map(Number),l=(0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;if(l>=.32)return `rgb(${rgb})`;const k=Math.min(.45,(.32-l)*2.2);return `rgb(${c.map(v=>Math.round(v+(255-v)*k)).join(',')})`};
@@ -4668,8 +4690,12 @@ function prRing(p,wc){
   const C=2*Math.PI*18,f=Math.min(1,wc/p.per),off=(C*(1-f)).toFixed(2),prev=prSeen.ring[p.id],an=prev!==undefined&&prev!==off&&!ui.pdry;
   if(!ui.pdry)prSeen.ring[p.id]=off;
   const mid=wc>=p.per?`<svg class="ck" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="position:relative;transform:none"><path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<b>${wc}</b>`;
-  return `<i class="pc pwr${an?' anim':''}"${an?` style="--o0:${prev}"`:''} aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="tk" cx="20" cy="20" r="18" fill="none" stroke-width="4"/><circle class="pg" cx="20" cy="20" r="18" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off}"${f?'':' opacity="0"'}/></svg>${mid}</i>`;
+  return `<i class="pc pwr${an?' anim':''}"${an?` style="--o0:${prev}"`:''} aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="prg-${p.id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40"><stop offset="0" stop-color="rgb(${pgOf(p)[0]})"/><stop offset="1" stop-color="rgb(${pgOf(p)[1]})"/></linearGradient></defs><circle class="tk" cx="20" cy="20" r="18" fill="none" stroke-width="4"/><circle class="pg" cx="20" cy="20" r="18" fill="none" stroke="url(#prg-${p.id})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off}"${f?'':' opacity="0"'}/></svg>${mid}</i>`;
 }
+/* Hur många missade dagar i rad som slutar på dagen k (dagliga habits). base: dagen k själv räknas som missad (1) eller inte (0).
+   Används för "Never miss twice": en miss är neutral, två i rad blir röda, och dagen efter en miss är en comeback. */
+function missRun(p,k,base){let m=base,d=base?addDays(k,-1):k;
+  for(let i=0;i<3&&d>=p.start&&d<today();i++,d=addDays(d,-1)){if(isChk(p,d))break;m++}return m}
 function histSpan(){
   const t=today(),y=addDays(t,-1),c=addDays(t,7*ui.pwk),days=[...Array(9)].map((_,i)=>addDays(c,i-7)),k=ui.pday==='y'?y:t;
   const act=PR.list.filter(p=>p.start<=days[8]),main=act.filter(p=>p.kind==='main'),exp=act.filter(p=>p.kind==='exp');
@@ -4680,10 +4706,12 @@ function histSpan(){
     const fresh=done&&!prSeen.done.has(p.id)&&prSeen.init,undone=!done&&prSeen.done.has(p.id)&&prSeen.init,cells=days.map((d,i)=>{
       if(i===8&&w)return prRing(p,wc);
       if(d<p.start)return '<i class="pc pre"></i>';if(d>t)return `<i class="pc fut"${fo(i)}></i>`;
-      const n=cnt(p,d),pop=ui.ppop===p.id+d?' pop':'';return `<i class="pc ${n?'on':d===k?'pend':'miss'}${pop}" data-k="${d}"${fo(i)}>${w&&(n>1||(n===1&&p.u==='h'))?`<b>${n}</b>`:''}</i>`}).join('');
+      const n=cnt(p,d),pop=ui.ppop===p.id+d?' pop':'';let st=n?'on':d===k?'pend':'miss';
+      if(!w&&!n&&(d===k||d<t)){const m=missRun(p,d===k?addDays(d,-1):d,d===k?0:1);if(d===k){if(m)st+=' cb'}else if(m>=3)st+=' m3';else if(m===2)st+=' m2'}
+      return `<i class="pc ${st}${pop}" data-k="${d}"${fo(i)}>${w&&(n>1||(n===1&&p.u==='h'))?`<b>${n}</b>`:''}</i>`}).join('');
     prNext.done[done?'add':'delete'](p.id);
     const lab=w?`${wc} of ${p.per} ${prUnit(p,p.per)} this week`:`${isChk(p,k)?'done':'not done'} ${k===t?'today':'yesterday'}`;
-    return `<div class="prr${w?' rg':''}${done?' done':''}${fresh?' fresh':''}${undone?' undone':''}" style="--hc:${hcOf(p)};--hg:${hgOf(p)};--hgt:${hgtOf(p)};--hf:${hfOf(hcOf(p))};--ht:${htOf(hcOf(p))}" data-press="1" data-pid="${p.id}" tabindex="0" role="button" aria-label="${esc(p.t)}, ${lab}"><span class="prn">${esc(p.t)}</span>${cells}</div>`};
+    return `<div class="prr${w?' rg':''}${done?' done':''}${fresh?' fresh':''}${undone?' undone':''}" style="--hc:${hcOf(p)};--hg:${hgOf(p)};--hgs:${hgaOf(p,.16)};--hgu:${hgaOf(p,.06)};--hgt:${hgtOf(p)};--hf:${hfOf(hcOf(p))};--ht:${htOf(hcOf(p))}" data-press="1" data-pid="${p.id}" tabindex="0" role="button" aria-label="${esc(p.t)}, ${lab}"><span class="prn">${esc(p.t)}</span>${cells}</div>`};
   const prNext={done:new Set()};
   const html=head+main.map(row).join('')+(exp.length?'<div class="prx">Experiment</div>'+exp.map(row).join(''):'');
   if(!ui.pdry){prSeen.done=prNext.done;prSeen.init=true}
@@ -4775,19 +4803,61 @@ function prChart(){
   /* Linjerna jämnas ut (gaussisk utjämning) innan kurvan ritas, så de blir runda i stället för sicksack. Avläsningen visar de riktiga värdena. */
   const sig=r==='7'?1.1:Math.max(1.8,days.length/18),rad=Math.ceil(sig*2.5);
   const soft=v=>v.map((x,i)=>{if(x==null)return null;let a=0,w=0;for(let j=-rad;j<=rad;j++){const y=v[i+j];if(y==null)continue;const k=Math.exp(-(j*j)/(2*sig*sig));a+=y*k;w+=k}return a/w});
-  const series=list.map(p=>{const v=prSeries(p,days),sv=soft(v);return {id:p.id,t:p.t,c:hcOf(p),v,sv,cv:sv.map((_,i)=>bsplineAt(sv,i))}});
-  PCH={days,series,X,Y,W,H,L,R,T,B};
-  const hl=ui.phl&&series.some(x=>x.id===ui.phl)?ui.phl:null,an=ui.pchAnim&&!RM();
+  const series=list.map(p=>{const v=prSeries(p,days),sv=soft(v),ok=v.filter(y=>y!=null);
+    return {id:p.id,t:p.t,c:hcOf(p),g:pgOf(p),gt:hgtOf(p),v,sv,cv:sv.map((_,i)=>bsplineAt(sv,i)),avg:ok.length?ok.reduce((a,b)=>a+b,0)/ok.length:null}});
+  /* Fokus: den habit man tryckt på, annars den starkaste under perioden */
+  const ranked=series.filter(x=>x.avg!=null).sort((a,b)=>b.avg-a.avg);
+  const fo=(ui.phl&&series.find(x=>x.id===ui.phl))||ranked[0]||series[0];
+  PCH={days,series,X,Y,W,H,L,R,T,B,ranked,fo,r};
+  const hl=fo.id,an=ui.pchAnim&&!RM();
   const grid=[0,.5,1].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#24242B" stroke-width="1"/><text x="${L-7}" y="${Y(v)+3.5}" fill="#8E8D98" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">${v*100} %</text>`).join('');
-  const paths=series.map((x,si)=>{const segs=[];let cur=[];x.sv.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Y(v)])});if(cur.length)segs.push(cur);
-    const d=segs.map(bsplinePath).join('');if(!d)return '';
-    const dim=hl&&hl!==x.id;
-    return `<path class="pchl${an?' anim':''}" data-sid="${x.id}" d="${d}" fill="none" stroke="rgb(${x.c})" stroke-width="${hl===x.id?3.4:2.4}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="opacity:${dim?.14:1};${an?`animation-delay:${si*70}ms`:''}"/>`}).join('');
-  const seg=[['7','7 d'],['30','30 d'],['all','All']].map(([k,l])=>`<button data-pa="pcr" data-r="${k}" class="${r===k?'on':''}">${l}</button>`).join('');
-  return `<section class="pch" id="pch">
-    <div class="pchw" id="pchw" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-label="Pattern per habit">${grid}${paths}
+  series.forEach(x=>{const segs=[];let cur=[];x.sv.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[]}else cur.push([X(i),Y(v)])});if(cur.length)segs.push(cur);x.segs=segs;x.d=segs.map(bsplinePath).join('')});
+  /* Linjen i fokus ritas sist, så att den ligger överst */
+  const paths=[...series.filter(x=>x.id!==hl),...series.filter(x=>x.id===hl)].map(x=>{const si=series.indexOf(x);if(!x.d)return '';const on=x.id===hl;
+    return `<path class="pchl${an?' anim':''}" data-sid="${x.id}" d="${x.d}" fill="none" stroke="url(#pcg${si})" stroke-width="${on?3.4:2}" stroke-linecap="round" stroke-linejoin="round" pathLength="1" style="opacity:${on?1:.22};${an?`animation-delay:${si*70}ms`:''}"/>`}).join('');
+  /* Linjerna har habitens gradient (v3.10.1): vänster → höger över hela diagrammet, samma riktning som färgrutorna */
+  const defs=`<defs>${series.map((x,si)=>`<linearGradient id="pcg${si}" gradientUnits="userSpaceOnUse" x1="${L}" y1="0" x2="${W-R}" y2="0"><stop offset="0" stop-color="rgb(${x.g[0]})"/><stop offset="1" stop-color="rgb(${x.g[1]})"/></linearGradient>`).join('')}</defs>`;
+  const RS=['7','30','all'],seg=[['7','7 days'],['30','30 days'],['all','All']].map(([k,l])=>`<button data-pa="pcr" data-r="${k}" class="${r===k?'on':''}" role="tab" aria-selected="${r===k}">${l}</button>`).join('');
+  const gl=prGlow(fo,series.indexOf(fo),an?' style="animation:fade .5s ease .85s both"':'');
+  return `<section class="pch" id="pch">${prHead(fo)}
+    <div class="pchw" id="pchw" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${esc(prAria(series))}">${defs}${grid}${gl}${paths}
       <text x="${L}" y="${H-6}" fill="#8E8D98" font-size="11" font-weight="700" font-family="inherit">${dlabel(days[0])}</text><text x="${W-R}" y="${H-6}" fill="#F5F4F7" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">Today</text>
-      <g id="pchx"></g></svg><div class="pcht" id="pcht" hidden></div></div><div class="pchs"><div class="seg">${seg}</div></div></section>`;
+      <g id="pchx"></g></svg><div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
+}
+/* Rubriken: "Strongest · Read 10 pages · 86 %". Platsen bland habits, namnet i habitens gradient, snittet för perioden. */
+function prHead(fo){const P=PCH,n=P.ranked.length,i=P.ranked.indexOf(fo);
+  const k=n<2||i<0?'':i===0?'Strongest · ':i===n-1?'Weakest · ':`#${i+1} of ${n} · `;
+  return `<div class="jlab pchh" id="pchh" aria-live="polite">${k}<b class="pchn" style="--hgt:${fo.gt}">${esc(fo.t)}</b>${fo.avg!=null?` · <b>${Math.round(fo.avg*100)} %</b>`:''}</div>`}
+/* Flikens linje och ljus i habitens färger (mitten av gradienten till ljuset) */
+function prTint(fo){const a=fo.g[0].split(',').map(Number),b=fo.g[1].split(',').map(Number),m=a.map((v,j)=>Math.round((v+b[j])/2)).join(',');
+  return `--jc:${m};--jg:linear-gradient(90deg,rgb(${fo.g[0]}),rgb(${fo.g[1]}))`}
+/* Ljuset under linjen i fokus: samma teknik som Your journey (ytan ovanför linjen suddas på höjden och alfa mappas om),
+   klippt till ytan under linjen och med habitens gradient. */
+function prGlow(x,si,st){const P=PCH;if(!x||!x.segs||!x.segs.length)return '<g class="pchg"></g>';
+  const f=z=>z.toFixed(1),yb=P.Y(0),id='pgl'+(++cfUid);
+  const area=x.segs.map(sg=>bsplinePath(sg)+`L${f(sg[sg.length-1][0])} ${f(yb)}L${f(sg[0][0])} ${f(yb)}Z`).join('');
+  const up=x.segs.map(sg=>bsplinePath(sg)+`L${f(sg[sg.length-1][0])} -80L${f(sg[0][0])} -80Z`).join('');
+  return `<g class="pchg"${st||''}><defs><clipPath id="${id}c"><path d="${area}"/></clipPath>
+    <filter id="${id}b" filterUnits="userSpaceOnUse" x="0" y="-80" width="${P.W}" height="${P.H+80}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0 ${jGlowSig}"/><feComponentTransfer><feFuncA type="table" tableValues="${jGlowTab()}"/></feComponentTransfer></filter></defs>
+    <g clip-path="url(#${id}c)"><path d="${up}" fill="url(#pcg${si})" filter="url(#${id}b)"/></g></g>`}
+function prAria(series){return 'Pattern per habit. '+series.map(x=>`${x.t} ${x.avg!=null?Math.round(x.avg*100)+' %':'no data'}`).join(', ')}
+/* Byt fokus utan att rita om allt: linjerna tonas, ljuset och rubriken byts, flikens färg följer med */
+function prFocus(){
+  const old=document.getElementById('pch');if(!old)return;const tmp=document.createElement('div');tmp.innerHTML=prChart();const nw=tmp.firstElementChild;if(!nw)return;
+  const fo=PCH.fo.id,svg=old.querySelector('svg'),gx=old.querySelector('#pchx');
+  old.querySelectorAll('.pchl').forEach(pa=>{const on=pa.dataset.sid===fo;pa.style.opacity=on?'1':'.22';pa.setAttribute('stroke-width',on?3.4:2)});
+  const fp=old.querySelector(`.pchl[data-sid="${fo}"]`);if(fp&&gx)svg.insertBefore(fp,gx);
+  const og=old.querySelector('.pchg'),ng=nw.querySelector('.pchg');if(og&&ng){ng.classList.add('sw');og.replaceWith(ng)}
+  const oh=old.querySelector('#pchh'),nh=nw.querySelector('#pchh');if(oh&&nh){nh.classList.add('sw');oh.replaceWith(nh)}
+  const os=old.querySelector('#pseg'),ns=nw.querySelector('#pseg');if(os&&ns)os.setAttribute('style',ns.getAttribute('style'));
+  const sv=nw.querySelector('svg');if(sv&&svg)svg.setAttribute('aria-label',sv.getAttribute('aria-label'));
+}
+/* Byt period: fliken glider, rubriken och diagrammet ritas om (linjerna ritas fram) */
+function prRange(r){
+  ui.pcr=r;const old=document.getElementById('pch');if(!old){renderPr();return}vib(6);
+  const os=old.querySelector('#pseg');ui.pchAnim=true;const tmp=document.createElement('div');tmp.innerHTML=prChart();ui.pchAnim=false;const nw=tmp.firstElementChild;if(!nw)return;
+  if(os){os.querySelectorAll('[data-pa=pcr]').forEach(b=>{const on=b.dataset.r===r;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});os.setAttribute('style',nw.querySelector('#pseg').getAttribute('style'))}
+  old.querySelector('#pchh').replaceWith(nw.querySelector('#pchh'));old.querySelector('#pchw').replaceWith(nw.querySelector('#pchw'));
 }
 /* Dra fingret längs diagrammet: linje + datum + varje habits värde. Tryck på en linje: lyft fram den. */
 function prChartAt(clientX,show){
@@ -4795,11 +4865,11 @@ function prChartAt(clientX,show){
   const b=w.getBoundingClientRect(),sx=PCH.W/b.width,x=(clientX-b.left)*sx,n=PCH.days.length;
   const i=Math.max(0,Math.min(n-1,Math.round((x-PCH.L)/((PCH.W-PCH.L-PCH.R)/Math.max(1,n-1)))));
   if(!show){gx.innerHTML='';tip.hidden=true;return i}
-  const X=PCH.X(i),hl=ui.phl;
+  const X=PCH.X(i),hl=PCH.fo&&PCH.fo.id,f=(X-PCH.L)/Math.max(1,PCH.W-PCH.L-PCH.R),mix=g=>{const a=g[0].split(',').map(Number),c=g[1].split(',').map(Number);return a.map((v,j)=>Math.round(v+(c[j]-v)*f)).join(',')};
   gx.innerHTML=`<line x1="${X}" x2="${X}" y1="${PCH.T}" y2="${PCH.H-PCH.B}" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`+
-    PCH.series.map(sr=>sr.v[i]==null?'':`<circle cx="${X}" cy="${PCH.Y(sr.cv[i])}" r="4" fill="rgb(${sr.c})" stroke="#08080B" stroke-width="2" opacity="${hl&&hl!==sr.id?.2:1}"/>`).join('');
+    PCH.series.map(sr=>sr.v[i]==null?'':`<circle cx="${X}" cy="${PCH.Y(sr.cv[i])}" r="4" fill="rgb(${mix(sr.g)})" stroke="#08080B" stroke-width="2" opacity="${hl&&hl!==sr.id?.2:1}"/>`).join('');
   const rows=PCH.series.filter(sr=>sr.v[i]!=null).sort((a,c)=>c.v[i]-a.v[i]);
-  tip.innerHTML=`<span class="pchd">${i===n-1?'Today':dlabel(PCH.days[i])}</span>`+rows.map(sr=>`<span style="opacity:${hl&&hl!==sr.id?.35:1}"><i style="background:rgb(${sr.c})"></i>${esc(sr.t)}<b>${Math.round(sr.v[i]*100)} %</b></span>`).join('');
+  tip.innerHTML=`<span class="pchd">${i===n-1?'Today':dlabel(PCH.days[i])}</span>`+rows.map(sr=>`<span style="opacity:${hl&&hl!==sr.id?.35:1}"><i style="background:linear-gradient(135deg,rgb(${sr.g[0]}),rgb(${sr.g[1]}))"></i>${esc(sr.t)}<b>${Math.round(sr.v[i]*100)} %</b></span>`).join('');
   tip.hidden=false;const left=X/sx>b.width/2;tip.style.left=left?'8px':'';tip.style.right=left?'':'8px';
   return i;
 }
@@ -4815,9 +4885,8 @@ function prChartInit(el){
     /* Tryck: närmaste linje inom 18 px lyfts fram, tryck igen eller på tom yta = alla */
     const w=document.getElementById('pchw');if(!w||!PCH)return;const b=w.getBoundingClientRect(),i=prChartAt(c.x,false),y=(c.y-b.top)*(PCH.H/b.height);
     let best=null,bd=18*(PCH.H/b.height);PCH.series.forEach(sr=>{const v=sr.cv[i];if(v==null)return;const d=Math.abs(PCH.Y(v)-y);if(d<bd){bd=d;best=sr.id}});
-    ui.phl=best&&best!==ui.phl?best:null;
-    document.querySelectorAll('#pch .pchl').forEach(pa=>{const on=ui.phl===pa.dataset.sid;pa.style.opacity=ui.phl&&!on?'.14':'1';pa.setAttribute('stroke-width',on?3.4:2.4)});
-    if(best)vib(6)};
+    const cur=PCH.fo&&PCH.fo.id;ui.phl=best&&best!==cur?best:null;
+    if((ui.phl||PCH.ranked[0]&&PCH.ranked[0].id)!==cur){prFocus();vib(6)}};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
 }
 function prToggle(id,day){
@@ -4828,13 +4897,38 @@ function prToggle(id,day){
   let on;
   if(w){if(prGym(p)&&isChk(p,k))return;addCnt(p,k,1);on=true}
   else{on=!isChk(p,k);setChk(p,k,on)}
-  if(on){vib(10);ui.ppop=p.id+k}
+  const cb=on&&!w&&k>p.start&&!isChk(p,addDays(k,-1))&&addDays(k,-1)>=p.start;
+  if(on)vib(10); /* rutans pop sköts av habitBurst (en animation på transform, inte två) */
   renderPr();ui.ppop=null;
   if(!on)return;
   const row=document.querySelector(`#pr .prr[data-pid="${p.id}"]`);
+  habitBurst(row&&row.querySelector(`.pc[data-k="${k}"]`),pgOf(p),!w,cb);
+  if(cb){sparks(row&&row.querySelector(`.pc[data-k="${k}"]`),['rgb('+pgOf(p)[0]+')','rgb('+pgOf(p)[1]+')','#F5F4F7'],16);gToast('Back on track')}
   if(w&&!before&&wkCount(p,k)>=p.per)sparks(row&&row.querySelector('.pwr'),['#10D95B','#F5F4F7','rgb('+hcOf(p)+')'],18);
   const act=PR.list.filter(q=>q.start<=k);
   if(act.length>1&&act.every(q=>dayDone(q,k))){sparks(row,['#10D95B','#F5F4F7','#8B5CF6'],20);gToast(k===t?'All habits done today':'All habits done yesterday')}
+}
+/* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
+   strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
+function habitBurst(cell,g,check,big){
+  if(!cell||RM()||!cell.animate)return;
+  const r=cell.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,s=r.width,grad=`linear-gradient(135deg,rgb(${g[0]}),rgb(${g[1]}))`;
+  cell.animate([{transform:'scale(.5)'},{transform:'scale(1.12)',offset:.55},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const L=document.createElement('div');L.className='hbur';L.style.cssText=`left:${cx}px;top:${cy}px`;
+  const ring=document.createElement('i');ring.className='hbr';ring.style.cssText=`width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;background:${grad}`;L.appendChild(ring);
+  const n=big?12:8,col=i=>{const a=g[0].split(',').map(Number),b=g[1].split(',').map(Number),t=i/(n-1);return `rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*t)).join(',')})`};
+  const rays=[];for(let i=0;i<n;i++){const ry=document.createElement('i');ry.className='hbs';ry.style.background=col(i);L.appendChild(ry);rays.push(ry)}
+  let ck=null;if(check){ck=document.createElementNS('http://www.w3.org/2000/svg','svg');ck.setAttribute('viewBox','0 0 24 24');ck.setAttribute('class','hbc');
+    ck.style.cssText=`width:${s*.62}px;height:${s*.62}px;margin:${-s*.31}px 0 0 ${-s*.31}px`;
+    ck.innerHTML='<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';L.appendChild(ck)}
+  document.body.appendChild(L);
+  const E='cubic-bezier(.2,.8,.2,1)',sc=big?2.4:1.9;
+  ring.animate([{transform:'scale(1)',opacity:.55},{transform:`scale(${sc})`,opacity:0}],{duration:big?700:560,easing:E,fill:'forwards'});
+  const r0=s*.62,r1=s*(big?1.45:1.15);
+  rays.forEach((ry,i)=>{const a=i*360/n+(big?0:22.5);ry.animate([{transform:`rotate(${a}deg) translateY(${-r0}px) scaleY(1)`,opacity:1},{transform:`rotate(${a}deg) translateY(${-r1}px) scaleY(.25)`,opacity:0}],{duration:big?620:480,delay:40,easing:E,fill:'both'})});
+  if(ck){const pa=ck.firstChild;pa.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:260,delay:90,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});
+    ck.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:900,easing:'ease',fill:'forwards'})}
+  setTimeout(()=>L.remove(),big?1000:920);
 }
 function prMinus(id,k){
   const p=PR.list.find(x=>x.id===id);if(!p||!canEditDay(k)||!cnt(p,k))return;
@@ -4997,7 +5091,7 @@ function prInit(){
     else if(a==='hprev')prShift(-1,0);
     else if(a==='hnext')prShift(1,0);
     else if(a==='rr'){ui.prr=b.dataset.r;renderPr()}
-    else if(a==='pcr'){if(ui.pcr===b.dataset.r)return;ui.pcr=b.dataset.r;ui.pchAnim=true;renderPr()}
+    else if(a==='pcr'){if((ui.pcr||'30')===b.dataset.r)return;prRange(b.dataset.r)}
     else if(a==='move'){const p=PR.list.find(x=>x.id===b.dataset.pid);if(p){p.kind='main';prsave();renderPr();gToast('Moved to habits')}}
   });
 }
