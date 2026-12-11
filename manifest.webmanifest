@@ -1,0 +1,12 @@
+{
+  "name": "Edge",
+  "short_name": "Edge",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080B",
+  "theme_color": "#08080B",
+  "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any"}]
+}
