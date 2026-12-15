@@ -1,18 +1,21 @@
-/* Edge service worker: appen startar även utan nät.
-   Sidan hämtas från nätet först (så att nya versioner kommer direkt) och sparas i cachen.
-   Svarar inte nätet inom 3 s, eller saknas nät, visas den sparade versionen. */
-const C='edge-v1',PAGE='index.html';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./',PAGE,'manifest.webmanifest','icon-180.png'])).then(()=>self.skipWaiting()))});
+/* Edge service worker (sedan v3.12): appen startar direkt från cachen, även utan nät.
+   Ny version hämtas i bakgrunden och används vid nästa start (sidan får ett meddelande och kan ladda om).
+   V följer appens version (APP_V i index.html). */
+const V='3.12',C='edge-'+V,PAGE='index.html',FILES=['./',PAGE,'manifest.webmanifest','icon-180.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+async function refresh(){
+  try{const c=await caches.open(C),old=await c.match(PAGE),res=await fetch(PAGE,{cache:'no-store'});
+    if(!res.ok)return;const txt=await res.clone().text(),prev=old?await old.text():'';
+    await c.put(PAGE,res);
+    if(prev&&txt!==prev)(await self.clients.matchAll()).forEach(cl=>cl.postMessage('edge-updated'));
+  }catch(e){}
+}
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
   if(r.mode==='navigate'){
-    const net=fetch(r).then(res=>{if(res.ok){const cp=res.clone();e.waitUntil(caches.open(C).then(c=>c.put(PAGE,cp)))}return res});
-    e.respondWith(new Promise(done=>{
-      let over=false;const fall=()=>caches.match(PAGE).then(m=>{if(m&&!over){over=true;done(m)}return m});
-      const t=setTimeout(fall,3000);
-      net.then(res=>{clearTimeout(t);if(!over){over=true;done(res)}}).catch(()=>{clearTimeout(t);fall().then(m=>{if(!m&&!over){over=true;done(Response.error())}})});
-    }));
+    e.respondWith(caches.match(PAGE).then(m=>m||fetch(r)));
+    e.waitUntil(refresh());
     return;
   }
   e.respondWith(caches.match(r).then(m=>m||fetch(r)));
