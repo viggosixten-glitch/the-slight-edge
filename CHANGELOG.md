@@ -28,6 +28,7 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Gym, ny övning: bara namn, vikt och set (threshold och weight step borta ur formuläret).
 - Gym, marklyft och pull-up: treprickknappen står still uppe till höger som bakåtpilen och fungerar, bläddringsprickarna sitter ovanför övningens namn, målen över pull-up-stången är borta.
 - Engelska i gym: The ladder, of, body weight, PB deleted, Weight step kg, 32.5 och 37.5 med punkt.
+- Gym, runda 8: tre prickar vågrätt igen. Lampans linje lyser stilla, bara ljuset flimrar till, och ljuskäglan har raka kanter som lutar ca 15° nedåt. Sidtitlarna är lika stora som Gym-titeln (krymps bara om de inte får plats). Add exercise utan ruta. Personbästa zoomar in efter antal pelare, ett enda PR får en tom pelare med plus bredvid, kapitälen är vita utan guldglugg och plusknappen är ett vitt plus med krona uppe till höger.
 
 ## v3.12
 - Lagring: allt sparas i IndexedDB och speglas i localStorage, den nyaste kopian vinner vid start. Telefonen ombeds behålla datan.

@@ -132,5 +132,11 @@ test('personbästa: pedestaler, nytt PR ger en ny pedestal (v3.13)',async()=>{
   assert.equal(await p.$$eval('#gv .ped:not(.ghost)',x=>x.length),2);
   await p.click('#gv .pbadd');await p.waitForTimeout(300);await p.fill('#gv [data-f=n]','Bench press');await p.fill('#gv [data-f=kg]','100');await p.click('#gv [data-g=pbsave]');await p.waitForTimeout(400);
   assert.equal(await p.$$eval('#gv .ped:not(.ghost)',x=>x.length),3);
+  /* Ett enda PR: en tom pelare med plus bredvid */
+  await p.evaluate(()=>{G.pb=G.pb.slice(0,1);G.pbOrder=null;gvRender()});await p.waitForTimeout(200);
+  assert.equal(await p.$$eval('#gv .ped.ghost[data-g=addpb]',x=>x.length),1);
+  /* 40 px som Gym, krymps bara precis så mycket som behövs för att få plats mellan knapparna */
+  const t=await p.$eval('#gv .gvh h2',x=>[parseFloat(getComputedStyle(x).fontSize),x.scrollWidth<=x.clientWidth+1]);
+  assert.ok(t[0]>=36&&t[0]<=40&&t[1],String(t));
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
