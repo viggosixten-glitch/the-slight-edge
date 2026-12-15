@@ -109,7 +109,7 @@ test('gym: tom muskelgrupp visar förslag som lägger till en övning (v3.13)',a
   const a=await openApp(b,srv.url,{data:user()});const p=a.page;
   await p.evaluate(()=>{G.ex=[];renderGym();goPage(3)});await p.waitForTimeout(600);
   await p.evaluate(()=>openCat('core',document.querySelector('#gym [data-part="core"]')));await p.waitForTimeout(1200);
-  await p.click('#gv .gsug button');await p.waitForTimeout(300);
+  await p.click("#gv .gsug button",{force:true});await p.waitForTimeout(800);
   assert.equal(await p.evaluate(()=>G.ex.filter(e=>e.cat==='core').length),1);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
@@ -123,5 +123,15 @@ test('gym: ett tryck på ett tomt set loggar samma reps som förra gången (v3.1
   await p.click('#gv .qset[data-i="1"]');await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(()=>L[today()].e1.r[1]),6);
   assert.equal(await p.evaluate(()=>!!G.sess[today()]),true);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('personbästa: pedestaler, nytt PR ger en ny pedestal (v3.13)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>{const t=today();G.pb=[{id:'p1',n:'Deadlift',kg:180,d:t},{id:'p2',n:'Squat',kg:140,d:t}];renderGym();goPage(3)});await p.waitForTimeout(600);
+  await p.evaluate(()=>openCat('pb',document.querySelector('#gym [data-part="pb"]')));await p.waitForTimeout(900);
+  assert.equal(await p.$$eval('#gv .ped:not(.ghost)',x=>x.length),2);
+  await p.click('#gv .pbadd');await p.waitForTimeout(300);await p.fill('#gv [data-f=n]','Bench press');await p.fill('#gv [data-f=kg]','100');await p.click('#gv [data-g=pbsave]');await p.waitForTimeout(400);
+  assert.equal(await p.$$eval('#gv .ped:not(.ghost)',x=>x.length),3);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });

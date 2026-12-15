@@ -522,7 +522,8 @@ function openCat(cat,g){
     o.querySelectorAll('.scld>*').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:260,delay:300,fill:'backwards'}));
     return}
   const R=Math.hypot(Math.max(ox,innerWidth-ox),Math.max(oy,innerHeight-oy)),col=cat==='pb'?'#FFB81C':GB;
-  o.animate([{clipPath:`circle(18px at ${ox}px ${oy}px)`,backgroundColor:col},{backgroundColor:'#1F1F23',offset:.55},{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:'#1F1F23'}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'});
+  const bgE=cat==='pb'?'#E9A91E':'#1F1F23';
+  o.animate([{clipPath:`circle(18px at ${ox}px ${oy}px)`,backgroundColor:col},{backgroundColor:bgE,offset:.55},{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:bgE}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'});
   const inn=o.querySelector('.gvin');if(inn)inn.animate([{opacity:0,transform:'translateY(16px) scale(.98)'},{opacity:1,transform:'none'}],{duration:420,delay:110,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'});
 }
 function closeCat(){
@@ -542,7 +543,8 @@ function closeCat(){
     o.animate([{backgroundColor:bg},{backgroundColor:'rgba(0,0,0,0)'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'}).onfinish=fin;return}
   const col=part==='pb'?'#FFB81C':GB;
   const inn=o.querySelector('.gvin');if(inn)inn.animate([{opacity:1},{opacity:0,transform:'translateY(10px) scale(.98)'}],{duration:180,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
-  o.animate([{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:'#1F1F23'},{backgroundColor:'#1F1F23',offset:.45},{clipPath:`circle(16px at ${ox}px ${oy}px)`,backgroundColor:col}],{duration:400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=fin;
+  const bgE=part==='pb'?'#E9A91E':'#1F1F23';
+  o.animate([{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:bgE},{backgroundColor:bgE,offset:.45},{clipPath:`circle(16px at ${ox}px ${oy}px)`,backgroundColor:col}],{duration:400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=fin;
 }
 function gvRender(){
   const o=document.getElementById('gv');if(!o||!ui.gv)return;
@@ -552,7 +554,7 @@ function gvRender(){
   if(big){if(!ui.gform){o.innerHTML=cat==='onearm'?puHTML():mlHTML();mountRulers(o);repLayout(o);return}
     const fe=ui.gform.id?G.ex.find(x=>x.id===ui.gform.id):null;
     o.innerHTML=`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2></div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button></div>${exForm(fe,cat)}</div>`;return}
-  if(cat==='pb'){body=pbHTML();sub=G.pb.length?`${G.pb.length} ${G.pb.length===1?'record':'records'}, all 1 rep`:'Records at 1 rep'}
+  if(cat==='pb'){body=pbHTML();const nl=pbLifts().length;sub=nl?`${nl} ${nl===1?'lift':'lifts'} · 1 rep · drag to reorder`:'Records at 1 rep'}
   else if(cat==='vikt'){body=bwHTML()}
   else{const n=G.ex.filter(e=>e.cat===cat).length;
     if(cat==='onearm'){body=ladderHTML()+`<div class="gsec">Exercises</div>`;sub='From +30 kg to one arm'}
@@ -560,7 +562,7 @@ function gvRender(){
     body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button></div>${body}</div>`;
-  o.classList.toggle('gmus',POSE_ON(cat));gProgPlace(o);
+  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');gProgPlace(o);if(cat==='pb')pedMount(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
 /* Progress (v3.13): syns inte direkt. I muskelgrupperna ligger kurvorna under skärmkanten och nås med ett svep uppåt.
@@ -792,6 +794,7 @@ function quickLog(e,i){const t=today(),lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;L[
 function openSetRuler(id,i){const card0=document.querySelector(`#gv .ex[data-id="${id}"]`);if(!card0)return;
   if(!card0.classList.contains('open')&&!card0.classList.contains('mlx')){ui.openEx[id]=true;ui.rul=null;gvRender()}
   const card=document.querySelector(`#gv .ex[data-id="${id}"]`);if(card)rulToggle(card,id,'r',i)}
+const DUMB_PLUS='<svg class="gaddi" width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><g stroke="#3E7BFF" stroke-width="2.6" stroke-linecap="round"><path d="M9 17h12"/><rect x="4.3" y="11" width="4.4" height="12" rx="1.6"/><rect x="21.3" y="11" width="4.4" height="12" rx="1.6"/><path d="M2 15v4M28 15v4"/></g><circle cx="27" cy="7.5" r="6" fill="#3E7BFF"/><path d="M27 4.8v5.4M24.3 7.5h5.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 /* Förslagen svävar tills man trycker på något annat, då försvinner de upp i rök (den man valde stannar kvar) */
 function gsugSmoke(o,keep){const g=o.querySelector('.gsug');if(!g||g.classList.contains('gone'))return;g.classList.add('gone');ui.gsugOff=ui.gsugOff||{};ui.gsugOff[ui.gv.cat]=true;
   const lab=g.previousElementSibling&&g.previousElementSibling.classList.contains('gempty')?g.previousElementSibling:null;
@@ -1099,7 +1102,7 @@ function exListHTML(cat){
   list.forEach(e=>{h+=f&&f.id===e.id?exForm(e,cat):exCard(e)});
   if(f&&!f.id)h+=exForm(null,cat);
   else{if(!list.length){const sg=(ui.gsugOff||{})[cat]?[]:EX_SUG[cat]||[];h+=`<p class="gempty">${sg.length?'No exercises yet. Start with one:':'No exercises yet.'}</p>`;if(sg.length)h+=`<div class="gsug">${sg.map((n,i)=>`<button data-g="sugex" data-n="${esc(n)}" style="--fd:${(i*.37%1.3).toFixed(2)}s;--fl:${(3.2+i*.45).toFixed(2)}s">${esc(n)}</button>`).join('')}</div>`}
-    h+=`<button class="gadd" data-g="addex">Add exercise</button>`}
+    h+=`<button class="gadd gaddx" data-g="addex">${DUMB_PLUS}<span>Add exercise</span></button>`}
   return h;
 }
 function ladderHTML(){
@@ -1117,15 +1120,41 @@ function pbForm(p){
   <div class="acts"><button class="btn" data-g="fcancel">Cancel</button><button class="btn fill" data-g="pbsave" style="background:#FFB81C;color:#1F1F23">${p?'Save changes':'Save PB'}</button></div>
   ${p?'<button class="gdel" data-g="pbdel">Delete PB</button>':''}</div>`;
 }
+/* Personbästa (v3.13): guld, en pedestal per lyft (bästa resultatet). Ordningen avgör höjden: etta i mitten och högst,
+   sedan vänster, höger, längst ut. Dra en pedestal till en annan för att byta plats. Plus under lägger till ett PR. */
+function pbLifts(){const best={};G.pb.forEach(p=>{const k=p.n.toLowerCase();if(!best[k]||p.kg>best[k].kg||(p.kg===best[k].kg&&p.d>best[k].d))best[k]=p});
+  const o=(G.pbOrder||[]).filter(k=>best[k]);Object.keys(best).sort((a,b)=>best[b].kg-best[a].kg).forEach(k=>{if(!o.includes(k))o.push(k)});
+  if(JSON.stringify(o)!==JSON.stringify(G.pbOrder||[])){G.pbOrder=o}return o.map(k=>best[k])}
+const PED_H=[150,118,96,78,64,54,46];
 function pbHTML(){
-  const f=ui.gform&&ui.gform.k==='pb'?ui.gform:null,best={};
-  G.pb.forEach(p=>{const k=p.n.toLowerCase();if(!best[k]||p.kg>best[k].kg)best[k]=p});
-  const list=[...G.pb].sort((a,b)=>b.d.localeCompare(a.d)||b.kg-a.kg);let h='';
-  if(f&&!f.id)h+=pbForm(null);
-  list.forEach(p=>{h+=f&&f.id===p.id?pbForm(p):`<button class="pbr${best[p.n.toLowerCase()]===p?'':' old'}" data-g="editpb" data-id="${p.id}"><span><b>${esc(p.n)}</b><small>${dlabel(p.d,true)}</small></span><span class="pbk">${fmtKg(p.kg)} kg</span></button>`});
-  if(!f||f.id){if(!list.length)h+=`<p class="gempty">No records yet.</p>`;h+=`<button class="gadd" data-g="addpb" style="color:#FFB81C">Add PB</button>`}
+  const f=ui.gform&&ui.gform.k==='pb'?ui.gform:null,lifts=pbLifts(),n=lifts.length;
+  const pos=[];lifts.forEach((p,r)=>{if(!r)pos.push(r);else if(r%2)pos.unshift(r);else pos.push(r)});
+  const ped=r=>{const p=lifts[r],k=p.n.toLowerCase();return `<div class="ped${ui.pbNew===k?' pnew':''}" data-r="${r}" data-id="${p.id}" role="button" tabindex="0" aria-label="${esc(p.n)} ${fmtKg(p.kg)} kg, place ${r+1}. Tap to edit, drag to move">
+    <div class="pedl"><b>${fmtKg(p.kg)}<em>kg</em></b><small>${esc(p.n)}</small></div><div class="pedb" style="height:${PED_H[Math.min(r,PED_H.length-1)]}px"><span>${r+1}</span></div></div>`};
+  let h=`<section class="podium${n?'':' none'}">${n?pos.map(ped).join(''):`<div class="ped ghost"><div class="pedl"><small>Your first record</small></div><div class="pedb" style="height:${PED_H[0]}px"><span>1</span></div></div>`}</section>`;
+  if(f)h+=pbForm(f.id?G.pb.find(x=>x.id===f.id):null);
+  else h+=`<button class="pbadd" data-g="addpb" aria-label="Add PR"><i>${ico('plus',26)}</i><span>Add PR</span></button>`;
   return h;
 }
+/* Dra pedestalerna: följer fingret, släpp på en annan pedestal så byter de plats (och höjd) */
+function pedMount(o){const pod=o.querySelector('.podium');if(!pod||pod._m)return;pod._m=1;let d=null;
+  if(ui.pbNew){const nw=pod.querySelector('.pnew .pedb');if(nw&&!RM())nw.animate([{transform:'scaleY(0)'},{transform:'scaleY(1.06)',offset:.7},{transform:'none'}],{duration:620,easing:'cubic-bezier(.23,1,.32,1)'});ui.pbNew=null}
+  const over=x=>[...pod.querySelectorAll('.ped:not(.ghost)')].find(p=>{if(p===d.el)return false;const r=p.getBoundingClientRect();return x>=r.left-4&&x<=r.right+4})||null;
+  pod.addEventListener('pointerdown',e=>{const el=e.target.closest('.ped:not(.ghost)');if(!el||e.button>0)return;d={el,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}});
+  pod.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.on){if(Math.hypot(dx,dy)<8)return;d.on=true;try{d.el.setPointerCapture(e.pointerId)}catch(x){}d.el.classList.add('drag');vib(8)}
+    d.el.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`;const t=over(e.clientX);pod.querySelectorAll('.ped.tgt').forEach(x=>x!==t&&x.classList.remove('tgt'));if(t)t.classList.add('tgt')});
+  const end=e=>{if(!d)return;const q=d;d=null;if(!q.on){if(e.type==='pointerup'){ui.gform={k:'pb',id:q.el.dataset.id};gvRender()}return}
+    const t=pod.querySelector('.ped.tgt');q.el.classList.remove('drag');
+    if(!t){q.el.animate([{transform:q.el.style.transform},{transform:'none'}],{duration:280,easing:'cubic-bezier(.23,1,.32,1)'});q.el.style.transform='';return}
+    const a=+q.el.dataset.r,b=+t.dataset.r,ord=G.pbOrder.slice();[ord[a],ord[b]]=[ord[b],ord[a]];G.pbOrder=ord;gsave();vib(10);
+    const first=new Map([...pod.querySelectorAll('.ped')].map(x=>[x.dataset.id,x.getBoundingClientRect()]));q.el.style.transform='';
+    gvRender();const np=document.querySelector('#gv .podium');if(!np||RM())return;
+    np.querySelectorAll('.ped').forEach(x=>{const r0=first.get(x.dataset.id);if(!r0)return;const r1=x.getBoundingClientRect(),bl=x.querySelector('.pedb');
+      x.animate([{transform:`translate(${r0.left-r1.left}px,${r0.bottom-r1.bottom}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})});
+    if(a===0||b===0){const top=np.querySelector('.ped[data-r="0"]');if(top)sparks(top.querySelector('.pedl'),['#FFFFFF','#FFE7A3','#FFD15C'],14)}};
+  pod.addEventListener('pointerup',end);pod.addEventListener('pointercancel',end);
+  pod.addEventListener('keydown',e=>{const el=e.target.closest('.ped:not(.ghost)');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ui.gform={k:'pb',id:el.dataset.id};gvRender()}})}
 /* kroppsvikt */
 function bwChart(ks,Hh){
   if(ks.length<2)return `<p class="mu" style="font-size:15px;font-weight:600;margin-top:10px">The line appears once you have weighed in on two days.</p>`;
@@ -1200,9 +1229,9 @@ function bindGv(o){
     if(a==='pbsave'){const f=b.closest('.gform'),n=f.querySelector('[data-f=n]').value.trim()||'Deadlift',kg=num(f.querySelector('[data-f=kg]').value);
       if(!(kg>0)){gToast('Enter the weight in kg');return}
       const prev=G.pb.filter(p=>p.n.toLowerCase()===n.toLowerCase()&&p.id!==(ui.gform.id||'')).reduce((m,p)=>Math.max(m,p.kg),0);
-      if(ui.gform.id){const p=G.pb.find(x=>x.id===ui.gform.id);if(p)Object.assign(p,{n,kg})}else G.pb.push({id:newId(),n,kg,d:today()});
+      if(ui.gform.id){const p=G.pb.find(x=>x.id===ui.gform.id);if(p)Object.assign(p,{n,kg})}else{if(!G.pb.some(p=>p.n.toLowerCase()===n.toLowerCase()))ui.pbNew=n.toLowerCase();G.pb.push({id:newId(),n,kg,d:today()})}
       const isNew=!ui.gform.id;ui.gform=null;gsave();gvRender();
-      if(isNew&&kg>prev){gToast(prev?`New record, +${fmtKg(kg-prev)} kg`:'PB saved');sparks(o.querySelector('.pbr'),['#FFB81C','#FFD978','#F5F4F7'],20)}else gToast('PB saved');return}
+      if(isNew&&kg>prev){gToast(prev?`New record, +${fmtKg(kg-prev)} kg`:'PB saved');sparks(o.querySelector(`.ped[data-id] .pedl`)||o.querySelector('.podium'),['#FFFFFF','#FFE7A3','#FFD15C'],20)}else gToast('PB saved');return}
     if(a==='pbdel'){const i=G.pb.findIndex(p=>p.id===ui.gform.id);if(i<0)return;const it=G.pb[i];G.pb.splice(i,1);ui.gform=null;gsave();gvRender();
       showUndo('PB deleted',()=>{G.pb.splice(Math.min(i,G.pb.length),0,it);gsave();gvRender()});return}
     if(a==='bwsave'){saveBW(o);return}

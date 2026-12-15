@@ -19,6 +19,8 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Gym, morphen i detalj: pillret töjs in mot mitten, blir tunt och blått, drar ihop sig till lampan som tänds med ett flimmer. Gym-titeln byter bokstav för bokstav till sidans namn. Bakåt spelar allt baklänges. Ljuskäglans kanter lutar 30° från lodlinjen.
 - Gym, förslagen: centrerade, svävar och glimmar, försvinner upp i rök när man trycker på något annat.
 - Gym: ↑-pilen borttagen, siffrorna i seten i vanlig bredd, tre större prickar utan ring uppe till höger i kortet.
+- Gym, personbästa: guldbakgrund med vit text och pedestaler (vit sten, etta i mitten och högst). Plus under lägger till ett PR och en ny pedestal reser sig. Dra en pedestal till en annan för att byta plats.
+- Gym: Add exercise med blå hantel och plus, klara set i mjukare blått.
 - Gym, statistik bredvid figuren: snitt pass i veckan för muskelgruppen (senaste 4 veckorna, en decimal) och dagar sedan senaste passet.
 - Gym, ett-tryck-loggning: seten syns direkt på varje övning, ett tryck på ett tomt set loggar samma reps som förra gången, håll in (eller tryck på ett loggat set) för linjalen.
 - Gym, startsidan: ingen text under veckodagarna, dagens cirkel har vit kontur i stället för streck under datumet.
