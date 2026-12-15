@@ -12,15 +12,15 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Habits: ofyllda dagar är bara en kontur i habitens egen färg, ingen fyllning och inget orange (Never miss twice-färgerna togs bort, comeback-dagen andas kvar). De äldsta dagarna tonas mycket mindre så att färgerna syns.
 - Gym: ett loggat set markerar dagen som träningsdag (pricken och Gym-habiten).
 - Gym, övningar: stängda övningar är kort med senaste passet (eller dagens set) och en minikurva. Öppna övningar har en kurva över vikten (reps för kroppsviktsövningar) som man kan dra över för att se varje pass. Marklyft har kurvan under seten.
-- Gym, vilotimer: räknar upp från senaste setet, blir vit efter 2 minuter, försvinner vid sista setet eller efter 15 minuter.
 - Gym, tomma muskelgrupper: fyra förslag som läggs till med ett tryck. Posen krymper när det finns övningar så att listan syns.
 - Gym, muskelgrupperna (stil C, Viggos val 15 dec): svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp.
 - Gym, lampan: Gyms blå pillret morphar till en tunn linje mitt i toppen och Gym-titeln till sidans titel (muskelgrupper, marklyft, pull-up). Linjen lyser nedåt med samma avtagande ljus som flikarna i Your journey. Figuren står framför ljuset (svart siluett, inget ljus inuti). Ljuset dimmas bort direkt vid tillbaka.
 - Gym, morphen i detalj: pillret töjs in mot mitten, blir tunt och blått, drar ihop sig till lampan som tänds med ett flimmer. Gym-titeln byter bokstav för bokstav till sidans namn. Bakåt spelar allt baklänges. Ljuskäglans kanter lutar 30° från lodlinjen.
 - Gym, förslagen: centrerade, svävar och glimmar, försvinner upp i rök när man trycker på något annat.
 - Gym: ↑-pilen borttagen, siffrorna i seten i vanlig bredd, tre större prickar utan ring uppe till höger i kortet.
-- Gym, personbästa: guldbakgrund med vit text och pedestaler (vit sten, etta i mitten och högst). Plus under lägger till ett PR och en ny pedestal reser sig. Dra en pedestal till en annan för att byta plats.
+- Gym, personbästa: guldbakgrund med vit text och grekiska pelare som går ut nedanför skärmen (etta i mitten och högst), max 7 PR, diskret plus längst ner, formuläret som ark. Plus under lägger till ett PR och en ny pedestal reser sig. Dra en pedestal till en annan för att byta plats.
 - Gym: Add exercise med blå hantel och plus, klara set i mjukare blått.
+- Gym, övningarna som rullgardin: liten pil efter namnet som vrids, kortet rullar ut och ihop. Tre prickar uppifrån och ned. Långa titlar morphar lika snabbt som korta, och bokstäverna har exakt samma gradient som titeln. Ljuset är skarpt igen men kanterna lutar nedåt på sidorna.
 - Gym, statistik bredvid figuren: snitt pass i veckan för muskelgruppen (senaste 4 veckorna, en decimal) och dagar sedan senaste passet.
 - Gym, ett-tryck-loggning: seten syns direkt på varje övning, ett tryck på ett tomt set loggar samma reps som förra gången, håll in (eller tryck på ett loggat set) för linjalen.
 - Gym, startsidan: ingen text under veckodagarna, dagens cirkel har vit kontur i stället för streck under datumet.
