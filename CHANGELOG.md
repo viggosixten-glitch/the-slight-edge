@@ -16,6 +16,9 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Gym, tomma muskelgrupper: fyra förslag som läggs till med ett tryck. Posen krymper när det finns övningar så att listan syns.
 - Gym, muskelgrupperna (stil C, Viggos val 15 dec): svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp.
 - Gym, lampan: Gyms blå pillret morphar till en tunn linje mitt i toppen och Gym-titeln till sidans titel (muskelgrupper, marklyft, pull-up). Linjen lyser nedåt med samma avtagande ljus som flikarna i Your journey. Figuren står framför ljuset (svart siluett, inget ljus inuti). Ljuset dimmas bort direkt vid tillbaka.
+- Gym, morphen i detalj: pillret töjs in mot mitten, blir tunt och blått, drar ihop sig till lampan som tänds med ett flimmer. Gym-titeln byter bokstav för bokstav till sidans namn. Bakåt spelar allt baklänges. Ljuskäglans kanter lutar 30° från lodlinjen.
+- Gym, förslagen: centrerade, svävar och glimmar, försvinner upp i rök när man trycker på något annat.
+- Gym: ↑-pilen borttagen, siffrorna i seten i vanlig bredd, tre större prickar utan ring uppe till höger i kortet.
 - Gym, statistik bredvid figuren: snitt pass i veckan för muskelgruppen (senaste 4 veckorna, en decimal) och dagar sedan senaste passet.
 - Gym, ett-tryck-loggning: seten syns direkt på varje övning, ett tryck på ett tomt set loggar samma reps som förra gången, håll in (eller tryck på ett loggat set) för linjalen.
 - Gym, startsidan: ingen text under veckodagarna, dagens cirkel har vit kontur i stället för streck under datumet.

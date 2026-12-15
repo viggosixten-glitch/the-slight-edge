@@ -1605,7 +1605,8 @@ html.wkon .pager{z-index:2}
 .glamp{position:absolute;left:50%;top:calc(73px + env(safe-area-inset-top,0px));width:132px;height:3.4px;margin-left:-66px;border-radius:2px;background:#3E7BFF;box-shadow:0 0 10px rgba(62,123,255,.7);pointer-events:none;z-index:2}
 .glight{position:absolute;left:-14px;right:-14px;top:calc(75px + env(safe-area-inset-top,0px));height:min(80vh,660px);pointer-events:none;z-index:-1;transform-origin:50% 0;
   background:linear-gradient(to bottom,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 7%,rgba(62,123,255,.105) 16%,rgba(62,123,255,.05) 30%,rgba(62,123,255,.024) 50%,rgba(62,123,255,0) 82%);
-  -webkit-mask-image:radial-gradient(34% 100% at 50% 0,#000 0,rgba(0,0,0,.7) 45%,transparent 100%);mask-image:radial-gradient(34% 100% at 50% 0,#000 0,rgba(0,0,0,.7) 45%,transparent 100%)}
+  /* Ljuskäglan: kanterna lutar 30° från lodlinjen och utgår från lampans ändar (spetsen ligger 114 px ovanför lampan), mjuka kanter */
+  -webkit-mask-image:conic-gradient(from 0deg at 50% -114px,transparent 0 141deg,#000 156deg 204deg,transparent 219deg);mask-image:conic-gradient(from 0deg at 50% -114px,transparent 0 141deg,#000 156deg 204deg,transparent 219deg)}
 .gmorph{position:fixed;z-index:70;pointer-events:none;white-space:nowrap;text-align:center;box-sizing:border-box}
 /* Titeln centrerad där sidans titel sitter, bakåtpilen till vänster */
 .gmh{position:relative;height:44px;margin:-4px 0 30px;display:flex;align-items:center;justify-content:center}
@@ -1626,3 +1627,23 @@ html.wkon .pager{z-index:2}
 .qset.done{background:#3E7BFF;color:#fff}
 .qset:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){.gpst{animation:none}}
+
+/* v3.13 runda 5 */
+.gml{display:flex;white-space:nowrap}.gml span{display:inline-block;will-change:transform,opacity,filter}
+.gmp{border-radius:999px;overflow:hidden}.gmp i{position:absolute;inset:0;background:#3E7BFF;opacity:0}
+/* Siffrorna i seten: vanlig bredd */
+.setb .rnum{display:block;font-family:var(--round);font-weight:700;font-size:calc(28*var(--fs));line-height:1.05;margin-top:4px;color:var(--tx);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.setb .rnum.dim{color:var(--mu)}
+.mlx .setb .rnum{font-size:calc(50*var(--fs));margin-top:8px}
+.mlx .sets.open .setb .rnum{font-size:calc(28*var(--fs));margin-top:4px}
+/* Tre prickar: utan ring, lite större, precis innanför kortet uppe till höger */
+.ex.open{position:relative}
+.exdots{position:absolute;top:12px;right:10px;z-index:2;width:44px;height:36px;display:grid;place-items:center;color:var(--tx);background:none;-webkit-tap-highlight-color:transparent}
+.exdots svg{width:28px;height:28px}
+.exdots:active{opacity:.6}
+/* Förslagen: centrerade, svävar och glimmar lite */
+.gsug{justify-content:center;padding-top:6px}
+.gsug button{position:relative;animation:gfloat var(--fl,3.6s) ease-in-out var(--fd,0s) infinite,gglint calc(var(--fl,3.6s)*1.3) ease-in-out var(--fd,0s) infinite;will-change:transform}
+@keyframes gfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes gglint{0%,100%{box-shadow:inset 0 0 0 1px rgba(62,123,255,.26),0 0 0 rgba(62,123,255,0)}50%{box-shadow:inset 0 0 0 1px rgba(120,170,255,.55),0 0 14px rgba(62,123,255,.35)}}
+@media (prefers-reduced-motion:reduce){.gsug button{animation:none}}
