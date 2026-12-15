@@ -732,7 +732,7 @@ function exCard(e){
   if(!ui.openEx[e.id]){const sm=exSum(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}</b><small class="${sm.td?'td':''}">${sm.on?'<svg class="exok" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${sm.t}</small></span>${exSpark(e,exHist(e.id))}</button></div>`}
   const wo=rulOn(e,'w');
   return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true">${esc(e.name)}</button>
-  <div class="exb"><div class="exm"><span>${e.sets} sets, threshold ${e.thr} reps</span><button class="more" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button></div>
+  <div class="exb"><div class="exm"><span>${e.sets} ${e.sets===1?'set':'sets'}</span><button class="more" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button></div>
   <div class="wrow"><button class="wbig${wo?' on':''}" data-g="wtap" aria-expanded="${wo}" aria-label="Change weight"><b class="wv">${fmtKg(e.w)}</b><em>kg</em></button><span class="rsew">${raiseHTML(e)}</span>
     ${wo?`<button class="stp" data-g="steps" aria-expanded="${(ui.stepOpen===e.id)}">${fmtKg(e.step)} kg steps</button>`:''}</div>
   ${wo&&ui.stepOpen===e.id?`<div class="stpm">${stepList().map(s=>`<button data-g="setstep" data-s="${s}" class="${s===e.step?'on':''}">${fmtKg(s)} kg</button>`).join('')}</div>`:''}
@@ -830,7 +830,7 @@ function puLoad(e){
 }
 function puSVG(e,intro){
   return `<svg class="pub${intro?' intro':''}" viewBox="0 0 340 ${PU_H}" role="img" aria-label="Pull-up bar"><defs><linearGradient id="pubsh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#A4A5AC"/><stop offset=".5" stop-color="#6A6B72"/><stop offset="1" stop-color="#45464D"/></linearGradient></defs>
-    ${puLoad(e)}${puFrame()}${puLadder()}</svg>`;
+    ${puLoad(e)}${puFrame()}</svg>`;
 }
 const puLabel=e=>!e?`<div class="wbig pul"><span class="bandl">Body weight</span></div>`
   :e.band?`<div class="wbig pul"><span class="bandl" style="color:${bandInfo(e.band)[1]}">${bandInfo(e.band)[3]}</span></div>`
@@ -850,10 +850,10 @@ function puHTML(){
   return `<div class="gvin mlin ex open mlx pu"${e?` data-id="${e.id}"`:''}>
     <div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button>`:''}</div>
     <div class="pubw">${puSVG(e)}</div>
+    <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}${mlMax()>=n?'<i class="mdp">+</i>':''}</div>
     <div class="mlstage"><button class="mla l" data-g="mlprev" ${i>0?'':'disabled'} aria-label="Previous exercise">${CHEV}</button>
       <button class="mla r" data-g="mlnext" ${i<mlMax()?'':'disabled'} aria-label="${i===n-1?'New page':'Next'}">${CHEV}</button>
       <div class="mlswipe">${page}</div></div>
-    <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}${mlMax()>=n?'<i class="mdp">+</i>':''}</div>
     ${trayHTML(false,true)}${bandsHTML(e,false)}</div>`;
 }
 /* Ritar om stången + lasten och viktetiketten utan att röra resten */
@@ -939,10 +939,10 @@ function mlHTML(){
       <div class="mlw mlnone"><div class="wbig"><b class="wv">20</b><em>kg</em></div></div><div class="bbw ml">${barSVG({plates:[]})}</div>`;
   return `<div class="gvin mlin ex open mlx"${e?` data-id="${e.id}"`:''}>
     <div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button>`:''}</div>
+    <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}<i class="mdp${i===n?' on':''}">+</i></div>
     <div class="mlstage"><button class="mla l" data-g="mlprev" ${i>0?'':'disabled'} aria-label="Previous exercise">${CHEV}</button>
       <button class="mla r" data-g="mlnext" ${i<n?'':'disabled'} aria-label="${i===n-1?'New exercise':'Next exercise'}">${CHEV}</button>
       <div class="mlswipe">${page}</div></div>
-    <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}<i class="mdp${i===n?' on':''}">+</i></div>
     ${trayHTML(!e)}</div>`;
 }
 let mlNoClick=0;
@@ -1015,8 +1015,6 @@ function exForm(e,cat){
   <div class="fld"${cat==='onearm'?' hidden':''}><span>Name</span><input data-f="name" value="${e?esc(e.name):cat==='onearm'?'Pull-ups':''}" placeholder="${cat==='marklyft'?'e.g. Deadlift':'e.g. Bench press'}" autocomplete="off" enterkeyhint="next"></div>
   <div class="two"><div class="fld"><span>Weight kg</span><input data-f="w" inputmode="decimal" value="${e&&e.w?fmtKg(e.w):''}" placeholder="0"></div>
   <div class="fld"><span>Sets</span><input data-f="sets" inputmode="numeric" value="${e?e.sets:3}"></div></div>
-  <div class="two"><div class="fld"><span>Threshold reps</span><input data-f="thr" inputmode="numeric" value="${e?e.thr:8}"></div>
-  <div class="fld"><span>Weight step kg</span><input data-f="step" inputmode="decimal" value="${e?fmtKg(e.step):'2.5'}"></div></div>
   <div class="acts"><button class="btn" data-g="fcancel">Cancel</button><button class="btn fill" data-g="fsave" style="background:${GB};color:#fff">${e?'Save changes':'Add'}</button></div>
   ${e?'<button class="gdel" data-g="fdel">Delete exercise</button>':''}</div>`;
 }
@@ -1100,7 +1098,7 @@ function bindGv(o){
     if(a==='fcancel'){ui.gform=null;gvRender();return}
     if(a==='fsave'){const f=b.closest('.gform'),q=k=>f.querySelector(`[data-f=${k}]`).value;
       const name=q('name').trim()||(ui.gv.cat==='onearm'?'Pull-ups':'');if(!name){gToast('Give the exercise a name');return}
-      const sets=Math.min(10,Math.max(1,Math.round(num(q('sets')))||3)),thr=Math.min(100,Math.max(1,Math.round(num(q('thr')))||8)),step=num(q('step'))>0?num(q('step')):2.5,w=Math.max(0,num(q('w')));
+      const ex0=ui.gform.id&&G.ex.find(y=>y.id===ui.gform.id),sets=Math.min(10,Math.max(1,Math.round(num(q('sets')))||3)),thr=ex0?ex0.thr:8,step=ex0?ex0.step:2.5,w=Math.max(0,num(q('w')));
       if(ui.gform.id){const x=G.ex.find(y=>y.id===ui.gform.id);if(x){const wc=x.w!==w;Object.assign(x,{name,sets,thr,step,w});if(wc&&isBar(x))x.plates=platesFor(w);const c=(L[today()]||{})[x.id];if(wc&&c){c.w=w;gsave(today())}}}
       else{const nid=newId();G.ex.push({id:nid,cat:ui.gv.cat,name,w,sets,thr,step});ui.openEx[nid]=true;if(ui.gv.cat==='marklyft'||ui.gv.cat==='onearm')ui.mlIdx=mlList().length-1}
       ui.gform=null;gsave();gvRender();return}

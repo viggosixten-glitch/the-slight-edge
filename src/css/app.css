@@ -573,7 +573,7 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .mlswipe{flex:1;min-height:0;display:flex;flex-direction:column;touch-action:pan-y;will-change:transform}
 .mlname{height:44px;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 52px}
 .mlname b{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.more.sm{width:30px;height:30px}.mlh{position:relative;min-height:40px}.mldot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.more.sm{width:30px;height:30px}.mlh{position:relative;min-height:40px}.mldot{position:absolute;right:4px;top:8px;width:40px;height:40px}
 .mla{position:absolute;top:0;z-index:2;width:44px;height:44px;display:grid;place-items:center;color:var(--tx);transition:opacity .2s ease}
 .mla.l{left:0}.mla.r{right:0;transform:scaleX(-1)}.mla:disabled{opacity:.18}
 .mlplus{width:40px;height:40px;border-radius:50%;background:var(--s2);font-size:calc(22*var(--fs));font-weight:600;line-height:1;color:var(--tx)}
@@ -584,8 +584,8 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .mlx .sets .setb{height:var(--sbh);min-height:0;justify-content:flex-start;padding:10px 6px 0;box-sizing:border-box;overflow:hidden}.mlx .sets.open .setb{height:calc(var(--sbh) - 60px)}
 .mlx .rrow{height:60px;margin:0;padding:4px 0 0;box-sizing:border-box;overflow:hidden;justify-content:flex-start;font-size:inherit;cursor:auto}.mlx .setb b{margin-top:5px;font-size:calc(22*var(--fs));line-height:24px}.mlx .setb span{line-height:15px}
 .bbw.ml{flex:1;min-height:96px;display:flex;align-items:center;margin-top:0}
-.mldots{display:flex;justify-content:center;align-items:center;gap:7px;height:14px;flex:none}
-.mldots i{width:6px;height:6px;border-radius:50%;background:rgba(245,244,247,.25);font-style:normal}
+.mldots{display:flex;justify-content:center;align-items:center;gap:6px;height:12px;flex:none;margin:6px 0 2px}
+.mldots i{width:5px;height:5px;border-radius:50%;background:rgba(245,244,247,.25);font-style:normal}
 .mldots i.on{background:var(--tx)}
 .mldots i.mdp{width:auto;height:auto;background:none;font-size:calc(13*var(--fs));font-weight:700;line-height:1;color:rgba(245,244,247,.3)}
 .mldots i.mdp.on{color:var(--tx)}
