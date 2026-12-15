@@ -113,3 +113,15 @@ test('gym: tom muskelgrupp visar förslag som lägger till en övning (v3.13)',a
   assert.equal(await p.evaluate(()=>G.ex.filter(e=>e.cat==='core').length),1);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
+
+test('gym: ett tryck på ett tomt set loggar samma reps som förra gången (v3.13)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>{const t=today();G.ex=[{id:'e1',cat:'legs',name:'Squat',w:100,sets:3,thr:6,step:2.5}];G.sess={};
+    L={[addDays(t,-3)]:{e1:{w:100,r:[7,6,5]}}};ui.openEx={};renderGym();goPage(3)});await p.waitForTimeout(600);
+  await p.evaluate(()=>openCat('legs',document.querySelector('#gym [data-part="legs"]')));await p.waitForTimeout(1200);
+  assert.ok(await p.$('#gv .glamp'),'lampan finns');
+  await p.click('#gv .qset[data-i="1"]');await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(()=>L[today()].e1.r[1]),6);
+  assert.equal(await p.evaluate(()=>!!G.sess[today()]),true);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

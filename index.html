@@ -654,14 +654,10 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .exch svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
 .exrd{padding:6px 4px 0;font-size:calc(13*var(--fs));font-weight:600;font-variant-numeric:tabular-nums;min-height:1.4em}
 .exrd.mu{color:var(--mu);padding-top:0}
-.gwk{margin:12px auto 0;font-size:calc(13*var(--fs));font-weight:600;color:var(--mu);letter-spacing:.01em;font-variant-numeric:tabular-nums}
-.gwk b{color:var(--tx);font-weight:700}
 .gsug{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 4px}
 .gsug button{background:var(--s2);border-radius:999px;padding:10px 15px;font-weight:600;font-size:calc(15*var(--fs))}
 .gpose.sm{height:min(27vh,230px)}
 /* Stil C (v3.13): muskelgrupperna har svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp */
-.gv.gmus::before{content:'';position:absolute;left:0;right:0;top:0;height:620px;background:radial-gradient(120% 75% at 50% 0%,#1B3A8C 0%,rgba(12,23,54,.85) 45%,rgba(8,8,11,0) 100%);pointer-events:none;animation:fade .6s ease .15s both}
-.gv.gmus .gvin{position:relative}
 .gv.gmus .ex{background:rgba(62,123,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(62,123,255,.26)}
 .gv.gmus .setb{background:rgba(255,255,255,.07)}
 .gv.gmus .ex .more{background:rgba(255,255,255,.08)}
@@ -1630,6 +1626,37 @@ html.wkon .pager{z-index:2}
 #wk .obph .home img{width:44px;height:44px;border-radius:var(--r1);transform:scale(0)}
 #wk .obph .tap{position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35);opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){#wk .wkring::after,#wk .wkskip.glint,.pager button.wkglow i{animation:none}#wk *{transition-duration:.01ms!important}}
+
+/* ---------- Gym v3.13: lampan, titeln, statistiken och ett-tryck-seten ---------- */
+/* Gymstartens prickar: dagens cirkel har vit kontur i stället för streck under datumet */
+.gdc .wkd.td em{text-decoration:none}
+.gdots .gdt,.gdots .gdt:not(.on){box-shadow:inset 0 0 0 var(--lw) #F5F4F7}
+/* Lampan: tunn linje mitt i toppen (där Gyms pillret sitter) som lyser nedåt med samma avtagande steg som flikarna */
+.gv .gvin:has(>.glamp){position:relative;isolation:isolate}
+.glamp{position:absolute;left:50%;top:calc(73px + env(safe-area-inset-top,0px));width:132px;height:3.4px;margin-left:-66px;border-radius:2px;background:#3E7BFF;box-shadow:0 0 10px rgba(62,123,255,.7);pointer-events:none;z-index:2}
+.glight{position:absolute;left:-14px;right:-14px;top:calc(75px + env(safe-area-inset-top,0px));height:min(80vh,660px);pointer-events:none;z-index:-1;transform-origin:50% 0;
+  background:linear-gradient(to bottom,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 7%,rgba(62,123,255,.105) 16%,rgba(62,123,255,.05) 30%,rgba(62,123,255,.024) 50%,rgba(62,123,255,0) 82%);
+  -webkit-mask-image:radial-gradient(34% 100% at 50% 0,#000 0,rgba(0,0,0,.7) 45%,transparent 100%);mask-image:radial-gradient(34% 100% at 50% 0,#000 0,rgba(0,0,0,.7) 45%,transparent 100%)}
+.gmorph{position:fixed;z-index:70;pointer-events:none;white-space:nowrap;text-align:center;box-sizing:border-box}
+/* Titeln centrerad där sidans titel sitter, bakåtpilen till vänster */
+.gmh{position:relative;height:44px;margin:-4px 0 30px;display:flex;align-items:center;justify-content:center}
+.gmh .gback{position:absolute;left:4px;top:2px}
+.gmt{font:800 calc(34*var(--fs))/1.1 var(--disp);letter-spacing:-.04em;white-space:nowrap;padding:0 .1em;background:linear-gradient(90deg,#2563EB,#22D3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mlh .gmt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(24*var(--fs));pointer-events:none}
+.mlx .mldots{margin-top:14px}
+/* Siluetten under posens linjer: inget ljus inuti figuren */
+.gpose{position:relative}
+.gpose path.gpsil{fill:var(--s1);fill-rule:nonzero}
+.gpst{position:absolute;top:50%;width:27%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:fade .4s ease .5s both}
+.gpst.l{left:0}.gpst.r{right:0}
+.gpst b{font-family:var(--round);font-weight:700;font-size:calc(38*var(--fs));line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--tx)}
+.gpst small{font-size:calc(12*var(--fs));font-weight:600;line-height:1.3;color:var(--mu)}
+/* Ett-tryck-seten i stängda övningar */
+.qsets{display:grid;gap:6px;padding:0 14px 14px;margin-top:-4px}
+.qset{height:42px;border-radius:12px;background:rgba(255,255,255,.07);font-family:var(--round);font-weight:700;font-size:calc(18*var(--fs));color:rgba(245,244,247,.3);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,color .2s ease}
+.qset.done{background:#3E7BFF;color:#fff}
+.qset:active{transform:scale(.94)}
+@media (prefers-reduced-motion:reduce){.gpst{animation:none}}
 </style>
 </head>
 <body>
@@ -3688,7 +3715,35 @@ const POSE_ON=k=>FIG_MODE==='linje'&&!!POSE_FIG[k];
 /* Glidningen: snabb start och kort svans, så att hela morphen ryms inom 1 s */
 const EZ_PM=t=>cbz(.3,.65,.3,1)(t);
 const POSE_CAP={chest:'Side chest',back:'Rear lat spread',legs:'Front quad pose',armar:'Front double biceps',core:'Abdominals and thigh'};
-const poseHTML=k=>{const p=POSE_FIG[k];return `<div class="gpose${G.ex.some(e=>e.cat===k)?' sm':''}" aria-hidden="true"><span class="gpcap">${POSE_CAP[k]}</span><svg viewBox="${p.vb.join(' ')}"><path d="${p.d}"/></svg></div>`};
+/* Posen (v3.13): en svart siluett under linjerna så att lampans ljus inte lyser inuti figuren, och statistik på var sida */
+const poseSil=k=>{const a=POSE_FIG[k].c.split(' ');let d='';for(let i=0;i<a.length;i+=2)d+=(i?'L':'M')+a[i]+' '+a[i+1];return d+'Z'};
+const GDAY={chest:'Chest days',back:'Back days',legs:'Leg days',armar:'Arm days',core:'Core days'};
+function catDays(k){const ids=new Set(G.ex.filter(e=>e.cat===k).map(e=>e.id));return Object.keys(L).filter(d=>{const x=L[d];for(const id in x)if(ids.has(id)&&(x[id].r||[]).some(v=>v!=null))return true;return false}).sort()}
+function poseStats(k){const ds=catDays(k),t=today(),from=addDays(t,-27),n=ds.filter(d=>d>=from).length,last=ds[ds.length-1],since=last?diffDays(last,t):null;
+  return `<div class="gpst l"><b>${dec(Math.round(n/4*10)/10,1)}</b><small>${GDAY[k]||'Sessions'}<br>a week</small></div>
+  <div class="gpst r"><b>${since==null?'–':since}</b><small>${since==null?'No session<br>yet':since===0?'Trained<br>today':since===1?'Day since<br>last':'Days since<br>last'}</small></div>`}
+const poseHTML=k=>{const p=POSE_FIG[k];return `<div class="gpose${G.ex.some(e=>e.cat===k)?' sm':''}" aria-hidden="true"><span class="gpcap">${POSE_CAP[k]}</span><svg viewBox="${p.vb.join(' ')}"><path class="gpsil" d="${poseSil(k)}"/><path d="${p.d}"/></svg>${poseStats(k)}</div>`};
+/* Lampan (v3.13): Gyms blå pillret blir en tunn linje mitt i toppen som lyser nedåt, med samma avtagande ljus som flikarna i Your journey */
+const lampHTML=()=>`<i class="glight" aria-hidden="true"></i><i class="glamp" aria-hidden="true"></i>`;
+const LAMP_CATS=k=>POSE_ON(k)||k==='marklyft'||k==='onearm';
+function lampEnter(o){if(RM()||!o.querySelector('.glamp'))return;
+  const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.right>0&&r.left<innerWidth&&+getComputedStyle(el).opacity>.5};
+  const ht=[...document.querySelectorAll('#brand .hdt')].find(vis),pill=[...document.querySelectorAll('.pager button i')].sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];
+  const lamp=o.querySelector('.glamp'),light=o.querySelector('.glight'),gt=o.querySelector('.gmt'),E='cubic-bezier(.32,.72,0,1)';
+  if(ht&&gt){const r=ht.getBoundingClientRect(),cs=getComputedStyle(ht),c=document.createElement('div');c.className='gmorph';c.textContent=ht.textContent;
+    c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font:${cs.font};letter-spacing:${cs.letterSpacing};padding:${cs.padding};background:${cs.backgroundImage};-webkit-background-clip:text;background-clip:text;color:transparent;line-height:${r.height}px`;
+    document.body.appendChild(c);c.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(8px)',transform:'scale(.92)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>c.remove();
+    gt.animate([{opacity:0,filter:'blur(8px)',transform:'scale(1.08)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:340,delay:90,easing:E,fill:'backwards'})}
+  const lr=lamp.getBoundingClientRect();
+  if(pill){const r=pill.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph';
+    c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:999px;background:${getComputedStyle(pill).backgroundImage}`;
+    document.body.appendChild(c);
+    c.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'},{left:lr.left+'px',top:lr.top+'px',width:lr.width+'px',height:lr.height+'px'}],{duration:420,easing:E,fill:'forwards'});
+    c.animate([{opacity:1},{opacity:0}],{duration:140,delay:380,fill:'forwards'}).onfinish=()=>c.remove();
+    lamp.animate([{opacity:0},{opacity:1}],{duration:160,delay:340,fill:'backwards'})}
+  if(light)light.animate([{opacity:0,transform:'scaleY(.35)'},{opacity:1,transform:'none'}],{duration:620,delay:380,easing:E,fill:'backwards'})}
+/* Tillbaka: ljuset dimmas bort direkt */
+function lampLeave(o){o.querySelectorAll('.glight,.glamp,.gmt,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})})}
 const posePts=s=>{const a=s.split(' ').map(Number),o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
 /* Morphen: konturen flyter från figuren på gymsidan till posen överst i kategorin (och glider dit samtidigt),
    medan de inre linjerna tonar ut och in. dir 1 = in i kategorin, -1 = tillbaka till figuren. */
@@ -3809,14 +3864,7 @@ function gymDraw(){if(RM())return;const f=document.querySelector('#gym svg.fig')
 function gymHeadHTML(){
   const t=today(),ss=G.sess||{},days=[...Array(7)].map((_,i)=>addDays(t,i-6)),n=days.filter(k=>ss[k]).length;
   const wl=k=>'SMTWTFS'[parseKey(k).getDay()];
-  return `<div class="gdots" role="img" aria-label="${n} of 7 days">${days.map(k=>`<span class="gdc${k===t?' td':''}">${k===t?`<button class="gdt${ss[k]?' on':''} td" data-act="gymday" aria-pressed="${!!ss[k]}" aria-label="Today’s workout"></button>`:`<i class="${ss[k]?'on':''}"></i>`}<small class="wkd${parseKey(k).getDay()===0?' sun':''}${k===t?' td':''}">${wl(k)}<em>${+k.slice(8)}</em></small></span>`).join('')}</div>${!G.ex.length&&!Object.keys(ss).length&&!Object.keys(L||{}).length?'<p class="ehint">Tap a muscle to add exercises. Logging a set marks today as a workout.</p>':gWeekHTML()}`;
-}
-/* Veckan på gymsidan (v3.13): pass, set och lyft vikt sedan måndag, på en rad så att figuren behåller sin plats */
-function gWeekHTML(){
-  const t=today(),s=wkStart(t),ss=G.sess||{},ks=[...Array(7)].map((_,i)=>addDays(s,i)).filter(k=>k<=t);let sets=0,vol=0;
-  ks.forEach(k=>{const day=L[k];if(!day)return;for(const id in day){const c=day[id];(c.r||[]).forEach(x=>{if(x!=null){sets++;vol+=(+c.w||0)*x}})}});
-  const n=ks.filter(k=>ss[k]).length,vt=vol>=1000?fmt1(vol/1000)+' t':Math.round(vol)+' kg';
-  return `<p class="gwk">This week <b>${n}</b> ${n===1?'workout':'workouts'} · <b>${sets}</b> ${sets===1?'set':'sets'}${vol?` · <b>${vt}</b> lifted`:''}</p>`;
+  return `<div class="gdots" role="img" aria-label="${n} of 7 days">${days.map(k=>`<span class="gdc${k===t?' td':''}">${k===t?`<button class="gdt${ss[k]?' on':''} td" data-act="gymday" aria-pressed="${!!ss[k]}" aria-label="Today’s workout"></button>`:`<i class="${ss[k]?'on':''}"></i>`}<small class="wkd${parseKey(k).getDay()===0?' sun':''}${k===t?' td':''}">${wl(k)}<em>${+k.slice(8)}</em></small></span>`).join('')}</div>`;
 }
 /* Ett loggat set markerar dagen som träningsdag (pricken och Gym-habiten), så man slipper trycka på pricken själv */
 function gAutoSess(){const t=today();G.sess=G.sess||{};if(G.sess[t])return;G.sess[t]=1;gsave();updGymHead();if(typeof renderPr==='function')renderPr()}
@@ -4095,6 +4143,7 @@ function openCat(cat,g){
   gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
   if(RM()){o.animate([{opacity:0},{opacity:1}],{duration:200});return}
+  if(LAMP_CATS(cat))lampEnter(o);
   if((cat==='marklyft'||cat==='onearm')&&mlEnter(o,g))return;
   /* Muskelgrupperna: figuren morphar till sin pose överst i kategorin */
   if(POSE_ON(cat)&&poseEnter(o))return;
@@ -4113,6 +4162,7 @@ function openCat(cat,g){
 function closeCat(){
   const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
+  lampLeave(o);
   const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
@@ -4142,7 +4192,8 @@ function gvRender(){
     if(cat==='onearm'){body=ladderHTML()+`<div class="gsec">Exercises</div>`;sub='From +30 kg to one arm'}
     else sub=n?`${n} ${n===1?'exercise':'exercises'}`:'';
     body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
-  o.innerHTML=`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button></div>${POSE_ON(cat)?poseHTML(cat):''}${body}</div>`;
+  o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
+    :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button></div>${body}</div>`;
   o.classList.toggle('gmus',POSE_ON(cat));gProgPlace(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
@@ -4318,7 +4369,7 @@ const lastTxt=(e,l)=>isPU(e)?(l.band&&bandInfo(l.band)?bandInfo(l.band)[3].toLow
 function setsBlock(e){
   const cur=curLog(e),last=lastLog(e.id),a=actSet(e),open=rulOn(e,'r');
   const sets=Array.from({length:e.sets},(_,i)=>{const v=cur&&cur.r&&cur.r[i]!=null?cur.r[i]:null,ac=open&&i===a;
-    return `<button class="setb${v!=null?' done':''}${ac?' act':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}" aria-expanded="${ac}"><span>Set ${i+1}</span><b class="repv">${v!=null?repNum(v):ac?repNum(defReps(e,i),1):'–'}</b></button>`}).join('');
+    return `<button class="setb${v!=null?' done':''}${ac?' act':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?`, ${v} reps. Tap to change`:`. Tap to log ${defReps(e,i)} reps, hold to change`}" aria-expanded="${ac}"><span>Set ${i+1}</span><b class="repv">${repNum(v!=null?v:defReps(e,i),v==null)}</b></button>`}).join('');
   return `<div class="sets${open?' open':''}" style="grid-template-columns:repeat(${Math.min(e.sets,4)},1fr)">${sets}</div>
   ${open?`<div class="rrow${rulIn(e,'r')}"><div class="rul" data-rul="r" aria-label="Reps set ${a+1}"></div></div>`:''}
   <div class="last"><span>${last?`Last: ${last.r.map(x=>x==null?'–':x).join(', ')} × ${lastTxt(e,last)}`:''}</span>${restHTML(e)}</div>`;
@@ -4367,12 +4418,23 @@ function restTick(){if(restIv)return;restIv=setInterval(()=>{const els=document.
   if(!els.length||!ui.rest||Date.now()-ui.rest.t>9e5){clearInterval(restIv);restIv=null;if(ui.rest&&Date.now()-ui.rest.t>9e5){ui.rest=null;els.forEach(x=>x.remove())}return}
   els.forEach(x=>{const t=+x.dataset.rest;x.textContent=restTxt(t);x.classList.toggle('ok',Date.now()-t>=12e4)})},1000)}
 function restStart(e){const c=curLog(e),n=c&&c.r?c.r.filter(x=>x!=null).length:0;ui.rest=n<e.sets?{id:e.id,t:Date.now()}:null;restTick()}
+/* Ett-tryck-loggning (v3.13): ett tryck på ett tomt set loggar samma reps som förra gången. Håll in (eller tryck på ett loggat set) för linjalen. */
+let setLP=0;
+function quickLog(e,i){const t=today(),lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;L[t]=L[t]||{};const c=L[t][e.id]||(L[t][e.id]={w:lw,r:[]});
+  c.w=lw;if(isPU(e))c.band=e.band||null;c.r[i]=defReps(e,i);gsave(t);vib(10);gAutoSess();restStart(e);
+  if(ui.rul&&ui.rul.id===e.id)ui.rul=null;ui.exAct=ui.exAct||{};let n=-1;for(let k=0;k<e.sets;k++)if(c.r[k]==null){n=k;break}if(n>=0)ui.exAct[e.id]=n;else delete ui.exAct[e.id];
+  gvRender();const nb=document.querySelector(`#gv .ex[data-id="${e.id}"] [data-g=set][data-i="${i}"]`);
+  if(nb&&!RM())nb.animate([{transform:'scale(.9)'},{transform:'scale(1.06)',offset:.6},{transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'})}
+function openSetRuler(id,i){const card0=document.querySelector(`#gv .ex[data-id="${id}"]`);if(!card0)return;
+  if(!card0.classList.contains('open')&&!card0.classList.contains('mlx')){ui.openEx[id]=true;ui.rul=null;gvRender()}
+  const card=document.querySelector(`#gv .ex[data-id="${id}"]`);if(card)rulToggle(card,id,'r',i)}
 /* Förslag när en muskelgrupp är tom: ett tryck lägger till övningen */
 const EX_SUG={chest:['Bench press','Incline dumbbell press','Dips','Cable fly'],back:['Pull-ups','Barbell row','Lat pulldown','Seated cable row'],
   legs:['Squat','Romanian deadlift','Leg press','Walking lunges'],armar:['Overhead press','Lateral raise','Barbell curl','Triceps pushdown'],
   core:['Hanging leg raise','Ab wheel','Cable crunch','Decline sit-up']};
 function exCard(e){
-  if(!ui.openEx[e.id]){const sm=exSum(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}</b><small class="${sm.td?'td':''}">${sm.on?'<svg class="exok" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${sm.t}</small></span>${exSpark(e,exHist(e.id))}</button></div>`}
+  if(!ui.openEx[e.id]){const sm=exSum(e),c=curLog(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}</b><small class="${sm.td?'td':''}">${sm.on?'<svg class="exok" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${sm.t}</small></span>${exSpark(e,exHist(e.id))}</button>
+    <div class="qsets" style="grid-template-columns:repeat(${Math.min(e.sets,5)},1fr)">${Array.from({length:e.sets},(_,i)=>{const v=c&&c.r&&c.r[i]!=null?c.r[i]:null;return `<button class="qset${v!=null?' done':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?`, ${v} reps. Tap to change`:`. Tap to log ${defReps(e,i)} reps, hold to change`}">${v!=null?v:defReps(e,i)}</button>`}).join('')}</div></div>`}
   const wo=rulOn(e,'w');
   return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true">${esc(e.name)}</button>
   <div class="exb"><div class="exm"><span>${e.sets} ${e.sets===1?'set':'sets'}</span><button class="more" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button></div>
@@ -4491,7 +4553,7 @@ function puHTML(){
   const e=list[i];puPrep(e);
   const page=`<div class="mlw">${puLabel(e)}</div>${setsBlock(e)}`;
   return `<div class="gvin mlin ex open mlx pu"${e?` data-id="${e.id}"`:''}>
-    <div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button>`:''}</div>
+    ${lampHTML()}<div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[ui.gv.cat]}</h2>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button>`:''}</div>
     <div class="pubw">${puSVG(e)}</div>
     <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}${mlMax()>=n?'<i class="mdp">+</i>':''}</div>
     <div class="mlstage"><button class="mla l" data-g="mlprev" ${i>0?'':'disabled'} aria-label="Previous exercise">${CHEV}</button>
@@ -4581,7 +4643,7 @@ function mlHTML(){
     :`<div class="mlname"><button class="mlplus" data-g="addex" aria-label="New exercise">+</button></div>
       <div class="mlw mlnone"><div class="wbig"><b class="wv">20</b><em>kg</em></div></div><div class="bbw ml">${barSVG({plates:[]})}</div>`;
   return `<div class="gvin mlin ex open mlx"${e?` data-id="${e.id}"`:''}>
-    <div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button>`:''}</div>
+    ${lampHTML()}<div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[ui.gv.cat]}</h2>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button>`:''}</div>
     <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}<i class="mdp${i===n?' on':''}">+</i></div>
     <div class="mlstage"><button class="mla l" data-g="mlprev" ${i>0?'':'disabled'} aria-label="Previous exercise">${CHEV}</button>
       <button class="mla r" data-g="mlnext" ${i<n?'':'disabled'} aria-label="${i===n-1?'New exercise':'Next exercise'}">${CHEV}</button>
@@ -4719,6 +4781,11 @@ function bindGv(o){
   o.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')st(e.clientX,e.clientY,e.target)});
   o.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')en(e.clientX,e.clientY)});}
   o.addEventListener('pointerdown',exScrub);
+  {let lp=null;const clr=()=>{if(lp){clearTimeout(lp.t);lp=null}};
+  o.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-g=set]');clr();if(!b||e.button>0)return;const card=b.closest('.ex'),id=card&&card.dataset.id;if(!id)return;
+    lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;setLP=Date.now();vib(12);openSetRuler(id,+b.dataset.i)},420)}});
+  o.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)clr()});
+  o.addEventListener('pointerup',clr);o.addEventListener('pointercancel',clr);}
   o.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')exScrub(e)});
   o.addEventListener('click',e=>{
     const b=e.target.closest('[data-g]');if(!b)return;
@@ -4730,7 +4797,7 @@ function bindGv(o){
     if(a==='toggle'){ui.openEx[id]=!ui.openEx[id];gvRender();return}
     if(a==='raise'&&ex){if(ex.next!=null){delete ex.next;delete ex.nextD}else{ex.next=Math.round(((isBar(ex)?barW(ex):ex.w)+(isBar(ex)?5:ex.step))*100)/100;ex.nextD=today();vib(8)}gsave();
       const w=card.querySelector('.rsew');if(w){w.innerHTML=raiseHTML(ex);const r=w.firstChild;if(r&&r.animate&&!RM())r.animate([{transform:'scale(.9)',opacity:.4},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})}return}
-    if(a==='set'&&ex){rulToggle(card,id,'r',+b.dataset.i);return}
+    if(a==='set'&&ex){if(Date.now()-setLP<500)return;const i=+b.dataset.i,c=curLog(ex);if(c&&c.r&&c.r[i]!=null)openSetRuler(id,i);else quickLog(ex,i);return}
     if(a==='wtap'&&ex){rulToggle(card,id,'w');return}
     if(a==='logset'&&ex){logSet(ex,card);return}
     if(a==='steps'&&ex){ui.stepOpen=ui.stepOpen===id?null:id;gvRender();return}
