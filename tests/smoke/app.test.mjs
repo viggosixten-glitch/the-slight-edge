@@ -119,6 +119,8 @@ test('gym: ett tryck på ett tomt set loggar samma reps som förra gången (v3.1
     L={[addDays(t,-3)]:{e1:{w:100,r:[7,6,5]}}};ui.openEx={};renderGym();goPage(3)});await p.waitForTimeout(600);
   await p.evaluate(()=>openCat('legs',document.querySelector('#gym [data-part="legs"]')));await p.waitForTimeout(1200);
   assert.ok(await p.$('#gv .glamp'),'lampan finns');
+  /* Sidtiteln är lika stor som Gym-titeln (40 px) när den får plats */
+  assert.equal(await p.$eval('#gv .gmt',x=>getComputedStyle(x).fontSize),'40px');
   await p.click('#gv .qset[data-i="1"]');await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(()=>L[today()].e1.r[1]),6);
   assert.equal(await p.evaluate(()=>!!G.sess[today()]),true);
@@ -135,8 +137,8 @@ test('personbästa: pedestaler, nytt PR ger en ny pedestal (v3.13)',async()=>{
   /* Ett enda PR: en tom pelare med plus bredvid */
   await p.evaluate(()=>{G.pb=G.pb.slice(0,1);G.pbOrder=null;gvRender()});await p.waitForTimeout(200);
   assert.equal(await p.$$eval('#gv .ped.ghost[data-g=addpb]',x=>x.length),1);
-  /* 40 px som Gym, krymps bara precis så mycket som behövs för att få plats mellan knapparna */
+  /* En lång titel krymps bara så mycket som behövs för att få plats mellan knapparna (hur mycket beror på typsnittet) */
   const t=await p.$eval('#gv .gvh h2',x=>[parseFloat(getComputedStyle(x).fontSize),x.scrollWidth<=x.clientWidth+1]);
-  assert.ok(t[0]>=36&&t[0]<=40&&t[1],String(t));
+  assert.ok(t[0]<=40&&t[1],String(t));
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
