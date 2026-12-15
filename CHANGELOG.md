@@ -8,6 +8,14 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.13
+- Habits: ofyllda dagar är bara en kontur i habitens egen färg, ingen fyllning och inget orange (Never miss twice-färgerna togs bort, comeback-dagen andas kvar). De äldsta dagarna tonas mycket mindre så att färgerna syns.
+- Gym, startsidan: en rad under prickarna med veckans pass, set och lyft vikt. Ett loggat set markerar dagen som träningsdag (pricken och Gym-habiten).
+- Gym, övningar: stängda övningar är kort med senaste passet (eller dagens set) och en minikurva. Öppna övningar har en kurva över vikten (reps för kroppsviktsövningar) som man kan dra över för att se varje pass. Marklyft har kurvan under seten.
+- Gym, vilotimer: räknar upp från senaste setet, blir vit efter 2 minuter, försvinner vid sista setet eller efter 15 minuter.
+- Gym, tomma muskelgrupper: fyra förslag som läggs till med ett tryck. Posen krymper när det finns övningar så att listan syns.
+- Engelska i gym: The ladder, of, body weight, PB deleted, Weight step kg, 32.5 och 37.5 med punkt.
+
 ## v3.12
 - Lagring: allt sparas i IndexedDB och speglas i localStorage, den nyaste kopian vinner vid start. Telefonen ombeds behålla datan.
 - Schemaversion och migreringar på ett ställe, körs vid start och vid import.

@@ -102,7 +102,7 @@ function expRes(p){
   else if(during!==null)s+=` Your habits during the experiment: <b>${during}%</b>.`;
   return `<div class="pres">${s}<br><button class="pmove" data-pa="move" data-pid="${p.id}">${ARROW}Move to habits</button></div>`;
 }
-const PFO=[.1,.18,.28,.4,.54,.7];
+const PFO=[.45,.6,.78,.9,1,1];
 const prSeen={done:new Set(),init:false,ring:{}};
 function prRing(p,wc){
   const C=2*Math.PI*18,f=Math.min(1,wc/p.per),off=(C*(1-f)).toFixed(2),prev=prSeen.ring[p.id],an=prev!==undefined&&prev!==off&&!ui.pdry;
@@ -111,7 +111,7 @@ function prRing(p,wc){
   return `<i class="pc pwr${an?' anim':''}"${an?` style="--o0:${prev}"`:''} aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="prg-${p.id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40"><stop offset="0" stop-color="rgb(${pgOf(p)[0]})"/><stop offset="1" stop-color="rgb(${pgOf(p)[1]})"/></linearGradient></defs><circle class="tk" cx="20" cy="20" r="18" fill="none" stroke-width="4"/><circle class="pg" cx="20" cy="20" r="18" fill="none" stroke="url(#prg-${p.id})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${off}"${f?'':' opacity="0"'}/></svg>${mid}</i>`;
 }
 /* Hur många missade dagar i rad som slutar på dagen k (dagliga habits). base: dagen k själv räknas som missad (1) eller inte (0).
-   Används för "Never miss twice": en miss är neutral, två i rad blir röda, och dagen efter en miss är en comeback. */
+   Används för "Never miss twice": dagen efter en miss är en comeback och dagens ruta andas. */
 function missRun(p,k,base){let m=base,d=base?addDays(k,-1):k;
   for(let i=0;i<3&&d>=p.start&&d<today();i++,d=addDays(d,-1)){if(isChk(p,d))break;m++}return m}
 function histSpan(){
@@ -125,11 +125,11 @@ function histSpan(){
       if(i===8&&w)return prRing(p,wc);
       if(d<p.start)return '<i class="pc pre"></i>';if(d>t)return `<i class="pc fut"${fo(i)}></i>`;
       const n=cnt(p,d),pop=ui.ppop===p.id+d?' pop':'';let st=n?'on':d===k?'pend':'miss';
-      if(!w&&!n&&(d===k||d<t)){const m=missRun(p,d===k?addDays(d,-1):d,d===k?0:1);if(d===k){if(m)st+=' cb'}else if(m>=3)st+=' m3';else if(m===2)st+=' m2'}
+      if(!w&&!n&&d===k&&missRun(p,addDays(d,-1),0))st+=' cb';
       return `<i class="pc ${st}${pop}" data-k="${d}"${fo(i)}>${w&&(n>1||(n===1&&p.u==='h'))?`<b>${n}</b>`:''}</i>`}).join('');
     prNext.done[done?'add':'delete'](p.id);
     const lab=w?`${wc} of ${p.per} ${prUnit(p,p.per)} this week`:`${isChk(p,k)?'done':'not done'} ${k===t?'today':'yesterday'}`;
-    return `<div class="prr${w?' rg':''}${done?' done':''}${fresh?' fresh':''}${undone?' undone':''}" style="--hc:${hcOf(p)};--hg:${hgOf(p)};--hgs:${hgaOf(p,.16)};--hgu:${hgaOf(p,.06)};--hgt:${hgtOf(p)};--hf:${hfOf(hcOf(p))};--ht:${htOf(hcOf(p))}" data-press="1" data-pid="${p.id}" tabindex="0" role="button" aria-label="${esc(p.t)}, ${lab}"><span class="prn">${esc(p.t)}</span>${cells}</div>`};
+    return `<div class="prr${w?' rg':''}${done?' done':''}${fresh?' fresh':''}${undone?' undone':''}" style="--hc:${hcOf(p)};--hg:${hgOf(p)};--hgs:${hgaOf(p,.16)};--hgo:${hgaOf(p,.55)};--hgf:${hgaOf(p,.2)};--hgt:${hgtOf(p)};--hf:${hfOf(hcOf(p))};--ht:${htOf(hcOf(p))}" data-press="1" data-pid="${p.id}" tabindex="0" role="button" aria-label="${esc(p.t)}, ${lab}"><span class="prn">${esc(p.t)}</span>${cells}</div>`};
   const prNext={done:new Set()};
   const html=head+main.map(row).join('')+(exp.length?'<div class="prx">Experiment</div>'+exp.map(row).join(''):'');
   if(!ui.pdry){prSeen.done=prNext.done;prSeen.init=true}

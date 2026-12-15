@@ -78,3 +78,38 @@ test('integritet: appen anropar inga andra domäner',async()=>{
   assert.deepEqual(a.requests,[],'anrop till andra domäner: '+a.requests.join(', '));
   await a.ctx.close();
 });
+
+test('habits: ofyllda dagar är bara kontur i habitens färg, inget orange (v3.13)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  const r=await p.evaluate(()=>{const t=today();PR.list.push({id:'hx',t:'Read',kind:'main',freq:'d',per:1,gym:false,c:'edgeviolet',start:addDays(t,-20)});PRD={};renderPr();goPage(1);
+    const cells=[...document.querySelectorAll('.prr[data-pid=hx] .pc.miss')];
+    return cells.map(c=>{const s=getComputedStyle(c);return {bg:s.backgroundImage+s.backgroundColor,mask:s.maskImage||s.webkitMaskImage||''}})});
+  assert.ok(r.length>=3,'missade dagar finns');
+  for(const c of r){assert.ok(!/255, 91, 74/.test(c.bg),'inget orange');assert.ok(/gradient/.test(c.mask),'kontur (mask)')}
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('gym: ett loggat set markerar dagen, visar vilotimer och kurva (v3.13)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>{const t=today();G.ex=[{id:'e1',cat:'legs',name:'Squat',w:100,sets:3,thr:6,step:2.5}];G.sess={};
+    L={[addDays(t,-7)]:{e1:{w:95,r:[6,6,6]}},[addDays(t,-3)]:{e1:{w:97.5,r:[6,6,5]}}};ui.openEx={};renderGym();goPage(3)});
+  await p.waitForTimeout(600);
+  await p.evaluate(()=>openCat('legs',document.querySelector('#gym [data-part="legs"]')));await p.waitForTimeout(1200);
+  assert.match(await p.textContent('#gv .ex .exn small'),/97\.5 kg · 6, 6, 5/);
+  await p.click('#gv .ex .exh');await p.waitForTimeout(300);
+  assert.ok(await p.$('#gv .exch svg[data-p]'),'kurvan ritas');
+  await p.click('#gv .setb[data-i="0"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>{const e=G.ex[0],card=document.querySelector('#gv .ex');repSave(e,card,6)});await p.waitForTimeout(800);
+  assert.equal(await p.evaluate(()=>!!G.sess[today()]),true,'dagen markerad');
+  assert.ok(await p.$('#gv [data-rest]'),'vilotimern syns');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('gym: tom muskelgrupp visar förslag som lägger till en övning (v3.13)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>{G.ex=[];renderGym();goPage(3)});await p.waitForTimeout(600);
+  await p.evaluate(()=>openCat('core',document.querySelector('#gym [data-part="core"]')));await p.waitForTimeout(1200);
+  await p.click('#gv .gsug button');await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>G.ex.filter(e=>e.cat==='core').length),1);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

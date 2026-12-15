@@ -59,7 +59,7 @@ const POSE_ON=k=>FIG_MODE==='linje'&&!!POSE_FIG[k];
 /* Glidningen: snabb start och kort svans, så att hela morphen ryms inom 1 s */
 const EZ_PM=t=>cbz(.3,.65,.3,1)(t);
 const POSE_CAP={chest:'Side chest',back:'Rear lat spread',legs:'Front quad pose',armar:'Front double biceps',core:'Abdominals and thigh'};
-const poseHTML=k=>{const p=POSE_FIG[k];return `<div class="gpose" aria-hidden="true"><span class="gpcap">${POSE_CAP[k]}</span><svg viewBox="${p.vb.join(' ')}"><path d="${p.d}"/></svg></div>`};
+const poseHTML=k=>{const p=POSE_FIG[k];return `<div class="gpose${G.ex.some(e=>e.cat===k)?' sm':''}" aria-hidden="true"><span class="gpcap">${POSE_CAP[k]}</span><svg viewBox="${p.vb.join(' ')}"><path d="${p.d}"/></svg></div>`};
 const posePts=s=>{const a=s.split(' ').map(Number),o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
 /* Morphen: konturen flyter från figuren på gymsidan till posen överst i kategorin (och glider dit samtidigt),
    medan de inre linjerna tonar ut och in. dir 1 = in i kategorin, -1 = tillbaka till figuren. */
@@ -180,8 +180,17 @@ function gymDraw(){if(RM())return;const f=document.querySelector('#gym svg.fig')
 function gymHeadHTML(){
   const t=today(),ss=G.sess||{},days=[...Array(7)].map((_,i)=>addDays(t,i-6)),n=days.filter(k=>ss[k]).length;
   const wl=k=>'SMTWTFS'[parseKey(k).getDay()];
-  return `<div class="gdots" role="img" aria-label="${n} of 7 days">${days.map(k=>`<span class="gdc${k===t?' td':''}">${k===t?`<button class="gdt${ss[k]?' on':''} td" data-act="gymday" aria-pressed="${!!ss[k]}" aria-label="Today’s workout"></button>`:`<i class="${ss[k]?'on':''}"></i>`}<small class="wkd${parseKey(k).getDay()===0?' sun':''}${k===t?' td':''}">${wl(k)}<em>${+k.slice(8)}</em></small></span>`).join('')}</div>${!G.ex.length&&!Object.keys(ss).length&&!Object.keys(L||{}).length?'<p class="ehint">Tap a muscle to add exercises. Tap today’s dot when you’ve trained.</p>':''}`;
+  return `<div class="gdots" role="img" aria-label="${n} of 7 days">${days.map(k=>`<span class="gdc${k===t?' td':''}">${k===t?`<button class="gdt${ss[k]?' on':''} td" data-act="gymday" aria-pressed="${!!ss[k]}" aria-label="Today’s workout"></button>`:`<i class="${ss[k]?'on':''}"></i>`}<small class="wkd${parseKey(k).getDay()===0?' sun':''}${k===t?' td':''}">${wl(k)}<em>${+k.slice(8)}</em></small></span>`).join('')}</div>${!G.ex.length&&!Object.keys(ss).length&&!Object.keys(L||{}).length?'<p class="ehint">Tap a muscle to add exercises. Logging a set marks today as a workout.</p>':gWeekHTML()}`;
 }
+/* Veckan på gymsidan (v3.13): pass, set och lyft vikt sedan måndag, på en rad så att figuren behåller sin plats */
+function gWeekHTML(){
+  const t=today(),s=wkStart(t),ss=G.sess||{},ks=[...Array(7)].map((_,i)=>addDays(s,i)).filter(k=>k<=t);let sets=0,vol=0;
+  ks.forEach(k=>{const day=L[k];if(!day)return;for(const id in day){const c=day[id];(c.r||[]).forEach(x=>{if(x!=null){sets++;vol+=(+c.w||0)*x}})}});
+  const n=ks.filter(k=>ss[k]).length,vt=vol>=1000?fmt1(vol/1000)+' t':Math.round(vol)+' kg';
+  return `<p class="gwk">This week <b>${n}</b> ${n===1?'workout':'workouts'} · <b>${sets}</b> ${sets===1?'set':'sets'}${vol?` · <b>${vt}</b> lifted`:''}</p>`;
+}
+/* Ett loggat set markerar dagen som träningsdag (pricken och Gym-habiten), så man slipper trycka på pricken själv */
+function gAutoSess(){const t=today();G.sess=G.sess||{};if(G.sess[t])return;G.sess[t]=1;gsave();updGymHead();if(typeof renderPr==='function')renderPr()}
 function updGymHead(){const e=document.getElementById('ghd');if(e)e.innerHTML=gymHeadHTML()}
 function renderGym(){
   const el=document.getElementById('gym');if(!el||!G)return;
@@ -662,17 +671,65 @@ function repLayout(root){(root||document).querySelectorAll('.setb .repn').forEac
 /* Under linjalens öppna/stäng-rörelse räknas siffrorna om varje bildruta */
 function repLoop(root,ms){const t0=performance.now(),f=now=>{repLayout(root);if(now-t0<ms)requestAnimationFrame(f)};requestAnimationFrame(f)}
 try{document.fonts.ready.then(()=>{for(const k in AWC)delete AWC[k];repLayout(document)})}catch(e){}
-const lastTxt=(e,l)=>isPU(e)?(l.band&&bandInfo(l.band)?bandInfo(l.band)[3].toLowerCase():l.w?`+${fmtKg(l.w)} kg`:'kroppsvikt'):`${fmtKg(l.w)} kg`;
+const lastTxt=(e,l)=>isPU(e)?(l.band&&bandInfo(l.band)?bandInfo(l.band)[3].toLowerCase():l.w?`+${fmtKg(l.w)} kg`:'body weight'):`${fmtKg(l.w)} kg`;
 function setsBlock(e){
   const cur=curLog(e),last=lastLog(e.id),a=actSet(e),open=rulOn(e,'r');
   const sets=Array.from({length:e.sets},(_,i)=>{const v=cur&&cur.r&&cur.r[i]!=null?cur.r[i]:null,ac=open&&i===a;
     return `<button class="setb${v!=null?' done':''}${ac?' act':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}" aria-expanded="${ac}"><span>Set ${i+1}</span><b class="repv">${v!=null?repNum(v):ac?repNum(defReps(e,i),1):'–'}</b></button>`}).join('');
   return `<div class="sets${open?' open':''}" style="grid-template-columns:repeat(${Math.min(e.sets,4)},1fr)">${sets}</div>
   ${open?`<div class="rrow${rulIn(e,'r')}"><div class="rul" data-rul="r" aria-label="Reps set ${a+1}"></div></div>`:''}
-  <div class="last">${last?`Last: ${last.r.map(x=>x==null?'–':x).join(', ')} × ${lastTxt(e,last)}`:''}</div>`;
+  <div class="last"><span>${last?`Last: ${last.r.map(x=>x==null?'–':x).join(', ')} × ${lastTxt(e,last)}`:''}</span>${restHTML(e)}</div>`;
 }
+/* ---------- Historik per övning (v3.13) ---------- */
+/* Alla pass med minst ett set, äldst först */
+function exHist(id){return Object.keys(L).filter(k=>L[k][id]&&(L[k][id].r||[]).some(x=>x!=null)).sort().map(k=>{const c=L[k][id],r=c.r.filter(x=>x!=null);return {d:k,w:+c.w||0,r,tot:r.reduce((a,x)=>a+x,0)}})}
+/* Viktövningar ritas som vikt, kroppsviktsövningar (0 kg) som totala reps */
+const exBW=(e,h)=>!(e.w>0)&&!h.some(x=>x.w>0);
+const exVal=(x,bw)=>bw?x.tot:x.w;
+const exLbl=(x,bw)=>`${dlabel(x.d)} · ${bw?'':fmtKg(x.w)+' kg × '}${x.r.join(', ')}${bw?' reps':''}`;
+function exSpark(e,h){const bw=exBW(e,h),p=h.slice(-8);if(p.length<2)return '';
+  const v=p.map(x=>exVal(x,bw)),lo=Math.min(...v),hi=Math.max(...v),W=48,H=20,X=i=>3+i*(W-6)/(p.length-1),Y=y=>hi===lo?H/2:H-3-(y-lo)/(hi-lo)*(H-6);
+  return `<svg class="exsp" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join('')}" fill="none" stroke="${GB}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(p.length-1).toFixed(1)}" cy="${Y(v[v.length-1]).toFixed(1)}" r="2.6" fill="#F5F4F7"/></svg>`}
+/* Raden under namnet i en stängd övning: dagens set, annars senaste passet, annars upplägget */
+function exSum(e){const c=curLog(e),n=c&&c.r?c.r.filter(x=>x!=null).length:0;
+  if(n)return {t:`Today ${n} of ${e.sets} sets`,td:true,on:n>=e.sets};
+  const l=lastLog(e.id);if(l)return {t:`${l.w>0?fmtKg(l.w)+' kg · ':''}${l.r.filter(x=>x!=null).join(', ')}${l.w>0?'':' reps'}`};
+  return {t:`${e.sets} × ${e.thr}${e.w>0?' at '+fmtKg(e.w)+' kg':''}`}}
+/* Kurvan i en öppen övning: senaste 30 passen. Dra över kurvan för att se ett pass. */
+function exChart(e,sm){const h=exHist(e.id),bw=exBW(e,h);
+  if(h.length<2)return sm?'':`<div class="exch"><div class="exct"><b>Progress</b></div><p class="exrd mu">The line appears after your second session.</p></div>`;
+  const p=h.slice(-30),v=p.map(x=>exVal(x,bw)),W=320,H=sm?92:118,Lp=40,R=12,T=12,B=22,md=bw?4:5;
+  let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<md){const m=(hi+lo)/2;lo=m-md/2;hi=m+md/2}lo=Math.max(0,lo);
+  const span=Math.max(1,diffDays(p[0].d,p[p.length-1].d)),X=k=>Lp+diffDays(p[0].d,k)/span*(W-Lp-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B);
+  const pts=p.map((x,i)=>[+X(x.d).toFixed(1),+Y(v[i]).toFixed(1),exLbl(x,bw)]),df=v[v.length-1]-v[0],u=bw?' reps':' kg';
+  const grid=[lo,hi].map(y=>`<line x1="${Lp}" x2="${W-R}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="#34343B" stroke-width="1"/><text x="${Lp-6}" y="${(Y(y)+3.5).toFixed(1)}" fill="#A2A1AB" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">${bw?Math.round(y):fmtKg(Math.round(y*2)/2)}</text>`).join('');
+  const d=pts.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join(''),lp=pts[pts.length-1];
+  return `<div class="exch${sm?' sm':''}"><div class="exct"><b>Progress</b><span>${df?`${df>0?'+':'−'}${bw?Math.abs(df):fmtKg(Math.abs(df))}${u} since ${dlabel(p[0].d)}`:`Same as ${dlabel(p[0].d)}`}</span></div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(e.name)} over time: ${esc(exLbl(p[0],bw))} to ${esc(exLbl(p[p.length-1],bw))}" data-p="${esc(JSON.stringify(pts))}">${grid}
+  <line class="exl" x1="${lp[0]}" x2="${lp[0]}" y1="${T}" y2="${H-B}" stroke="#55555E" stroke-width="1" style="opacity:0"/>
+  <path d="${d}" fill="none" stroke="${GB}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((q,i)=>i===pts.length-1?'':`<circle cx="${q[0]}" cy="${q[1]}" r="2.5" fill="${GB}"/>`).join('')}
+  <circle class="exm1" cx="${lp[0]}" cy="${lp[1]}" r="5" fill="#F5F4F7" stroke="var(--s1)" stroke-width="2"/>
+  <text x="${Lp}" y="${H-6}" fill="#A2A1AB" font-size="11" font-weight="700" font-family="inherit">${dlabel(p[0].d)}</text><text x="${W-R}" y="${H-6}" fill="#A2A1AB" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">${dlabel(p[p.length-1].d)}</text></svg>
+  <div class="exrd">${esc(lp[2])}</div></div>`}
+function exScrub(ev){const sv=ev.target.closest&&ev.target.closest('.exch svg[data-p]');if(!sv)return;let pts;try{pts=JSON.parse(sv.dataset.p)}catch(e){return}if(!pts.length)return;
+  const b=sv.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*320;let bi=0,bd=1e9;pts.forEach((q,i)=>{const d=Math.abs(q[0]-x);if(d<bd){bd=d;bi=i}});
+  const q=pts[bi],m=sv.querySelector('.exm1'),ln=sv.querySelector('.exl'),rd=sv.parentNode.querySelector('.exrd');
+  if(m){m.setAttribute('cx',q[0]);m.setAttribute('cy',q[1])}if(ln){ln.setAttribute('x1',q[0]);ln.setAttribute('x2',q[0]);ln.style.opacity=bi===pts.length-1?0:1}if(rd&&rd.textContent!==q[2]){rd.textContent=q[2];vib(4)}}
+/* ---------- Vilotimer (v3.13): räknar upp från senaste loggade set tills nästa set, sista setet eller 15 min ---------- */
+const restTxt=t=>{const s=Math.max(0,Math.floor((Date.now()-t)/1000));return `Rest ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function restHTML(e){const r=ui.rest;if(!r||r.id!==e.id||Date.now()-r.t>9e5)return '';const c=curLog(e);if(c&&c.r&&c.r.filter(x=>x!=null).length>=e.sets)return '';
+  return `<span class="rest${Date.now()-r.t>=12e4?' ok':''}" data-rest="${r.t}">${restTxt(r.t)}</span>`}
+let restIv=null;
+function restTick(){if(restIv)return;restIv=setInterval(()=>{const els=document.querySelectorAll('[data-rest]');
+  if(!els.length||!ui.rest||Date.now()-ui.rest.t>9e5){clearInterval(restIv);restIv=null;if(ui.rest&&Date.now()-ui.rest.t>9e5){ui.rest=null;els.forEach(x=>x.remove())}return}
+  els.forEach(x=>{const t=+x.dataset.rest;x.textContent=restTxt(t);x.classList.toggle('ok',Date.now()-t>=12e4)})},1000)}
+function restStart(e){const c=curLog(e),n=c&&c.r?c.r.filter(x=>x!=null).length:0;ui.rest=n<e.sets?{id:e.id,t:Date.now()}:null;restTick()}
+/* Förslag när en muskelgrupp är tom: ett tryck lägger till övningen */
+const EX_SUG={chest:['Bench press','Incline dumbbell press','Dips','Cable fly'],back:['Pull-ups','Barbell row','Lat pulldown','Seated cable row'],
+  legs:['Squat','Romanian deadlift','Leg press','Walking lunges'],armar:['Overhead press','Lateral raise','Barbell curl','Triceps pushdown'],
+  core:['Hanging leg raise','Ab wheel','Cable crunch','Decline sit-up']};
 function exCard(e){
-  if(!ui.openEx[e.id])return `<div class="ex" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="false">${esc(e.name)}</button></div>`;
+  if(!ui.openEx[e.id]){const sm=exSum(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}</b><small class="${sm.td?'td':''}">${sm.on?'<svg class="exok" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${sm.t}</small></span>${exSpark(e,exHist(e.id))}</button></div>`}
   const wo=rulOn(e,'w');
   return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true">${esc(e.name)}</button>
   <div class="exb"><div class="exm"><span>${e.sets} sets, threshold ${e.thr} reps</span><button class="more" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS}</button></div>
@@ -680,7 +737,7 @@ function exCard(e){
     ${wo?`<button class="stp" data-g="steps" aria-expanded="${(ui.stepOpen===e.id)}">${fmtKg(e.step)} kg steps</button>`:''}</div>
   ${wo&&ui.stepOpen===e.id?`<div class="stpm">${stepList().map(s=>`<button data-g="setstep" data-s="${s}" class="${s===e.step?'on':''}">${fmtKg(s)} kg</button>`).join('')}</div>`:''}
   ${wo?`<div class="rul${rulIn(e,'w')}" data-rul="w" aria-label="Weight"></div>`:''}
-  ${setsBlock(e)}</div></div>`;
+  ${setsBlock(e)}${exChart(e)}</div></div>`;
 }
 /* Släpper man linjalen sparas siffran direkt på det aktiva setet (ett tryck på linjalen bekräftar samma siffra) */
 function rulClose(e){
@@ -692,7 +749,7 @@ function rulClose(e){
 }
 function repSave(e,card,v){
   const a=actSet(e),t=today(),lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;L[t]=L[t]||{};let c=L[t][e.id];if(!c)c=L[t][e.id]={w:lw,r:[]};
-  const had=c.r[a]===v;c.w=lw;if(isPU(e))c.band=e.band||null;c.r[a]=v;gsave(t);if(had){setTimeout(()=>rulClose(e),140);return}vib(8);
+  const had=c.r[a]===v;c.w=lw;if(isPU(e))c.band=e.band||null;c.r[a]=v;gsave(t);gAutoSess();if(had){setTimeout(()=>rulClose(e),140);return}vib(8);restStart(e);
   const sb=card.querySelector(`.setb[data-i="${a}"]`);if(sb){sb.classList.add('done');const b=sb.querySelector('b');if(b){b.innerHTML=repNum(v);repLayout(sb)}
     if(!RM())sb.animate([{transform:'scale(1)'},{transform:'scale(1.05)',offset:.4},{transform:'scale(1)'}],{duration:280,easing:'cubic-bezier(.23,1,.32,1)'})}
   setTimeout(()=>rulClose(e),140);
@@ -700,7 +757,7 @@ function repSave(e,card,v){
 }
 function logSet(e,card){
   const a=actSet(e),r=card.querySelector('[data-rul=r]'),v=r&&r._rul?r._rul.get():defReps(e,a),t=today();
-  L[t]=L[t]||{};const lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;let c=L[t][e.id];if(!c)c=L[t][e.id]={w:lw,r:[]};c.w=lw;if(isPU(e))c.band=e.band||null;c.r[a]=v;gsave(t);vib(8);
+  L[t]=L[t]||{};const lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;let c=L[t][e.id];if(!c)c=L[t][e.id]={w:lw,r:[]};c.w=lw;if(isPU(e))c.band=e.band||null;c.r[a]=v;gsave(t);vib(8);gAutoSess();restStart(e);
   ui.exAct=ui.exAct||{};let n=-1;for(let i=0;i<e.sets;i++)if(c.r[i]==null){n=i;break}
   const closing=n<0;if(closing)ui.rul=null;else ui.exAct[e.id]=n;ui.rulAnim=null;
   const hadRec=!!document.querySelector(`#gv .ex[data-id="${e.id}"] .rse`);gvRender();
@@ -743,7 +800,7 @@ const bandInfo=b=>BANDS.find(x=>x[0]===b);
 const puW=e=>(e.plates||[]).reduce((s,k)=>s+k,0);
 function plFromKg(w){let r=Math.max(0,w);const out=[];PLATES.forEach(([kg])=>{while(r>=kg-1e-9){out.push(kg);r-=kg}});return out}
 const puPrep=e=>{if(!e.plates){e.plates=e.band?[]:plFromKg(e.w||0)}if(e.band===undefined)e.band=null};
-const PU_H=172,PU_LAD=[70,110,150,190,230,270],PU_LBL=['32,5','35','37,5','40','NEG','1 ARM'];
+const PU_H=172,PU_LAD=[70,110,150,190,230,270],PU_LBL=['32.5','35','37.5','40','NEG','1 ARM'];
 /* Stången rakt framifrån: väggplattor, skruvar, fästen, stång. Trappan sitter som greppmanschetter längs stången. */
 function puFrame(){
   const m=(x,w)=>340-x-w;let h='';
@@ -877,7 +934,7 @@ function mlHTML(){
   const e=list[i];if(e&&!e.plates)e.plates=platesFor(e.w||20);
   const page=e?`<div class="mlname"><b>${esc(e.name)}</b></div>
       <div class="mlw"><div class="wbig"><b class="wv">${fmtKg(barW(e))}</b><em>kg</em></div></div>
-      ${setsBlock(e)}<div class="bbw ml">${barSVG(e)}</div>`
+      ${setsBlock(e)}${exChart(e,1)}<div class="bbw ml">${barSVG(e)}</div>`
     :`<div class="mlname"><button class="mlplus" data-g="addex" aria-label="New exercise">+</button></div>
       <div class="mlw mlnone"><div class="wbig"><b class="wv">20</b><em>kg</em></div></div><div class="bbw ml">${barSVG({plates:[]})}</div>`;
   return `<div class="gvin mlin ex open mlx"${e?` data-id="${e.id}"`:''}>
@@ -959,7 +1016,7 @@ function exForm(e,cat){
   <div class="two"><div class="fld"><span>Weight kg</span><input data-f="w" inputmode="decimal" value="${e&&e.w?fmtKg(e.w):''}" placeholder="0"></div>
   <div class="fld"><span>Sets</span><input data-f="sets" inputmode="numeric" value="${e?e.sets:3}"></div></div>
   <div class="two"><div class="fld"><span>Threshold reps</span><input data-f="thr" inputmode="numeric" value="${e?e.thr:8}"></div>
-  <div class="fld"><span>Viktsteg kg</span><input data-f="step" inputmode="decimal" value="${e?fmtKg(e.step):'2.5'}"></div></div>
+  <div class="fld"><span>Weight step kg</span><input data-f="step" inputmode="decimal" value="${e?fmtKg(e.step):'2.5'}"></div></div>
   <div class="acts"><button class="btn" data-g="fcancel">Cancel</button><button class="btn fill" data-g="fsave" style="background:${GB};color:#fff">${e?'Save changes':'Add'}</button></div>
   ${e?'<button class="gdel" data-g="fdel">Delete exercise</button>':''}</div>`;
 }
@@ -967,12 +1024,13 @@ function exListHTML(cat){
   const list=G.ex.filter(e=>e.cat===cat),f=ui.gform&&ui.gform.k==='ex'?ui.gform:null;let h='';
   list.forEach(e=>{h+=f&&f.id===e.id?exForm(e,cat):exCard(e)});
   if(f&&!f.id)h+=exForm(null,cat);
-  else{if(!list.length)h+=`<p class="gempty">No exercises yet.</p>`;h+=`<button class="gadd" data-g="addex">Add exercise</button>`}
+  else{if(!list.length){const sg=EX_SUG[cat]||[];h+=`<p class="gempty">${sg.length?'No exercises yet. Start with one:':'No exercises yet.'}</p>`;if(sg.length)h+=`<div class="gsug">${sg.map(n=>`<button data-g="sugex" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`}
+    h+=`<button class="gadd" data-g="addex">Add exercise</button>`}
   return h;
 }
 function ladderHTML(){
   const d=LADDER.filter(([k])=>G.ladder[k]).length,nx=LADDER.find(([k])=>!G.ladder[k]);
-  return `<section class="lad"><div class="row"><h3>Trappan</h3><span class="mu" style="font-weight:700;font-size:15px">${d} av ${LADDER.length}</span></div>
+  return `<section class="lad"><div class="row"><h3>The ladder</h3><span class="mu" style="font-weight:700;font-size:15px">${d} of ${LADDER.length}</span></div>
   <div class="bar"><i style="width:${d/LADDER.length*100}%"></i></div>
   ${LADDER.map(([k,t])=>{const on=G.ladder[k],isN=nx&&nx[0]===k;
     return `<button class="step${on?' done':''}${isN?' next':''}" data-g="step" data-k="${k}" aria-pressed="${!!on}"><span class="ck">${CHECK}</span><b>${t}</b>${on?`<small>${dlabel(on)}</small>`:isN?'<small class="nx">Next</small>':''}</button>`}).join('')}</section>`;
@@ -1013,6 +1071,8 @@ function bindGv(o){
   o.addEventListener('pointerdown',e=>{es=e.clientX<24&&!e.target.closest('.rul')?{x:e.clientX,y:e.clientY}:null});
   o.addEventListener('pointermove',e=>{if(es&&Math.abs(e.clientY-es.y)>Math.abs(e.clientX-es.x)+24)es=null});
   o.addEventListener('pointerup',e=>{if(!es)return;const dx=e.clientX-es.x;es=null;if(dx>70)closeCat()});}
+  o.addEventListener('pointerdown',exScrub);
+  o.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')exScrub(e)});
   o.addEventListener('click',e=>{
     const b=e.target.closest('[data-g]');if(!b)return;
     if(o.classList.contains('mlv')&&Date.now()-mlNoClick<350)return;
@@ -1033,6 +1093,8 @@ function bindGv(o){
     if(a==='boff'&&ex){puBand(ex,ex.band);return}
     if(a==='lstep'){puStep(b.dataset.k);return}
     if(a==='poff'&&ex){if(isPU(ex))puOff(ex,+b.dataset.i);else plateOff(ex,+b.dataset.i);return}
+    if(a==='sugex'){const name=b.dataset.n,nid=newId(),bwx=/pull-up|dips|lunges|leg raise|sit-up|ab wheel/i.test(name);
+      G.ex.push({id:nid,cat:ui.gv.cat,name,w:0,sets:3,thr:bwx?10:8,step:2.5});ui.openEx[nid]=true;gsave();vib(8);gvRender();gToast('Exercise added');return}
     if(a==='addex'){ui.gform={k:'ex',id:null};gvRender();const i=o.querySelector('[data-f=name]');if(i){i.focus();i.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}return}
     if(a==='editex'){ui.gform={k:'ex',id};gvRender();return}
     if(a==='fcancel'){ui.gform=null;gvRender();return}
@@ -1055,7 +1117,7 @@ function bindGv(o){
       const isNew=!ui.gform.id;ui.gform=null;gsave();gvRender();
       if(isNew&&kg>prev){gToast(prev?`New record, +${fmtKg(kg-prev)} kg`:'PB saved');sparks(o.querySelector('.pbr'),['#FFB81C','#FFD978','#F5F4F7'],20)}else gToast('PB saved');return}
     if(a==='pbdel'){const i=G.pb.findIndex(p=>p.id===ui.gform.id);if(i<0)return;const it=G.pb[i];G.pb.splice(i,1);ui.gform=null;gsave();gvRender();
-      showUndo('PB borttaget',()=>{G.pb.splice(Math.min(i,G.pb.length),0,it);gsave();gvRender()});return}
+      showUndo('PB deleted',()=>{G.pb.splice(Math.min(i,G.pb.length),0,it);gsave();gvRender()});return}
     if(a==='bwsave'){saveBW(o);return}
     if(a==='bwdel'){const k=b.dataset.k,v=G.bw[k];delete G.bw[k];gsave();gvRender();renderGym();
       showUndo('Weigh-in deleted',()=>{G.bw[k]=v;gsave();gvRender();renderGym()});return}

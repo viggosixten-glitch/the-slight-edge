@@ -604,6 +604,33 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .raise{margin-top:8px;width:100%;border-radius:var(--r2);padding:16px;background:#3E7BFF;color:#fff;font-weight:700;font-size:calc(17*var(--fs));animation:popin .32s var(--ease-out) both}
 .gadd{width:100%;border-radius:var(--r2);padding:17px;font-weight:700;font-size:calc(17*var(--fs));color:#7FA6FF;background:var(--bg)}
 .gempty{color:var(--mu);font-size:calc(15*var(--fs));font-weight:600;padding:4px 6px}
+/* Gym v3.13: stängda övningar som kort med senaste resultatet och en minikurva, kurva i öppen övning, vilotimer, förslag */
+.ex:not(.open):not(.mlx){background:var(--s2)}
+.exc{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.exn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.exn b{font-weight:600;font-size:calc(17*var(--fs));letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exn small{display:flex;align-items:center;gap:5px;color:var(--mu);font-size:calc(13*var(--fs));font-weight:600;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.exn small.td{color:var(--tx)}
+.exok{flex:none;color:#3E7BFF}
+.exsp{flex:none;width:52px;height:22px;overflow:visible}
+.last{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rest{flex:none;color:var(--mu);font-weight:700;font-variant-numeric:tabular-nums;padding-right:4px;transition:color .3s ease}
+.rest.ok{color:var(--tx)}
+.exch{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.exct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 4px 8px}
+.exct b{font-size:calc(15*var(--fs));font-weight:700;letter-spacing:-.01em}
+.exct span{color:var(--mu);font-size:calc(13*var(--fs));font-weight:600;font-variant-numeric:tabular-nums}
+.exch svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.exrd{padding:6px 4px 0;font-size:calc(13*var(--fs));font-weight:600;font-variant-numeric:tabular-nums;min-height:1.4em}
+.exrd.mu{color:var(--mu);padding-top:0}
+.gwk{margin:12px auto 0;font-size:calc(13*var(--fs));font-weight:600;color:var(--mu);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.gwk b{color:var(--tx);font-weight:700}
+.gsug{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 4px}
+.gsug button{background:var(--s2);border-radius:999px;padding:10px 15px;font-weight:600;font-size:calc(15*var(--fs))}
+.gpose.sm{height:min(27vh,230px)}
+.mlx .exch{margin-top:12px;padding-top:10px}
+.mlx .exch .exrd{display:none}
+@media (max-height:760px){.mlx .exch{display:none}}
 .gsec{font-size:calc(15*var(--fs));font-weight:700;padding:14px 6px 0;color:var(--mu)}
 .gform{background:var(--bg);border-radius:var(--r2);padding:18px;animation:sheet .3s cubic-bezier(.2,.8,.2,1) both}
 .gform h3{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.02em}
@@ -1094,19 +1121,18 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .prn{position:absolute;left:8px;top:50%;transform:translateY(-50%);max-width:calc((100% - 40px) * 6 / 9 + 22px);z-index:1;pointer-events:none;font-size:calc(17*var(--fs));font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ht,rgb(var(--hc)));background:var(--hgt,var(--hg));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .prr .pc{display:grid;place-items:center;height:auto;aspect-ratio:1;border-radius:7px;background:var(--hgs,rgba(var(--hc),.16));transition:transform .5s var(--ease-out)}
 .prr .pc.on{background:var(--hg,rgb(var(--hc)))}
-.prr .pc.fut{background:var(--hgu,rgba(var(--hc),.06));box-shadow:none}
 .prr .pc.pre{background:transparent}
 /* Dagens ofyllda ruta: kontur i habitens gradient (ramen maskas ut ur en fylld gradient) */
 .prr .pc.pend{background:var(--hg,rgb(var(--hc)));padding:var(--lw);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-/* Never miss twice (v3.10.1): en missad dag är bara tonad i habitens färg, två i rad blir röda och tre eller fler rödare.
-   Dagens ruta efter en miss (comeback) andas lugnt. */
-.prr .pc.miss.m2{background:rgba(255,91,74,.2)}
-.prr .pc.miss.m3{background:rgba(255,91,74,.34)}
+/* Ofyllda rutor (v3.13): bara kontur i habitens egen gradient, ingen fyllning och inget orange.
+   Missade dagar har tydlig kontur, kommande dagar svag. Dagens ruta efter en miss (comeback) andas lugnt. */
+.prr .pc.miss,.prr .pc.fut{background:var(--hgo,rgba(var(--hc),.55));padding:var(--lw);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.prr .pc.fut{background:var(--hgf,rgba(var(--hc),.2))}
 .prr .pc.pend.cb{animation:cbp 2.2s ease-in-out infinite}
 @keyframes cbp{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.prr .pc.pend.cb{animation:none}}
-.prr.done .pc.miss,.prr.done .pc.pend{background:rgba(0,0,0,.2);box-shadow:none;-webkit-mask:none;mask:none}
-.prr.done .pc.fut{background:rgba(0,0,0,.1)}
+.prr.done .pc.miss,.prr.done .pc.pend{background:rgba(0,0,0,.3);box-shadow:none}
+.prr.done .pc.fut{background:rgba(0,0,0,.14)}
 .prr .pc b{color:var(--hf,#fff)!important;font-style:normal;font-family:var(--round);font-size:calc(13*var(--fs));font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prr .pc.pop{animation:dotpop .38s cubic-bezier(.2,.8,.2,1)}
 .prr .pc.hm{transform:scale(.86)}
