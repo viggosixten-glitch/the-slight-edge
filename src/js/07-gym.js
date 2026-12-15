@@ -224,7 +224,7 @@ document.addEventListener('pointerup',e=>{if(!gPress)return;const p=gPress;gPres
   if(h&&h.dataset.part===p.g.dataset.part)gCommit(p.g);else gOn(p.g,false)});
 document.addEventListener('pointercancel',gCancel);
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){if(ui.bwc){bwClose();return}if(document.querySelector('.gchoice'))closeChoice(true);else if(document.getElementById('gv'))closeCat();return}
+  if(e.key==='Escape'){if(ui.bwc){bwClose();return}if(document.querySelector('.gchoice'))closeChoice(true);else{const gv=document.getElementById('gv');if(gv&&gv.querySelector('.gsheet')&&gv._shClose)gv._shClose();else if(gv)closeCat()}return}
   const g=e.target.closest&&e.target.closest('#gym [data-part]');
   if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gCommit(g)}
 });
@@ -512,10 +512,24 @@ function gvRender(){
   else{const n=G.ex.filter(e=>e.cat===cat).length;
     if(cat==='onearm'){body=ladderHTML()+`<div class="gsec">Exercises</div>`;sub='From +30 kg to one arm'}
     else sub=n?`${n} ${n===1?'exercise':'exercises'}`:'';
-    body+=exListHTML(cat)}
+    body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
   o.innerHTML=`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button></div>${POSE_ON(cat)?poseHTML(cat):''}${body}</div>`;
+  o.classList.toggle('gmus',POSE_ON(cat));gProgPlace(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
+/* Progress (v3.13): syns inte direkt. I muskelgrupperna ligger kurvorna under skärmkanten och nås med ett svep uppåt.
+   I marklyft och pull-up (som inte scrollar) öppnar ett kraftigt svep uppåt ett ark med kurvan. */
+function gProgHTML(cat){const list=G.ex.filter(e=>e.cat===cat);if(!list.length||ui.gform)return '';
+  return `<section class="gprog"><h3>Progress</h3>${list.map(e=>`<div class="gpi"><b>${esc(e.name)}</b>${exChart(e,0,1)}</div>`).join('')}</section>`}
+function gProgPlace(o){const gp=o.querySelector('.gprog');if(!gp)return;gp.style.marginTop='';const need=o.clientHeight-gp.offsetTop+12;if(need>0)gp.style.marginTop=need+'px'}
+function progSheet(o){const card=o.querySelector('.mlx[data-id]'),e=card&&G.ex.find(x=>x.id===card.dataset.id);if(!e||o.querySelector('.gsheet'))return;
+  const sc=document.createElement('div');sc.className='gshscr';const sh=document.createElement('div');sh.className='gsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Progress');
+  sh.innerHTML=`<i class="gshh" aria-hidden="true"></i><div class="gpi"><b>${esc(e.name)}</b>${exChart(e,0,1)}</div>`;o.append(sc,sh);vib(6);
+  const close=()=>{if(sh.dataset.c)return;sh.dataset.c=1;if(RM()){sc.remove();sh.remove();return}
+    sc.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});sh.animate([{transform:'none'},{transform:'translateY(105%)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{sc.remove();sh.remove()}};
+  sc.onclick=close;let y0=null;sh.addEventListener('touchstart',ev=>{y0=ev.touches[0].clientY},{passive:true});sh.addEventListener('touchend',ev=>{if(y0!=null&&ev.changedTouches[0].clientY-y0>60)close();y0=null});
+  sh.querySelector('.gshh').onclick=close;o._shClose=close;
+  if(!RM()){sc.animate([{opacity:0},{opacity:1}],{duration:240});sh.animate([{transform:'translateY(105%)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.32,.72,0,1)'})}}
 function gToast(msg){bubble(msg)}
 
 /* övningar */
@@ -696,15 +710,15 @@ function exSum(e){const c=curLog(e),n=c&&c.r?c.r.filter(x=>x!=null).length:0;
   const l=lastLog(e.id);if(l)return {t:`${l.w>0?fmtKg(l.w)+' kg · ':''}${l.r.filter(x=>x!=null).join(', ')}${l.w>0?'':' reps'}`};
   return {t:`${e.sets} × ${e.thr}${e.w>0?' at '+fmtKg(e.w)+' kg':''}`}}
 /* Kurvan i en öppen övning: senaste 30 passen. Dra över kurvan för att se ett pass. */
-function exChart(e,sm){const h=exHist(e.id),bw=exBW(e,h);
-  if(h.length<2)return sm?'':`<div class="exch"><div class="exct"><b>Progress</b></div><p class="exrd mu">The line appears after your second session.</p></div>`;
+function exChart(e,sm,nt){const h=exHist(e.id),bw=exBW(e,h);
+  if(h.length<2)return sm?'':`<div class="exch">${nt?'':'<div class="exct"><b>Progress</b></div>'}<p class="exrd mu">The line appears after your second session.</p></div>`;
   const p=h.slice(-30),v=p.map(x=>exVal(x,bw)),W=320,H=sm?92:118,Lp=40,R=12,T=12,B=22,md=bw?4:5;
   let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<md){const m=(hi+lo)/2;lo=m-md/2;hi=m+md/2}lo=Math.max(0,lo);
   const span=Math.max(1,diffDays(p[0].d,p[p.length-1].d)),X=k=>Lp+diffDays(p[0].d,k)/span*(W-Lp-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B);
   const pts=p.map((x,i)=>[+X(x.d).toFixed(1),+Y(v[i]).toFixed(1),exLbl(x,bw)]),df=v[v.length-1]-v[0],u=bw?' reps':' kg';
   const grid=[lo,hi].map(y=>`<line x1="${Lp}" x2="${W-R}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="#34343B" stroke-width="1"/><text x="${Lp-6}" y="${(Y(y)+3.5).toFixed(1)}" fill="#A2A1AB" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">${bw?Math.round(y):fmtKg(Math.round(y*2)/2)}</text>`).join('');
   const d=pts.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join(''),lp=pts[pts.length-1];
-  return `<div class="exch${sm?' sm':''}"><div class="exct"><b>Progress</b><span>${df?`${df>0?'+':'−'}${bw?Math.abs(df):fmtKg(Math.abs(df))}${u} since ${dlabel(p[0].d)}`:`Same as ${dlabel(p[0].d)}`}</span></div>
+  return `<div class="exch${sm?' sm':''}"><div class="exct">${nt?'':'<b>Progress</b>'}<span>${df?`${df>0?'+':'−'}${bw?Math.abs(df):fmtKg(Math.abs(df))}${u} since ${dlabel(p[0].d)}`:`Same as ${dlabel(p[0].d)}`}</span></div>
   <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(e.name)} over time: ${esc(exLbl(p[0],bw))} to ${esc(exLbl(p[p.length-1],bw))}" data-p="${esc(JSON.stringify(pts))}">${grid}
   <line class="exl" x1="${lp[0]}" x2="${lp[0]}" y1="${T}" y2="${H-B}" stroke="#55555E" stroke-width="1" style="opacity:0"/>
   <path d="${d}" fill="none" stroke="${GB}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((q,i)=>i===pts.length-1?'':`<circle cx="${q[0]}" cy="${q[1]}" r="2.5" fill="${GB}"/>`).join('')}
@@ -737,7 +751,7 @@ function exCard(e){
     ${wo?`<button class="stp" data-g="steps" aria-expanded="${(ui.stepOpen===e.id)}">${fmtKg(e.step)} kg steps</button>`:''}</div>
   ${wo&&ui.stepOpen===e.id?`<div class="stpm">${stepList().map(s=>`<button data-g="setstep" data-s="${s}" class="${s===e.step?'on':''}">${fmtKg(s)} kg</button>`).join('')}</div>`:''}
   ${wo?`<div class="rul${rulIn(e,'w')}" data-rul="w" aria-label="Weight"></div>`:''}
-  ${setsBlock(e)}${exChart(e)}</div></div>`;
+  ${setsBlock(e)}</div></div>`;
 }
 /* Släpper man linjalen sparas siffran direkt på det aktiva setet (ett tryck på linjalen bekräftar samma siffra) */
 function rulClose(e){
@@ -934,7 +948,7 @@ function mlHTML(){
   const e=list[i];if(e&&!e.plates)e.plates=platesFor(e.w||20);
   const page=e?`<div class="mlname"><b>${esc(e.name)}</b></div>
       <div class="mlw"><div class="wbig"><b class="wv">${fmtKg(barW(e))}</b><em>kg</em></div></div>
-      ${setsBlock(e)}${exChart(e,1)}<div class="bbw ml">${barSVG(e)}</div>`
+      ${setsBlock(e)}<div class="bbw ml">${barSVG(e)}</div>`
     :`<div class="mlname"><button class="mlplus" data-g="addex" aria-label="New exercise">+</button></div>
       <div class="mlw mlnone"><div class="wbig"><b class="wv">20</b><em>kg</em></div></div><div class="bbw ml">${barSVG({plates:[]})}</div>`;
   return `<div class="gvin mlin ex open mlx"${e?` data-id="${e.id}"`:''}>
@@ -1069,6 +1083,12 @@ function bindGv(o){
   o.addEventListener('pointerdown',e=>{es=e.clientX<24&&!e.target.closest('.rul')?{x:e.clientX,y:e.clientY}:null});
   o.addEventListener('pointermove',e=>{if(es&&Math.abs(e.clientY-es.y)>Math.abs(e.clientX-es.x)+24)es=null});
   o.addEventListener('pointerup',e=>{if(!es)return;const dx=e.clientX-es.x;es=null;if(dx>70)closeCat()});}
+  {let sw=null;const st=(x,y,t)=>{sw=o.classList.contains('mlv')&&!t.closest('.rul,.gsheet')?{x,y,t:Date.now()}:null},
+    en=(x,y)=>{if(!sw)return;const q=sw;sw=null;const dy=y-q.y,dx=x-q.x;if(dy<-90&&Math.abs(dx)<Math.abs(dy)*.6&&Date.now()-q.t<500){mlNoClick=Date.now();progSheet(o)}};
+  o.addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1)st(t.clientX,t.clientY,e.target);else sw=null},{passive:true});
+  o.addEventListener('touchend',e=>{const t=e.changedTouches[0];en(t.clientX,t.clientY)});
+  o.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')st(e.clientX,e.clientY,e.target)});
+  o.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')en(e.clientX,e.clientY)});}
   o.addEventListener('pointerdown',exScrub);
   o.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')exScrub(e)});
   o.addEventListener('click',e=>{

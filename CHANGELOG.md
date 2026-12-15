@@ -14,6 +14,10 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Gym, övningar: stängda övningar är kort med senaste passet (eller dagens set) och en minikurva. Öppna övningar har en kurva över vikten (reps för kroppsviktsövningar) som man kan dra över för att se varje pass. Marklyft har kurvan under seten.
 - Gym, vilotimer: räknar upp från senaste setet, blir vit efter 2 minuter, försvinner vid sista setet eller efter 15 minuter.
 - Gym, tomma muskelgrupper: fyra förslag som läggs till med ett tryck. Posen krymper när det finns övningar så att listan syns.
+- Gym, muskelgrupperna (stil C, Viggos val 15 dec): svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp.
+- Gym, progress syns inte direkt: i muskelgrupperna ligger kurvorna under skärmkanten (svep uppåt), i marklyft och pull-up öppnar ett kraftigt svep uppåt ett ark med kurvan.
+- Gym, ny övning: bara namn, vikt och set (threshold och weight step borta ur formuläret).
+- Gym, marklyft och pull-up: treprickknappen står still uppe till höger som bakåtpilen och fungerar, bläddringsprickarna sitter ovanför övningens namn, målen över pull-up-stången är borta.
 - Engelska i gym: The ladder, of, body weight, PB deleted, Weight step kg, 32.5 och 37.5 med punkt.
 
 ## v3.12
