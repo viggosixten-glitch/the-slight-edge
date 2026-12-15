@@ -1,0 +1,24 @@
+# Körs vid varje push och pull request: index.html ska vara byggd från src/, och alla tester ska gå igenom.
+name: Tester
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: index.html byggd från src/ och samma version i sw.js
+        run: npm run check
+      - name: Enhetstester
+        run: npm test
+      - name: Röktester
+        run: npm run smoke

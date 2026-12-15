@@ -1,0 +1,357 @@
+/* ---------- sheets ---------- */
+let anchorEl=null;
+const anchor=()=>(anchorEl&&anchorEl.isConnected)?anchorEl:document.querySelector('.hero');
+function sheet(html,onMount){let r=null;bsheet(html.replace('<p>','<p class="lead">'),(bs,o)=>{bs.classList.add('dk');bs.remove=()=>o.close();r=bs;onMount&&onMount(bs)});return r}
+function topBlock(a){while(a&&a.parentElement&&a.parentElement.id!=='app')a=a.parentElement;return a}
+function receipt(title,sub){
+  document.querySelectorAll('.rcpt').forEach(x=>x.remove());
+  const d=document.createElement('div');d.className='card rcpt rfloat';
+  d.innerHTML=`<div class="rh">${title}</div>${sub?`<p>${sub}</p>`:''}`;
+  document.body.appendChild(d);
+  d.onclick=()=>d.remove();
+  setTimeout(()=>{if(!d.isConnected)return;d.style.transition='opacity .4s var(--ease-out),transform .4s var(--ease-out)';d.style.opacity='0';d.style.transform='translateY(-10px)';setTimeout(()=>d.remove(),420)},6000);
+}
+function sparks(el,colors,n=16){
+  if(RM()||!el||!el.animate)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=Math.random;
+  for(let i=0;i<n;i++){
+    const s=document.createElement('div');const sz=5+R()*8;
+    s.className='spark';s.style.width=s.style.height=sz+'px';s.style.background=colors[i%colors.length];
+    s.style.left=(cx-sz/2)+'px';s.style.top=(cy-sz/2)+'px';document.body.appendChild(s);
+    const a=R()*Math.PI*2,d=60+R()*150;
+    s.animate([{transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-40}px) scale(${.3+R()*.5})`,opacity:0}],
+      {duration:600+R()*500,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>s.remove();
+  }
+}
+function countTo(el,from,to,fmt){
+  if(!el)return;if(RM()){el.textContent=fmt(to);return}
+  const t0=performance.now(),dur=750;
+  const f=now=>{const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+}
+function pulse(sel){const el=typeof sel==='string'?document.querySelector(sel):sel;
+  if(!el||RM())return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');
+  setTimeout(()=>el.classList.remove('pulse'),1200)}
+function bubble(msg,o={}){
+  let w=document.getElementById('bubw');if(!w){w=document.createElement('div');w.id='bubw';w.className='bubw';document.body.appendChild(w)}
+  if(o.key)w.querySelectorAll(`[data-key="${o.key}"]`).forEach(x=>x.remove());
+  const b=document.createElement('div');b.className='bub'+(o.dot?' dot-'+o.dot:'');b.setAttribute('role','status');if(o.key)b.dataset.key=o.key;
+  b.innerHTML=`${o.dot?'<i></i>':''}<span>${esc(msg)}</span>${o.action?`<button>${esc(o.label||'Undo')}</button>`:''}`;
+  w.appendChild(b);while(w.children.length>3)w.firstElementChild.remove();
+  const close=()=>{if(!b.isConnected||b.classList.contains('out'))return;b.classList.add('out');setTimeout(()=>b.remove(),240)};
+  if(o.action){let used=false;b.querySelector('button').onclick=()=>{if(!used){used=true;o.action()}close()}}
+  if(!o.persist)setTimeout(close,o.ms||(o.action?5000:2200));
+  return {close};
+}
+function toast(msg){bubble(msg)}
+const num=s=>Number(String(s).replace(/\s/g,'').replace(',','.'))||0;
+
+function psheet(html,onMount){bsheet(html.replace('<p>','<p class="lead">'),(bs,o)=>{bs.classList.add('dk');onMount({querySelector:q=>bs.querySelector(q),remove:()=>o.close()})})}
+const PD=()=>Math.min(28,Math.max(1,Math.round(+S.payDay||25)));
+/* Första trycket på Företag för en ny användare: har du företag? Nej = frågan kommer igen nästa gång */
+function bizAsk(then){
+  sheet(`<h3>Do you run a business?</h3><p>Then you can follow revenue, invoices and your business goals here.</p>
+    <div class="acts"><button class="btn" data-x="no">No</button><button class="btn fill" data-x="ok" style="background:var(--biz);color:#fff">Yes</button></div>`,
+  o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    o.querySelector('[data-x=ok]').onclick=()=>{S.biz=true;save();o.remove();
+      setTimeout(()=>goalsSheet({rows:[10000,50000,100000],title:'Your revenue goals',lead:'Revenue per month. Adjust the steps to fit you. Each step fills when a month reaches it.',done:()=>{render();then&&then()}}),320)}});
+}
+function salarySheet(month,prompted){
+  const mk=month||(S.salary?S.salary.month:today().slice(0,7));
+  (prompted?psheet:sheet)(`<h3>${prompted?'Payday':month?'Salary '+monthName(mk):'Latest salary'}</h3>
+    <p>${prompted?'What did you take home for '+monthName(mk)+'?':'Take-home pay, what landed in your account.'}</p>
+    <div class="fld"><span>Amount in ${CS()}</span><input id="sal" inputmode="numeric" value="${prompted?'':(S.salary?S.salary.amount:'')}" placeholder="e.g. 18500"></div>
+    ${prompted?'':`<div class="fld pdf"><span>Payday is the <b id="pdv">${ordn(PD())}</b></span><div class="rul" data-rul="pd" aria-label="Payday"></div></div>`}
+    <div class="acts"><button class="btn" data-x="later">${prompted?'Later':'Cancel'}</button><button class="btn fill" data-x="ok" style="background:var(--priv)">Save salary</button></div>`,
+  o=>{
+    let pd=PD();{const r=o.querySelector('[data-rul=pd]'),v=o.querySelector('#pdv');if(r)mkRuler(r,{value:pd,step:1,min:1,max:28,major:5,acc:'#10D95B',onChange:x=>{pd=x;v.textContent=ordn(x)}})}
+    o.querySelector('[data-x=later]').onclick=()=>{if(prompted){S.salarySnooze=today();save()}o.remove()};
+    o.querySelector('[data-x=ok]').onclick=()=>{const a=num(o.querySelector('#sal').value);if(!a)return;if(!prompted&&pd!==PD()){if(pd===25&&S.payDay==null){}else S.payDay=pd}const prev=Object.keys(S.salaryHist||{}).sort().filter(k=>k<mk).pop();if(!S.salary||mk>=S.salary.month)S.salary={amount:a,month:mk};S.salaryHist=S.salaryHist||{};S.salaryHist[mk]=a;S.salarySnooze=null;save();o.remove();render();if(ui.cf)cfRender();
+      if(prev&&a>S.salaryHist[prev])receipt('Highest salary yet',`${kr(a-S.salaryHist[prev])} more than last time.`);else toast('Salary saved')};
+  });
+}
+function rowSheet(title,desc,init,ph,color,saveLbl,onSave){
+  let rows=init.length?init.map(f=>({...f})):[{n:'',a:''}];
+  const draw=o=>{o.querySelector('#fl').innerHTML=rows.map((f,i)=>`<div class="fx"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${ph}"><input data-fa="${i}" inputmode="numeric" value="${f.a}" placeholder="${CS()}"><button data-rm="${i}" aria-label="Remove row">${ico('x',18)}</button></div>`).join('')};
+  sheet(`<h3>${title}</h3><p>${desc}</p>
+    <div id="fl" class="fld"></div>
+    <div class="acts"><button class="btn" data-x="add">Add row</button></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:${color}">${saveLbl}</button></div>`,
+  o=>{
+    draw(o);
+    o.addEventListener('input',e=>{const el=e.target;if(el.dataset.fn!==undefined)rows[+el.dataset.fn].n=el.value;if(el.dataset.fa!==undefined)rows[+el.dataset.fa].a=el.value});
+    o.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){rows.splice(+r.dataset.rm,1);draw(o)}});
+    o.querySelector('[data-x=add]').onclick=()=>{rows.push({n:'',a:''});draw(o)};
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    o.querySelector('[data-x=ok]').onclick=()=>{onSave(rows.filter(r=>r.n.trim()&&num(r.a)).map(r=>({n:r.n.trim(),a:num(r.a)})));save();o.remove();render()};
+  });
+}
+function revenueSheet(){
+  const mk=today().slice(0,7),prev=addDays(mk+'-01',-1).slice(0,7);
+  rowSheet(`Revenue ${monthName(mk)}`,`Income this month.${revOf(prev)?' Last month: '+kr(revOf(prev))+'.':''}`,
+    revRows(mk),'e.g. Shopify payout','var(--biz)','Save revenue',r=>{
+      const best=Object.keys(S.revenue).filter(k=>k!==mk).reduce((m,k)=>Math.max(m,revOf(k)),0);
+      S.revenue[mk]=r;const now=revOf(mk);
+      setTimeout(()=>{
+        pulse('[data-act=revenue]');
+        if(now>best&&best>0)receipt('Best month yet',`${kr(now-best)} more than your previous record.`);
+        else{const next=GOALS.find(x=>x>now);if(next)receipt(`${kr(now)} this month`,`${kr(next-now)} to go to the ${krK(next)} goal.`)}
+      },60);
+    });
+}
+const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function addRemSheet(){
+  anchorEl=document.getElementById('remh').closest('.today-h');
+  sheet(`<h3>New to-do</h3>
+    <div class="fld"><input id="nr" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done"></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--green)">Add</button></div>`,
+  o=>{
+    const ok=()=>{const v=o.querySelector('#nr').value.trim();if(!v)return;const nid=newId();S.rem.unshift({id:nid,t:v});ui.fresh=[nid];save();o.remove();flipRender()};
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
+    o.querySelector('#nr').addEventListener('keydown',e=>{if(e.key==='Enter')ok()});
+    o.querySelector('#nr').focus();
+  });
+}
+/* ---- Imorgon: saker man lägger till i förväg. Flyttas in i Att göra vid 04:00 ---- */
+function addTomSheet(){
+  anchorEl=document.querySelector('.tomh');
+  sheet(`<h3>Tomorrow</h3>
+    <div class="fld"><input id="nt" placeholder="What needs doing tomorrow?" autocomplete="off" enterkeyhint="done"></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--green)">Add</button></div>`,
+  o=>{const inp=o.querySelector('#nt');
+    const ok=()=>{const v=inp.value.trim();if(!v)return;const nid=newId(),was=!!(ui.tomOpen&&(S.tom||[]).length);
+      S.tom=[...(S.tom||[]),{id:nid,t:v,d:addDays(today(),1)}];ui.tomOpen=true;if(was)ui.fresh=[nid];else ui.tomAnim=true;save();o.remove();flipRender()};
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});inp.focus();
+  });
+}
+function tomEditSheet(id){const x=(S.tom||[]).find(r=>r.id===id);if(!x)return;anchorEl=document.querySelector(`.swipe[data-id="${id}"]`);
+  sheet(`<h3>Tomorrow</h3><div class="fld"><input id="et" value="${esc(x.t)}" autocomplete="off" enterkeyhint="done"></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--green)">Save</button></div>`,
+  o=>{const inp=o.querySelector('#et');const ok=()=>{const v=inp.value.trim();if(!v)return;x.t=v;save();o.remove();render()};
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});inp.focus()});
+}
+function deleteTom(id){const a=S.tom||[],i=a.findIndex(x=>x.id===id);if(i<0)return;const it=a.splice(i,1)[0];save();flipRender();
+  showUndo('Removed from tomorrow',()=>{S.tom=S.tom||[];S.tom.splice(Math.min(i,S.tom.length),0,it);ui.tomOpen=true;ui.fresh=[it.id];save();flipRender()})}
+/* Fäll ihop: raderna tonar uppåt, pilen vänder, sedan ritas sidan om */
+function tomToggle(){const n=(S.tom||[]).length;if(!n){addTomSheet();return}
+  if(!ui.tomOpen){ui.tomOpen=true;ui.tomAnim=true;render();return}
+  const rows=[...document.querySelectorAll('.swipe.tom')],hd=document.querySelector('.tomh');
+  if(RM()||!rows.length){ui.tomOpen=false;render();return}
+  if(hd)hd.classList.remove('open','anim');
+  rows.reverse().forEach((el,i)=>el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px) scale(.98)'}],{duration:180,delay:i*25,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
+  setTimeout(()=>{ui.tomOpen=false;const sy=scrollY;render();if(scrollY!==sy)scrollTo(0,sy)},180+rows.length*25)}
+/* Vid ny dag: morgondagens saker hamnar överst i Att göra och fyller i dagens tre när frågorna öppnas */
+function promoteTom(){const t=today(),a=S.tom||[],due=a.filter(x=>x.d<=t);if(!due.length)return false;
+  S.tom=a.filter(x=>x.d>t);S.rem=[...due.map(x=>({id:x.id,t:x.t,day:t})),...S.rem];
+  if(!answered(t))S.tomPre={d:t,t:due.map(x=>x.t)};return true}
+function editRemSheet(){
+  anchorEl=document.getElementById('remh').closest('.today-h');
+  let rows=S.rem.map(x=>({...x}));
+  const draw=o=>{o.querySelector('#rl').innerHTML=rows.map((r,i)=>`<div class="fx"><input data-rt="${i}" value="${esc(r.t)}" placeholder="To-do"><button data-rm="${i}" aria-label="Remove">${ico('x',18)}</button></div>`).join('')};
+  sheet(`<h3>Edit to-dos</h3><p>Change, remove or add.</p>
+    <div id="rl" class="fld"></div>
+    <div class="acts"><button class="btn" data-x="add">Add row</button></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--green)">Save</button></div>`,
+  o=>{
+    draw(o);
+    o.addEventListener('input',e=>{const el=e.target;if(el.dataset.rt!==undefined)rows[+el.dataset.rt].t=el.value});
+    o.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){rows.splice(+r.dataset.rm,1);draw(o)}});
+    o.querySelector('[data-x=add]').onclick=()=>{rows.push({id:newId(),t:''});draw(o)};
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    o.querySelector('[data-x=ok]').onclick=()=>{const keep=rows.filter(r=>r.t.trim()),ids=new Set(keep.map(r=>r.id));
+      S.rem.forEach(r=>{if(!ids.has(r.id)){delete S.doneLog[r.id];if(S.doneAt)delete S.doneAt[r.id]}});
+      S.rem=keep.map(r=>({...r,t:r.t.trim()}));save();o.remove();render()};
+  });
+}
+let clearing=false;
+/* Färdiga påminnelser från tidigare dagar arkiveras tyst när dagen byts (04:00) */
+function autoClear(){const t=today(),ids=S.rem.filter(x=>S.doneLog[x.id]&&S.doneLog[x.id]<t).map(x=>x.id);if(!ids.length)return false;
+  S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id]})),...(S.archive||[])];
+  S.rem=S.rem.filter(x=>!ids.includes(x.id));return true}
+function clearDone(){
+  if(clearing)return;
+  const items=[...document.querySelectorAll('.swipe[data-id]')].filter(sw=>S.doneLog[sw.dataset.id]);
+  if(!items.length)return;
+  const ids=items.map(sw=>sw.dataset.id);
+  const fin=()=>{
+    const before=S.rem.map(x=>({...x})),archBefore=[...(S.archive||[])];
+    S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id]})),...(S.archive||[])];
+    S.rem=S.rem.filter(x=>!ids.includes(x.id));clearing=false;save();flipRender();
+    sparks(document.querySelector('.today-h'),['#10D95B','#10D95B','#FFD04D'],Math.min(30,10+ids.length*6));
+    if(ids.length>=3)receipt(`${ids.length} done`,'All cleared. Clean list.');
+    showUndo(ids.length===1?'1 to-do cleared':ids.length+' to-dos cleared',()=>{ui.fresh=ids;S.rem=before;S.archive=archBefore;save();flipRender()});
+  };
+  if(RM()){fin();return}
+  clearing=true;if(navigator.vibrate)navigator.vibrate(10);
+  {const cb=document.querySelector('.clearbtn');if(cb)cb.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],{duration:260,delay:(items.length-1)*150+380,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'})}
+  items.forEach((sw,i)=>setTimeout(()=>{
+    const card=sw.querySelector('.habit');card.classList.add('clearing');card.style.background='var(--green)';
+    const ck=document.createElement('span');ck.className='ck';
+    ck.innerHTML='<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" pathLength="1" stroke="#DDFBE8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    card.appendChild(ck);
+    setTimeout(()=>sw.classList.add('gone','gone-r'),420);
+  },i*150));
+  setTimeout(fin,(items.length-1)*150+420+460);
+}
+function deleteRem(id){
+  const i=S.rem.findIndex(x=>x.id===id);if(i<0)return;
+  /* En borttagen påminnelse räknas inte längre som klar – Ångra lägger tillbaka även bocken */
+  const item=S.rem[i],dl=S.doneLog[id],da=(S.doneAt||{})[id];S.rem.splice(i,1);delete S.doneLog[id];if(S.doneAt)delete S.doneAt[id];save();flipRender();
+  showUndo('To-do deleted',()=>{ui.fresh=[item.id];S.rem.splice(Math.min(i,S.rem.length),0,item);if(dl)S.doneLog[id]=dl;if(da){S.doneAt=S.doneAt||{};S.doneAt[id]=da}save();flipRender()});
+}
+function hideUndo(w){w.classList.add('out');setTimeout(()=>w.remove(),230)}
+function showUndo(msg,undo){bubble(msg,{action:undo,label:'Undo',key:'undo'})}
+function archHTML(){const t=today();{const ar=S.archive||[],wk=addDays(t,-6),lw=addDays(t,-13),dk=x=>x.done||t;
+    const DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dl=k=>{const d=parseKey(k);return `${DW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()].slice(0,3)}`};
+    const item=(x,showDate)=>`<div class="ai">${CHECK}<span>${esc(x.t)}</span>${showDate?`<small>${dl(dk(x))}</small>`:''}</div>`;
+    const groups=[],byD={};ar.filter(x=>dk(x)>=wk).forEach(x=>{(byD[dk(x)]=byD[dk(x)]||[]).push(x)});
+    Object.keys(byD).sort().reverse().forEach(k=>groups.push(['d'+k,dl(k),byD[k],false]));
+    const prev=ar.filter(x=>dk(x)<wk&&dk(x)>=lw).sort((a,b)=>dk(b)<dk(a)?-1:1);if(prev.length)groups.push(['pw','Last week',prev,true]);
+    const byM={};ar.filter(x=>dk(x)<lw).forEach(x=>{const m=dk(x).slice(0,7);(byM[m]=byM[m]||[]).push(x)});
+    Object.keys(byM).sort().reverse().forEach(m=>{const nm=MON[+m.slice(5)-1];groups.push([m,nm[0].toUpperCase()+nm.slice(1)+(m.slice(0,4)!==t.slice(0,4)?' '+m.slice(0,4):''),byM[m].sort((a,b)=>dk(b)<dk(a)?-1:1),true])});
+    return `<div class="arch">${groups.length?'':`<div class="ai"><span>No finished to-dos yet.</span></div>`}${groups.map(([k,nm,list,sd])=>{const op=!!(ui.archOpen||{})[k];
+      return `<button class="afold" data-ar="1" data-k="${k}" aria-expanded="${op}">${ico('folder',19)}<span>${nm}</span><small>${list.length}</small><i class="achev">${CHEV}</i></button>${op?`<div class="afl">${list.map(x=>item(x,sd)).join('')}</div>`:''}`}).join('')}</div>`}}
+function archSheet(){
+  sheet(`<h3>Finished to-dos</h3><div id="archc"></div><div class="acts"><button class="btn" data-x="no">Close</button></div>`,
+  o=>{const c=o.querySelector('#archc'),draw=()=>{c.innerHTML=archHTML()};draw();
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    c.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b)return;ui.archOpen=ui.archOpen||{};ui.archOpen[b.dataset.k]=!ui.archOpen[b.dataset.k];draw()})});
+}
+/* Inställningar: rullgardin från knappen (som iOS pull-down-meny), ikon till vänster på varje rad */
+function settingsSheet(){
+  const btn=document.querySelector('#app [data-act="settings"]');
+  document.querySelectorAll('.cm.smenu').forEach(x=>x.remove());
+  const it=(k,ic,lbl,sub)=>`<button role="menuitem" data-sm="${k}">${ico(ic,20)}<span>${lbl}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  const o=document.createElement('div');o.className='cm smenu';
+  o.innerHTML=`<div class="cm-bg"></div><div class="cm-menu" role="menu" aria-label="Settings">
+    <div class="smg">${it('goal','target','Daily goal',`${S.goal} to-dos`)}${it('cur','coin','Currency',S.cur||'SEK')}${it('arch','checkc','Finished to-dos')}${it('photos','image','Photos',imgList().length?`${imgList().length} of 12`:'None')}</div>
+    <div class="smg">${it('exp','up','Export backup',S.lastExport?dlabel(S.lastExport):'Never')}${it('imp','down','Import backup')}${it('rest','undo','Restore')}</div>
+    <div class="smg">${it('walk','help','Walkthrough')}</div><div class="sver">Edge ${APP_V}</div></div>`;
+  document.body.appendChild(o);
+  const m=o.querySelector('.cm-menu'),W=Math.min(272,innerWidth-24),r=btn?btn.getBoundingClientRect():{left:innerWidth/2,width:0,top:innerHeight/2,bottom:innerHeight/2};
+  m.style.width=W+'px';const mh=m.offsetHeight,cx=r.left+r.width/2,left=Math.min(Math.max(12,cx-W/2),innerWidth-12-W);
+  const below=r.bottom+10+mh<innerHeight-16,top=Math.min(innerHeight-16-mh,below?r.bottom+10:Math.max(16,r.top-10-mh));
+  Object.assign(m.style,{left:left+'px',top:top+'px',transformOrigin:`${cx-left}px ${below?'0':'100%'}`});
+  const cl=document.createElement('div');cl.className='smbtn';if(btn){cl.innerHTML=`<button tabindex="-1" class="${btn.className}">${btn.innerHTML}</button>`;Object.assign(cl.style,{left:r.left+'px',top:r.top+'px'});o.appendChild(cl);btn.style.visibility='hidden'}
+  vib(6);
+  const close=cb=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{if(btn)btn.style.visibility='';o.remove();cb&&cb()},200)};
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b){close();return}const k=b.dataset.sm;
+    close(()=>{
+      if(k==='goal')goalCountSheet();
+      else if(k==='cur')curSheet();
+      else if(k==='arch')archSheet();
+      else if(k==='photos')imgSheet();
+      else if(k==='exp')exportBackup();
+      else if(k==='imp')importSheet();
+      else if(k==='rest')restoreSheet();
+      else if(k==='walk')obStart(true);
+    })});
+  o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
+}
+function curSheet(){
+  sheet(`<h3>Currency</h3><p>Used for salary, costs and revenue. Amounts are not converted.</p><div class="curl">${Object.entries(CUR).map(([k,c])=>`<button class="curb${(S.cur||'SEK')===k?' on':''}" data-cur="${k}"><b>${c[0]}</b><span>${c[3]}</span><small>${k}</small></button>`).join('')}</div><div class="acts"><button class="btn" data-x="no">Close</button></div>`,
+  o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.cur;save();vib(6);o.remove();render();if(ui.cf)cfRender();toast('Currency: '+S.cur)})})}
+function goalCountSheet(){
+  sheet(`<h3>Daily goal</h3><p>To-dos to finish per day. The right half of the ring fills when you reach it.</p>
+    <div class="fld"><span>To-dos per day</span><input id="goal" inputmode="numeric" value="${S.goal}"></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--tx)">Save</button></div>`,
+  o=>{
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    o.querySelector('[data-x=ok]').onclick=()=>{
+      const g=Math.round(num(o.querySelector('#goal').value));if(g>0&&g<=20&&g!==S.goal){const t=today();S.goalHist=[...(S.goalHist&&S.goalHist.length?S.goalHist:[{from:S.start,g:S.goal}]).filter(x=>x.from<t),{from:t,g}];S.goal=g}
+      save();o.remove();render();toast('Daily goal saved');
+    };
+  });
+}
+function importSheet(){
+  sheet(`<h3>Import backup</h3><p>Choose the backup file, or paste the text you exported. Your current data will be replaced, and you can undo it under Restore in Settings.</p>
+    <div class="fld"><textarea id="imp" rows="6"></textarea></div>
+    <div class="acts"><button class="btn" data-x="file">Choose file</button></div>
+    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--tx)">Import</button></div>`,
+  o=>{
+    o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    o.querySelector('[data-x=file]').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.style.display='none';document.body.appendChild(i);
+      i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(f)try{o.querySelector('#imp').value=await f.text()}catch(e){toast('Could not read the file')}};i.click()};
+    o.querySelector('[data-x=ok]').onclick=()=>{let d;try{d=JSON.parse(o.querySelector('#imp').value)}catch(e){toast('That text is not a valid backup');return}
+      const c=backupCheck(d);if(!c.ok){toast(c.why);return}
+      o.remove();
+      /* Visa vad som importeras innan något ersätts */
+      sheet(`<h3>Replace your data?</h3><p>The backup from ${c.from} has ${c.summary}. Your current data is saved first, so you can undo this under Restore in Settings.</p>
+        <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--tx)">Import</button></div>`,
+      o2=>{o2.querySelector('[data-x=no]').onclick=()=>o2.remove();
+        o2.querySelector('[data-x=ok]').onclick=async()=>{o2.remove();await snapTake('x-import');await applyBackup(d);toast('Backup imported')}});
+    };
+  });
+}
+/* Säker import (sedan v3.12): kontrollerar hela strukturen och räknar innehållet */
+function backupCheck(d){
+  const bad=why=>({ok:false,why});
+  if(!d||typeof d!=='object'||Array.isArray(d))return bad('That text is not a valid backup');
+  if(!isKey(d.start))return bad('The backup has no valid start date');
+  if(!d.days||typeof d.days!=='object'||Array.isArray(d.days))return bad('The backup has no days');
+  if(d.doneLog!=null&&(typeof d.doneLog!=='object'||Array.isArray(d.doneLog)))return bad('The backup has broken to-dos');
+  if(d.gym!=null&&(typeof d.gym!=='object'||(d.gym.G!=null&&typeof d.gym.G!=='object')))return bad('The backup has broken gym data');
+  if(d.pr!=null&&(typeof d.pr!=='object'||(d.pr.P&&d.pr.P.list!=null&&!Array.isArray(d.pr.P.list))))return bad('The backup has broken habits');
+  if(d.pb!=null&&typeof d.pb!=='object')return bad('The backup has broken Playbook data');
+  if(d.img!=null&&!Array.isArray(d.img))return bad('The backup has broken photos');
+  if(+d.v>DATA_V)return bad('The backup is from a newer version of Edge. Update the app first');
+  const n=(x,w)=>`${x} ${w}${x===1?'':'s'}`,days=Object.keys(d.days).filter(isKey).length,
+    hab=d.pr&&d.pr.P&&Array.isArray(d.pr.P.list)?d.pr.P.list.length:0,
+    wo=d.gym&&d.gym.G&&d.gym.G.sess?Object.keys(d.gym.G.sess).length:0,
+    ph=Array.isArray(d.img)?d.img.length:0;
+  const last=Object.keys(d.days).filter(isKey).sort().pop()||d.start;
+  return {ok:true,from:dlabel(d.lastExport||last),summary:[n(days,'day'),n(hab,'habit'),n(wo,'workout'),n(ph,'photo')].join(', ')}}
+const backupOf=()=>({...S,gym:{G,L},pr:{P:PR,D:PRD},pb:PB});
+/* Ersätter all data med en backup eller ögonblicksbild, kör migreringar och kontroll, sparar och ritar om */
+async function applyBackup(src){const d=clone(src);
+  G=Object.assign(gFresh(),(d.gym&&d.gym.G)||{});L=(d.gym&&d.gym.L)||{};
+  PR=Object.assign(prFresh(),(d.pr&&d.pr.P)||{});PRD=(d.pr&&d.pr.D)||{};
+  PB=d.pb?Object.assign(pbFresh(),d.pb):pbFresh();pbOpen=null;pbEd=null;
+  if(Array.isArray(d.img)){try{await imgSave(d.img);HIDX=null}catch(e){saveFail()}}
+  ['img','pr','tree','pb','gym','log'].forEach(k=>delete d[k]);
+  S=Object.assign(fresh(),d);S.v=+d.v||1;runMigrations();checkData();
+  save();gsave();prsave();pbsave();render();renderGym();renderPr();renderPb()}
+/* Ögonblicksbilder (sedan v3.12): en per dag i telefonen, de 7 senaste sparas, plus en före import och återställning */
+async function kvKeys(){const db=await idbOpen();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res(q.result.map(String));q.onerror=()=>rej(q.error)})}
+async function kvDel(k){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error)})}
+async function snapTake(name){try{await kvSet('snap:'+name,{t:Date.now(),d:clone(backupOf())});return true}catch(e){logErr('snap '+name,e);return false}}
+async function snapDaily(){try{const t=today(),ks=await kvKeys(),dates=ks.filter(k=>/^snap:\d{4}-/.test(k)).sort();
+  if(!dates.includes('snap:'+t)&&(Object.keys(S.days).length||S.rem.length)){await snapTake(t);dates.push('snap:'+t);dates.sort()}
+  for(const k of dates.slice(0,-7))await kvDel(k)}catch(e){logErr('snapDaily',e)}}
+async function restoreSheet(){let ks=[];try{ks=(await kvKeys()).filter(k=>k.startsWith('snap:'))}catch(e){logErr('restore',e)}
+  const items=[];for(const k of ks){try{const v=await kvGet(k);if(v&&v.d)items.push({k,t:v.t})}catch(e){}}
+  items.sort((a,b)=>b.t-a.t);
+  const lbl=x=>{const d=new Date(x.t),k=keyOf(d),tm=d.toTimeString().slice(0,5);return x.k==='snap:x-import'?`Before last import · ${dlabel(k)} ${tm}`:x.k==='snap:x-restore'?`Before last restore · ${dlabel(k)} ${tm}`:x.k==='snap:x-migrate'?`Before update · ${dlabel(k)} ${tm}`:`Start of ${dlabel(x.k.slice(5))}`};
+  sheet(`<h3>Restore</h3><p>Edge saves a copy of your data every day and before each import. Photos are not included.</p>
+    <div class="rsl">${items.length?items.map(x=>`<button class="btn" data-k="${esc(x.k)}">${esc(lbl(x))}</button>`).join(''):'<p class="mu">No saved copies yet.</p>'}</div>
+    <div class="acts"><button class="btn" data-x="no">Close</button></div>`,
+  o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();
+    o.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const v=await kvGet(b.dataset.k).catch(()=>null);if(!v||!v.d){toast('That copy could not be read');return}
+      o.remove();
+      sheet(`<h3>Restore this copy?</h3><p>${esc(b.textContent)}. Your current data is saved first, so you can come back to it.</p>
+        <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--tx)">Restore</button></div>`,
+      o2=>{o2.querySelector('[data-x=no]').onclick=()=>o2.remove();
+        o2.querySelector('[data-x=ok]').onclick=async()=>{o2.remove();await snapTake('x-restore');await applyBackup(v.d);toast('Data restored')}})})});
+}
+/* Backup som fil (.json med datum) via dela-arket, annars nedladdning, sist urklipp. Bilderna ingår.
+   lastExport sätts bara när backupen faktiskt gick iväg */
+async function exportBackup(){
+  const t=today(),name=`edge-backup-${t}.json`,txt=JSON.stringify({...backupOf(),img:imgList(),log:errLog()}),ok=()=>{S.lastExport=t;save()};
+  try{const f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});ok();toast('Backup saved');return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  if(!/iPhone|iPad|iPod/.test(navigator.userAgent))try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);ok();toast('Backup downloaded');return}catch(e){}
+  if(await copyText(txt,'Backup'))ok();
+}
+async function copyText(txt,what){
+  try{await navigator.clipboard.writeText(txt);toast(what+' copied');return true}
+  catch(e){
+    sheet(`<h3>Copy</h3><p>Select the text and copy it.</p><div class="fld"><textarea id="cp" rows="8" readonly>${esc(txt)}</textarea></div><div class="acts"><button class="btn" data-x="no">Close</button></div>`,
+    o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();const ta=o.querySelector('#cp');ta.focus();ta.select()});
+  }
+}
+

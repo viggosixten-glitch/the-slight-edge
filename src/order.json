@@ -1,0 +1,21 @@
+[
+ "src/head.html",
+ "src/css/app.css",
+ "src/body.html",
+ "src/js/01-core.js",
+ "src/js/02-render.js",
+ "src/js/03-sheets.js",
+ "src/js/04-cashflow.js",
+ "src/js/05-wow.js",
+ "src/js/06-events.js",
+ "src/js/07-gym.js",
+ "src/js/08-shared.js",
+ "src/js/09-habits.js",
+ "src/js/10-playbook.js",
+ "src/js/11-walkthrough.js",
+ "src/html/mid1.html",
+ "src/js/12-squircle.js",
+ "src/html/mid2.html",
+ "src/js/13-sw.js",
+ "src/html/tail.html"
+]
