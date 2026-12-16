@@ -183,13 +183,17 @@ const obT=v=>typeof v==='function'?v():v;
 function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div');o.id='wk';o.setAttribute('role','dialog');o.setAttribute('aria-label','Walkthrough');
   o.innerHTML=`<div class="wkbg">${OB_SECS.map(s=>`<div class="wkl pbmesh pbgrain" data-s="${s}" style="--m0:${OBC[s].m0};--m1:${OBC[s].m1};--m2:${OBC[s].m2};--m3:${OBC[s].m3}"></div>`).join('')}</div>
     <div class="wksc"></div><svg class="wkdim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="wkring"></div><div class="wkblk"></div>
-    <div class="wkp"><div class="wkt"><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button><button class="wkall" aria-label="Skip the whole guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="wkc"></div><div class="wkb"><button class="go">Continue</button></div></div><div class="wksafe"></div>
+    <div class="wkp"><div class="wkt"><button class="wkall" aria-label="End the guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button></div>
+      <div class="wkc"></div><div class="wkb"><button class="go">Continue</button></div>
+      <div class="wkcf" hidden role="alertdialog" aria-label="End the guide?"><b>End the guide?</b><p>You can start it again under Walkthrough in Settings.</p><div class="wkcfb"><button class="wkcf-no">Keep going</button><button class="wkcf-yes">End guide</button></div></div></div><div class="wksafe"></div>
     <div class="wkpill"><button class="wkx" aria-label="Avsluta guiden"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="wkpo" aria-label="Show the guide again"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button></div>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
-  /* Krysset hoppar över hela guiden direkt. Den går att starta igen i Settings. */
-  o.querySelector('.wkall').onclick=()=>obSkipAll();
+  /* Det röda krysset till vänster avslutar hela guiden, men först efter en bekräftelse */
+  const cf=o.querySelector('.wkcf');
+  o.querySelector('.wkall').onclick=()=>{if(!OB)return;vib(6);cf.hidden=false;cf.animate&&!RM()&&cf.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});cf.querySelector('.wkcf-no').focus()};
+  cf.querySelector('.wkcf-no').onclick=()=>{vib(5);cf.hidden=true};
+  cf.querySelector('.wkcf-yes').onclick=()=>{cf.hidden=true;obSkipAll()};
   o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn&&!OB_STEPS[j].q)j--;obGo(Math.max(0,j),-1)};
   o.querySelector('.go').onclick=()=>{if(!OB)return;vib(6);obTypeStop();
     if(OB.fsKey==='install'){obGo(0);return}
@@ -230,7 +234,7 @@ function obSkipAll(){if(!OB)return;vib(8);obTypeStop();
   document.querySelectorAll('.bso,.cm').forEach(x=>x.remove());if(obQ('.gchoice'))closeChoice(true);
   if(typeof prEd!=='undefined'&&prEd)prEd.close(prEd.id);if(pbAdd){pbAdd=false;pbRefresh()}
   if(obQ('#gv')&&typeof closeCat==='function')closeCat();if(ui.bwc&&typeof camClose==='function')camClose();
-  obEnd();setTimeout(()=>bubble('Guide skipped. Start it again under Walkthrough in Settings.'),400)}
+  obEnd()}
 function obGo(i,dir){
   if(!OB)return;const st=OB_STEPS[i];if(!st){obEnd();return}
   OB.timers.forEach(clearTimeout);OB.timers=[];OB.id++;cancelAnimationFrame(OB.raf);

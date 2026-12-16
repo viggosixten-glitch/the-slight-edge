@@ -126,6 +126,8 @@ test('gym: ett tryck på ett tomt set loggar samma reps som förra gången (v3.1
   await p.click('#gv .qset[data-i="1"]');await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(()=>L[today()].e1.r[1]),6);
   assert.equal(await p.evaluate(()=>!!G.sess[today()]),true);
+  /* Samma tryck öppnar linjalen direkt, så reps kan ändras utan ett andra tryck (v3.14) */
+  assert.ok(await p.evaluate(()=>ui.rul&&ui.rul.id==='e1'&&ui.rul.k==='r'),'linjalen är öppen');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
@@ -158,10 +160,13 @@ test('iOS-toppen: osynlig fast remsa överst så att statusfältet blir svart ut
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
-test('guiden: krysset hoppar över hela guiden, muskelgruppens kort blir blå först när lampan lyser (v3.14)',async()=>{
+test('guiden: krysset avslutar hela guiden efter en bekräftelse, muskelgruppens kort blir blå först när lampan lyser (v3.14)',async()=>{
   const a=await openApp(b,srv.url,{data:user()});const p=a.page;
   await p.evaluate(()=>obStart(true));await p.waitForTimeout(900);
-  await p.click('#wk .wkall');await p.waitForTimeout(700);
+  await p.click('#wk .wkall');await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(()=>OB!==null&&!document.querySelector('#wk .wkcf').hidden),'frågar först');
+  await p.click('#wk .wkcf-no');assert.ok(await p.evaluate(()=>OB!==null),'Keep going fortsätter guiden');
+  await p.click('#wk .wkall');await p.waitForTimeout(300);await p.click('#wk .wkcf-yes');await p.waitForTimeout(700);
   assert.ok(await p.evaluate(()=>OB===null&&S.ob===1&&!document.getElementById('wk')),'guiden är stängd');
   await p.evaluate(()=>{const q=document.getElementById('qo');if(q&&typeof closeQ==='function')closeQ();G.ex=[{id:'e1',cat:'legs',name:'Squat',w:100,sets:3,thr:6,step:2.5}];renderGym();goPage(3)});await p.waitForTimeout(600);
   await p.evaluate(()=>openCat('legs',document.querySelector('#gym [data-part="legs"]')));await p.waitForTimeout(60);

@@ -9,11 +9,12 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
 ## v3.14
-- Guiden: ett kryss bredvid Skip hoppar över hela guiden när man vill (Skip hoppar fortfarande över ett steg). Den kan startas igen under Walkthrough i Settings.
-- Gym, muskelgrupper: korten är osynliga på svart och lyses upp av lampans ljus, alla kort, de högst upp lite starkare. De tänds med lampan och släcks direkt med den när man går tillbaka.
+- Guiden: ett rött kryss till vänster i panelen avslutar hela guiden när man vill, efter en bekräftelse (Skip hoppar fortfarande över ett steg). Den kan startas igen under Walkthrough i Settings.
+- Gym, muskelgrupper: korten är osynliga på svart och lyses upp av lampans ljus, alla kort lika mycket. De tänds med lampan och släcks direkt med den när man går tillbaka.
 - Gym, lampan: linjen sitter närmare titeln och ljuskäglan är smalare.
 - Gym, lampan: linjen och titeln sitter på exakt samma ställe på alla sidor (muskelgrupper, marklyft, pull-up). Pillret glider först centrerat till rätt bredd och smalnar sen av och åker upp samtidigt.
 - Gym, korten: ingen småtext (sets, Last, Today 2 of 3). Seten har ingen ruta, bara siffran över den blå linjen som lyser uppåt när setet är klart.
+- Gym, seten: ett tryck loggar setet och öppnar linjalen direkt, så reps kan ändras utan ett andra tryck. Siffrorna hoppar inte längre till när man trycker. Linjen sitter 6 px under siffran överallt.
 - Gym, ny övning: bara namnet. Vikten är tom och alla övningar har 3 set, båda ändras via de tre prickarna.
 - iPhone: toppen av appen blir inte längre suddig och mörk. iOS 26 lägger en suddig toning över hemskärmsappar när statusfältet är black-translucent eller inget fast element täcker toppen. Statusfältet är nu vanligt (inte black-translucent) och en osynlig fast remsa överst gör att iOS fyller det med appens svarta färg (guld i personbästa). Kräver att appen läggs till på hemskärmen på nytt.
 

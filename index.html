@@ -499,7 +499,7 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .gback{flex:none;display:flex;align-items:center;gap:2px;background:var(--s2);border-radius:999px;padding:10px 16px 10px 10px;font-weight:700;font-size:calc(15*var(--fs))}
 .ex{background:var(--bg);border-radius:var(--r2)}
 .exh{display:block;width:100%;text-align:left;padding:19px 18px;font-size:calc(17*var(--fs));font-weight:600;letter-spacing:-.01em;border-radius:var(--r2)}
-.exb{padding:0 14px 16px;animation:rise .3s var(--ease-out) both}
+.exb{padding:0 14px 16px}
 .exm{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mu);font-size:calc(13*var(--fs));font-weight:600;letter-spacing:.01em;padding-left:4px}
 .gin{display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:var(--r2);padding:4px 16px;margin-top:12px}
 .gin span{flex:none;font-size:calc(15*var(--fs));font-weight:600;color:var(--mu)}
@@ -1521,8 +1521,18 @@ svg[viewBox="0 0 24 24"]:not(.pbic) :is(path,line,circle,rect,polyline,polygon,e
 #wk .wkpr i{position:relative;height:4px;border-radius:999px;background:#2A2A32;overflow:hidden}
 #wk .wkpr i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g);transition:width .45s cubic-bezier(.32,.72,0,1)}
 #wk .wkt .wkskip{font-weight:600;font-size:calc(15*var(--fs));color:#8E8D98;padding:6px 0 6px 6px}
-#wk .wkt .wkall{flex:none;width:28px;height:28px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;color:#B9B8C2;background:rgba(255,255,255,.08)}
+#wk .wkt .wkall{flex:none;width:28px;height:28px;margin-left:-4px;border-radius:50%;display:grid;place-items:center;color:#FF453A;background:rgba(255,69,58,.16)}
 #wk .wkt .wkall:active{transform:scale(.9)}
+#wk .wkt .wkall~.bk{margin-left:-4px}
+/* Bekräftelsen ligger över panelen */
+#wk .wkcf{position:absolute;inset:0;z-index:5;border-radius:inherit;background:#101014;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px 24px calc(22px + env(safe-area-inset-bottom,0px))}
+#wk .wkcf[hidden]{display:none}
+#wk .wkcf b{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.02em}
+#wk .wkcf p{color:#9B9AA6;font-size:calc(15*var(--fs));font-weight:600;line-height:1.35}
+#wk .wkcfb{display:flex;gap:10px;margin-top:10px}
+#wk .wkcfb button{flex:1;padding:15px 8px;border-radius:999px;font-weight:700;font-size:calc(16*var(--fs))}
+#wk .wkcf-no{background:#F5F4F7;color:#08080B}
+#wk .wkcf-yes{background:rgba(255,69,58,.16);color:#FF453A}
 #wk .wkc{position:relative;flex:1;min-height:0;margin-top:10px}
 #wk .wkci{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#wk .wkci::-webkit-scrollbar{display:none}
 #wk .wksafe{position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1754,19 +1764,21 @@ html.wkon .pager{z-index:2}
 .mlh .mldot{top:2px}
 /* Tom vikt på en ny övning */
 .wbig .wv.emp{color:var(--mu);font-family:var(--round);font-weight:600;background:none;-webkit-text-fill-color:var(--mu);text-shadow:none;filter:none}
-/* Seten: ingen ruta, bara siffran över appens blå linje som lyser uppåt (som flikarna i Your journey).
-   Ej klart set: svag grå linje. Klart: blå linje med ljus uppåt. Aktivt (linjalen öppen): vit linje. */
-#gv .setb,#gv .gv.gmus .setb,#gv .qset,.gv.gmus .setb{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;border-radius:0}
-#gv .setb::after,#gv .qset::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:3.4px;border-radius:2px;background:rgba(245,244,247,.16);transition:background-color .25s ease}
-#gv .setb::before,#gv .qset::before{content:'';position:absolute;left:22%;right:22%;bottom:2px;height:min(44px,100%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
-  background:linear-gradient(to top,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 9px,rgba(62,123,255,.105) 18px,rgba(62,123,255,.05) 27px,rgba(62,123,255,.024) 36px,rgba(62,123,255,0) 44px)}
-#gv .setb::before,#gv .qset::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);left:12%;right:12%}
-#gv .setb.done::after,#gv .qset.done::after{background:#3E7BFF}
-#gv .setb.done::before,#gv .qset.done::before{opacity:1}
-#gv .setb.act::after{background:#F5F4F7}
+/* Seten: ingen ruta, bara siffran med appens blå linje 6 px under och ljus uppåt (som flikarna i Your journey).
+   Linjen sitter på siffran, så avståndet är detsamma överallt. Ej klart: svag grå linje. Klart: blå med ljus. Aktivt: vit. */
+#gv .setb,#gv .qset,.gv.gmus .setb{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;border-radius:0}
+#gv .setb .rnum,#gv .qset .qn{position:relative;display:inline-block;line-height:1}
+#gv .setb .rnum::after,#gv .qset .qn::after{content:'';position:absolute;left:50%;top:calc(100% + 6px);width:44px;margin-left:-22px;height:3.4px;border-radius:2px;background:rgba(245,244,247,.16);transition:background-color .25s ease}
+#gv .setb .rnum::before,#gv .qset .qn::before{content:'';position:absolute;left:50%;top:calc(100% + 8px - 44px);width:64px;margin-left:-32px;height:44px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:linear-gradient(to top,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 9px,rgba(62,123,255,.105) 18px,rgba(62,123,255,.05) 27px,rgba(62,123,255,.024) 36px,rgba(62,123,255,0) 44px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#gv .setb.done .rnum::after,#gv .qset.done .qn::after{background:#3E7BFF}
+#gv .setb.done .rnum::before,#gv .qset.done .qn::before{opacity:1}
+#gv .setb.act .rnum::after{background:#F5F4F7}
 #gv .qset.done{color:#fff}
-#gv .qset{height:46px;padding-bottom:6px;box-sizing:border-box}
-#gv .setb{padding-bottom:12px}
+#gv .qset{height:48px;padding-bottom:12px;box-sizing:border-box}
+#gv .setb{padding-bottom:16px}
+#gv .setb .rnum{margin-top:6px}
 </style>
 </head>
 <body>
@@ -3856,12 +3868,12 @@ const gmStep=n=>Math.min(45,200/Math.max(1,n-1));
 function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
 function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
 /* Korten i muskelgrupperna är osynliga på svart och lyses bara upp av lampan: varje kort får ljusets styrka där det sitter
-   (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Alla kort lyses upp, de högst upp lite starkare. */
+   (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Alla kort får lika mycket blått sken. */
 const LSTOP=[[0,.42],[.07,.21],[.16,.105],[.3,.05],[.5,.024],[.82,0]];
 function lightAt(f){if(f<=0)return LSTOP[0][1];for(let i=1;i<LSTOP.length;i++){const [a,va]=LSTOP[i-1],[b,vb]=LSTOP[i];if(f<=b)return va+(vb-va)*(f-a)/(b-a)}return 0}
 function exLight(o){const L=o.querySelector('.glight'),gi=o.querySelector('.gvin');if(!L||!gi||!o.classList.contains('gmus'))return;
   const top=el=>{let y=0;while(el&&el!==gi){y+=el.offsetTop;el=el.offsetParent}return y},ly=top(L),H=L.offsetHeight||1;
-  o.querySelectorAll('.ex').forEach(c=>{const v=lightAt((top(c)+Math.min(c.offsetHeight,120)*.4-ly)/H),a=Math.max(.085,v<=0?0:Math.min(.2,.16*Math.pow(v/.05,.6)));c.style.setProperty('--la',a.toFixed(3))})}
+  o.querySelectorAll('.ex').forEach(c=>{const v=lightAt((top(c)+Math.min(c.offsetHeight,120)*.4-ly)/H),a=.14;c.style.setProperty('--la',a.toFixed(3))})}
 /* Sidtitlar lika stora som Gym-titeln (40 px). Bara en titel som inte får plats mellan knapparna krymps, precis så mycket som behövs. */
 function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySelectorAll('#brand .hdt')].find(x=>x.textContent.trim()==='Gym');if(gt&&gh){const bi=getComputedStyle(gh).backgroundImage;if(bi&&bi!=='none')gt.style.backgroundImage=bi}}
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
@@ -4591,7 +4603,7 @@ const EX_SUG={chest:['Bench press','Incline dumbbell press','Dips','Cable fly'],
   core:['Hanging leg raise','Ab wheel','Cable crunch','Decline sit-up']};
 function exCard(e){
   if(!ui.openEx[e.id]){const c=curLog(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}${CHEV_D}</b></span>${exSpark(e,exHist(e.id))}</button>
-    <div class="qsets" style="grid-template-columns:repeat(${Math.min(e.sets,5)},1fr)">${Array.from({length:e.sets},(_,i)=>{const v=c&&c.r&&c.r[i]!=null?c.r[i]:null;return `<button class="qset${v!=null?' done':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?`, ${v} reps. Tap to change`:`. Tap to log ${defReps(e,i)} reps, hold to change`}">${v!=null?v:defReps(e,i)}</button>`}).join('')}</div></div>`}
+    <div class="qsets" style="grid-template-columns:repeat(${Math.min(e.sets,5)},1fr)">${Array.from({length:e.sets},(_,i)=>{const v=c&&c.r&&c.r[i]!=null?c.r[i]:null;return `<button class="qset${v!=null?' done':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?`, ${v} reps. Tap to change`:`. Tap to log ${defReps(e,i)} reps and change them`}"><span class="qn">${v!=null?v:defReps(e,i)}</span></button>`}).join('')}</div></div>`}
   const wo=rulOn(e,'w');
   return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true"><span class="exhn">${esc(e.name)}${CHEV_D}</span></button>
   <button class="exdots" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS_H}</button>
@@ -4991,7 +5003,7 @@ function bindGv(o){
     if(a==='toggle'){exRoll(id);return}
     if(a==='raise'&&ex){if(ex.next!=null){delete ex.next;delete ex.nextD}else{ex.next=Math.round(((isBar(ex)?barW(ex):ex.w)+(isBar(ex)?5:ex.step))*100)/100;ex.nextD=today();vib(8)}gsave();
       const w=card.querySelector('.rsew');if(w){w.innerHTML=raiseHTML(ex);const r=w.firstChild;if(r&&r.animate&&!RM())r.animate([{transform:'scale(.9)',opacity:.4},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})}return}
-    if(a==='set'&&ex){if(Date.now()-setLP<500)return;const i=+b.dataset.i,c=curLog(ex);if(c&&c.r&&c.r[i]!=null)openSetRuler(id,i);else quickLog(ex,i);return}
+    if(a==='set'&&ex){if(Date.now()-setLP<500)return;const i=+b.dataset.i,c=curLog(ex);if(c&&c.r&&c.r[i]!=null)openSetRuler(id,i);else{quickLog(ex,i);openSetRuler(id,i)}return}
     if(a==='wtap'&&ex){rulToggle(card,id,'w');return}
     if(a==='logset'&&ex){logSet(ex,card);return}
     if(a==='steps'&&ex){ui.stepOpen=ui.stepOpen===id?null:id;gvRender();return}
@@ -6530,13 +6542,17 @@ const obT=v=>typeof v==='function'?v():v;
 function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div');o.id='wk';o.setAttribute('role','dialog');o.setAttribute('aria-label','Walkthrough');
   o.innerHTML=`<div class="wkbg">${OB_SECS.map(s=>`<div class="wkl pbmesh pbgrain" data-s="${s}" style="--m0:${OBC[s].m0};--m1:${OBC[s].m1};--m2:${OBC[s].m2};--m3:${OBC[s].m3}"></div>`).join('')}</div>
     <div class="wksc"></div><svg class="wkdim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="wkring"></div><div class="wkblk"></div>
-    <div class="wkp"><div class="wkt"><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button><button class="wkall" aria-label="Skip the whole guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="wkc"></div><div class="wkb"><button class="go">Continue</button></div></div><div class="wksafe"></div>
+    <div class="wkp"><div class="wkt"><button class="wkall" aria-label="End the guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button></div>
+      <div class="wkc"></div><div class="wkb"><button class="go">Continue</button></div>
+      <div class="wkcf" hidden role="alertdialog" aria-label="End the guide?"><b>End the guide?</b><p>You can start it again under Walkthrough in Settings.</p><div class="wkcfb"><button class="wkcf-no">Keep going</button><button class="wkcf-yes">End guide</button></div></div></div><div class="wksafe"></div>
     <div class="wkpill"><button class="wkx" aria-label="Avsluta guiden"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="wkpo" aria-label="Show the guide again"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button></div>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
-  /* Krysset hoppar över hela guiden direkt. Den går att starta igen i Settings. */
-  o.querySelector('.wkall').onclick=()=>obSkipAll();
+  /* Det röda krysset till vänster avslutar hela guiden, men först efter en bekräftelse */
+  const cf=o.querySelector('.wkcf');
+  o.querySelector('.wkall').onclick=()=>{if(!OB)return;vib(6);cf.hidden=false;cf.animate&&!RM()&&cf.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});cf.querySelector('.wkcf-no').focus()};
+  cf.querySelector('.wkcf-no').onclick=()=>{vib(5);cf.hidden=true};
+  cf.querySelector('.wkcf-yes').onclick=()=>{cf.hidden=true;obSkipAll()};
   o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn&&!OB_STEPS[j].q)j--;obGo(Math.max(0,j),-1)};
   o.querySelector('.go').onclick=()=>{if(!OB)return;vib(6);obTypeStop();
     if(OB.fsKey==='install'){obGo(0);return}
@@ -6577,7 +6593,7 @@ function obSkipAll(){if(!OB)return;vib(8);obTypeStop();
   document.querySelectorAll('.bso,.cm').forEach(x=>x.remove());if(obQ('.gchoice'))closeChoice(true);
   if(typeof prEd!=='undefined'&&prEd)prEd.close(prEd.id);if(pbAdd){pbAdd=false;pbRefresh()}
   if(obQ('#gv')&&typeof closeCat==='function')closeCat();if(ui.bwc&&typeof camClose==='function')camClose();
-  obEnd();setTimeout(()=>bubble('Guide skipped. Start it again under Walkthrough in Settings.'),400)}
+  obEnd()}
 function obGo(i,dir){
   if(!OB)return;const st=OB_STEPS[i];if(!st){obEnd();return}
   OB.timers.forEach(clearTimeout);OB.timers=[];OB.id++;cancelAnimationFrame(OB.raf);

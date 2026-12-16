@@ -469,7 +469,7 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .gback{flex:none;display:flex;align-items:center;gap:2px;background:var(--s2);border-radius:999px;padding:10px 16px 10px 10px;font-weight:700;font-size:calc(15*var(--fs))}
 .ex{background:var(--bg);border-radius:var(--r2)}
 .exh{display:block;width:100%;text-align:left;padding:19px 18px;font-size:calc(17*var(--fs));font-weight:600;letter-spacing:-.01em;border-radius:var(--r2)}
-.exb{padding:0 14px 16px;animation:rise .3s var(--ease-out) both}
+.exb{padding:0 14px 16px}
 .exm{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mu);font-size:calc(13*var(--fs));font-weight:600;letter-spacing:.01em;padding-left:4px}
 .gin{display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:var(--r2);padding:4px 16px;margin-top:12px}
 .gin span{flex:none;font-size:calc(15*var(--fs));font-weight:600;color:var(--mu)}
@@ -1491,8 +1491,18 @@ svg[viewBox="0 0 24 24"]:not(.pbic) :is(path,line,circle,rect,polyline,polygon,e
 #wk .wkpr i{position:relative;height:4px;border-radius:999px;background:#2A2A32;overflow:hidden}
 #wk .wkpr i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g);transition:width .45s cubic-bezier(.32,.72,0,1)}
 #wk .wkt .wkskip{font-weight:600;font-size:calc(15*var(--fs));color:#8E8D98;padding:6px 0 6px 6px}
-#wk .wkt .wkall{flex:none;width:28px;height:28px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;color:#B9B8C2;background:rgba(255,255,255,.08)}
+#wk .wkt .wkall{flex:none;width:28px;height:28px;margin-left:-4px;border-radius:50%;display:grid;place-items:center;color:#FF453A;background:rgba(255,69,58,.16)}
 #wk .wkt .wkall:active{transform:scale(.9)}
+#wk .wkt .wkall~.bk{margin-left:-4px}
+/* Bekräftelsen ligger över panelen */
+#wk .wkcf{position:absolute;inset:0;z-index:5;border-radius:inherit;background:#101014;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:22px 24px calc(22px + env(safe-area-inset-bottom,0px))}
+#wk .wkcf[hidden]{display:none}
+#wk .wkcf b{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.02em}
+#wk .wkcf p{color:#9B9AA6;font-size:calc(15*var(--fs));font-weight:600;line-height:1.35}
+#wk .wkcfb{display:flex;gap:10px;margin-top:10px}
+#wk .wkcfb button{flex:1;padding:15px 8px;border-radius:999px;font-weight:700;font-size:calc(16*var(--fs))}
+#wk .wkcf-no{background:#F5F4F7;color:#08080B}
+#wk .wkcf-yes{background:rgba(255,69,58,.16);color:#FF453A}
 #wk .wkc{position:relative;flex:1;min-height:0;margin-top:10px}
 #wk .wkci{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#wk .wkci::-webkit-scrollbar{display:none}
 #wk .wksafe{position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1724,16 +1734,18 @@ html.wkon .pager{z-index:2}
 .mlh .mldot{top:2px}
 /* Tom vikt på en ny övning */
 .wbig .wv.emp{color:var(--mu);font-family:var(--round);font-weight:600;background:none;-webkit-text-fill-color:var(--mu);text-shadow:none;filter:none}
-/* Seten: ingen ruta, bara siffran över appens blå linje som lyser uppåt (som flikarna i Your journey).
-   Ej klart set: svag grå linje. Klart: blå linje med ljus uppåt. Aktivt (linjalen öppen): vit linje. */
-#gv .setb,#gv .gv.gmus .setb,#gv .qset,.gv.gmus .setb{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;border-radius:0}
-#gv .setb::after,#gv .qset::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:3.4px;border-radius:2px;background:rgba(245,244,247,.16);transition:background-color .25s ease}
-#gv .setb::before,#gv .qset::before{content:'';position:absolute;left:22%;right:22%;bottom:2px;height:min(44px,100%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
-  background:linear-gradient(to top,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 9px,rgba(62,123,255,.105) 18px,rgba(62,123,255,.05) 27px,rgba(62,123,255,.024) 36px,rgba(62,123,255,0) 44px)}
-#gv .setb::before,#gv .qset::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);left:12%;right:12%}
-#gv .setb.done::after,#gv .qset.done::after{background:#3E7BFF}
-#gv .setb.done::before,#gv .qset.done::before{opacity:1}
-#gv .setb.act::after{background:#F5F4F7}
+/* Seten: ingen ruta, bara siffran med appens blå linje 6 px under och ljus uppåt (som flikarna i Your journey).
+   Linjen sitter på siffran, så avståndet är detsamma överallt. Ej klart: svag grå linje. Klart: blå med ljus. Aktivt: vit. */
+#gv .setb,#gv .qset,.gv.gmus .setb{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;border-radius:0}
+#gv .setb .rnum,#gv .qset .qn{position:relative;display:inline-block;line-height:1}
+#gv .setb .rnum::after,#gv .qset .qn::after{content:'';position:absolute;left:50%;top:calc(100% + 6px);width:44px;margin-left:-22px;height:3.4px;border-radius:2px;background:rgba(245,244,247,.16);transition:background-color .25s ease}
+#gv .setb .rnum::before,#gv .qset .qn::before{content:'';position:absolute;left:50%;top:calc(100% + 8px - 44px);width:64px;margin-left:-32px;height:44px;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:linear-gradient(to top,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 9px,rgba(62,123,255,.105) 18px,rgba(62,123,255,.05) 27px,rgba(62,123,255,.024) 36px,rgba(62,123,255,0) 44px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#gv .setb.done .rnum::after,#gv .qset.done .qn::after{background:#3E7BFF}
+#gv .setb.done .rnum::before,#gv .qset.done .qn::before{opacity:1}
+#gv .setb.act .rnum::after{background:#F5F4F7}
 #gv .qset.done{color:#fff}
-#gv .qset{height:46px;padding-bottom:6px;box-sizing:border-box}
-#gv .setb{padding-bottom:12px}
+#gv .qset{height:48px;padding-bottom:12px;box-sizing:border-box}
+#gv .setb{padding-bottom:16px}
+#gv .setb .rnum{margin-top:6px}
