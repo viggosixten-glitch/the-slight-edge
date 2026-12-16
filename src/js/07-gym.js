@@ -1074,7 +1074,7 @@ function mlHTML(){
       <div class="mlw mlnone"><div class="wbig"><b class="wv">20</b><em>kg</em></div></div><div class="bbw ml">${barSVG({plates:[]})}</div>`;
   return `<div class="gvin mlin ex open mlx"${e?` data-id="${e.id}"`:''}>
     ${lampHTML()}<div class="gvh mlh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[ui.gv.cat]}</h2>${e?`<button class="more mldot" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS_H}</button>`:''}</div>
-    <div class="mldots" aria-hidden="true">${list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}<i class="mdp${i===n?' on':''}">+</i></div>
+    <div class="mldots" aria-hidden="true">${n?list.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')+`<i class="mdp${i===n?' on':''}">+</i>`:''}</div>
     <div class="mlstage"><button class="mla l" data-g="mlprev" ${i>0?'':'disabled'} aria-label="Previous exercise">${CHEV}</button>
       <button class="mla r" data-g="mlnext" ${i<n?'':'disabled'} aria-label="${i===n-1?'New exercise':'Next exercise'}">${CHEV}</button>
       <div class="mlswipe">${page}</div></div>

@@ -10,6 +10,8 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 
 ## v3.14
 - Pull-ups (hette One arm pull-up): en tecknad hand på var sida om stången. Dra en hand för greppbredd, båda händerna speglar varandra. Tryck byter mellan överhand och underhand, håll in vilar handen (enarmad). Bredd, grepp och händer sparas med passet.
+- Händerna: knubbiga tecknade nävar i en hudton utan glans, kontur en aning mörkare än huden. Underhand har handflatan bakom stången, fingrarna framför och tummen tätt under stången. Inaktiv hand ritas i ett lager och tonas ned till 16 % som en grupp (ingen streckad kontur, blinkar inte när andra handen byter grepp).
+- Marklyft utan övningar: sidindikatorns lilla plus döljs, så att det bara finns ett plus.
 - Guiden: ett rött kryss till vänster i panelen avslutar hela guiden när man vill, efter en bekräftelse (Skip hoppar fortfarande över ett steg). Den kan startas igen under Walkthrough i Settings.
 - Gym, muskelgrupper: korten är osynliga på svart och lyses upp av lampans ljus, alla kort lika mycket. De tänds med lampan och släcks direkt med den när man går tillbaka.
 - Gym, lampan: linjen sitter närmare titeln och ljuskäglan är smalare.
