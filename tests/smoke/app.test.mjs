@@ -95,9 +95,11 @@ test('gym: ett loggat set markerar dagen och kurvan finns (v3.13)',async()=>{
     L={[addDays(t,-7)]:{e1:{w:95,r:[6,6,6]}},[addDays(t,-3)]:{e1:{w:97.5,r:[6,6,5]}}};ui.openEx={};renderGym();goPage(3)});
   await p.waitForTimeout(600);
   await p.evaluate(()=>openCat('legs',document.querySelector('#gym [data-part="legs"]')));await p.waitForTimeout(1200);
-  assert.match(await p.textContent('#gv .ex .exn small'),/97\.5 kg · 6, 6, 5/);
+  /* Ingen småtext i korten (v3.14): bara namnet, minikurvan och seten */
+  assert.equal(await p.$('#gv .ex .exn small'),null);assert.ok(await p.$('#gv .ex .exsp'),'minikurvan');
   await p.click('#gv .ex .exh');await p.waitForTimeout(300);
   assert.ok(await p.$('#gv .exch svg[data-p]'),'kurvan ritas');
+  assert.equal(await p.$('#gv .ex .exm'),null);assert.equal(await p.$('#gv .ex .last'),null);
   await p.click('#gv .setb[data-i="0"]');await p.waitForTimeout(500);
   await p.evaluate(()=>{const e=G.ex[0],card=document.querySelector('#gv .ex');repSave(e,card,6)});await p.waitForTimeout(800);
   assert.equal(await p.evaluate(()=>!!G.sess[today()]),true,'dagen markerad');
@@ -169,5 +171,18 @@ test('guiden: krysset hoppar över hela guiden, muskelgruppens kort blir blå f�
   assert.ok(await p.evaluate(()=>+document.querySelector('#gv .ex').style.getPropertyValue('--la')>0),'översta kortet lyses upp');
   await p.evaluate(()=>closeCat());await p.waitForTimeout(30);
   assert.ok(await p.evaluate(()=>{const o=document.getElementById('gv');return !o||!o.classList.contains('lit')}),'släcks direkt vid tillbaka');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('gym: ny övning behöver bara ett namn, tom vikt och 3 set (v3.14)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>{G.ex=[];renderGym();goPage(3)});await p.waitForTimeout(600);
+  await p.evaluate(()=>{ui.gsugOff={legs:1};openCat('legs',document.querySelector('#gym [data-part="legs"]'))});await p.waitForTimeout(1200);
+  await p.click('#gv [data-g=addex]',{force:true});await p.waitForTimeout(300);
+  assert.equal(await p.$$eval('#gv .gform input',x=>x.length),1,'bara namnfältet');
+  await p.fill('#gv [data-f=name]','Hack squat');await p.click('#gv [data-g=fsave]');await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(()=>{const e=G.ex.find(x=>x.name==='Hack squat');return [e.w,e.sets]}),[0,3]);
+  assert.equal(await p.textContent('#gv .ex .wv'),'–');
+  assert.equal(await p.$$eval('#gv .ex [data-g=set]',x=>x.length),3);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });

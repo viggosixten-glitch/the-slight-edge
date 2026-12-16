@@ -1717,3 +1717,23 @@ html.wkon .pager{z-index:2}
    Den här osynliga remsan (fast, full bredd, 11 px, med bakgrundsfärg men som inte målar något) gör att iOS i stället
    fyller statusfältet med appens svarta färg. Kräver att statusfältet inte är black-translucent. */
 .sbstrip{position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;background-color:#08080B;-webkit-background-clip:text;background-clip:text;color:transparent}
+/* v3.14 runda 10 */
+/* Marklyft och pull-up: rubriken exakt som i muskelgrupperna, så att titeln och lampans linje sitter på samma ställe överallt */
+#gv .gvh.mlh{height:44px;min-height:44px;margin-top:-4px;padding-top:0;padding-bottom:0}
+#gv .gvh.mlh .gback{position:absolute;left:4px;top:2px}
+.mlh .mldot{top:2px}
+/* Tom vikt på en ny övning */
+.wbig .wv.emp{color:var(--mu);font-family:var(--round);font-weight:600;background:none;-webkit-text-fill-color:var(--mu);text-shadow:none;filter:none}
+/* Seten: ingen ruta, bara siffran över appens blå linje som lyser uppåt (som flikarna i Your journey).
+   Ej klart set: svag grå linje. Klart: blå linje med ljus uppåt. Aktivt (linjalen öppen): vit linje. */
+#gv .setb,#gv .gv.gmus .setb,#gv .qset,.gv.gmus .setb{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;border-radius:0}
+#gv .setb::after,#gv .qset::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:3.4px;border-radius:2px;background:rgba(245,244,247,.16);transition:background-color .25s ease}
+#gv .setb::before,#gv .qset::before{content:'';position:absolute;left:22%;right:22%;bottom:2px;height:min(44px,100%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:linear-gradient(to top,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 9px,rgba(62,123,255,.105) 18px,rgba(62,123,255,.05) 27px,rgba(62,123,255,.024) 36px,rgba(62,123,255,0) 44px)}
+#gv .setb::before,#gv .qset::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);left:12%;right:12%}
+#gv .setb.done::after,#gv .qset.done::after{background:#3E7BFF}
+#gv .setb.done::before,#gv .qset.done::before{opacity:1}
+#gv .setb.act::after{background:#F5F4F7}
+#gv .qset.done{color:#fff}
+#gv .qset{height:46px;padding-bottom:6px;box-sizing:border-box}
+#gv .setb{padding-bottom:12px}

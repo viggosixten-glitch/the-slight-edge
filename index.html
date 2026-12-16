@@ -1747,6 +1747,26 @@ html.wkon .pager{z-index:2}
    Den här osynliga remsan (fast, full bredd, 11 px, med bakgrundsfärg men som inte målar något) gör att iOS i stället
    fyller statusfältet med appens svarta färg. Kräver att statusfältet inte är black-translucent. */
 .sbstrip{position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;background-color:#08080B;-webkit-background-clip:text;background-clip:text;color:transparent}
+/* v3.14 runda 10 */
+/* Marklyft och pull-up: rubriken exakt som i muskelgrupperna, så att titeln och lampans linje sitter på samma ställe överallt */
+#gv .gvh.mlh{height:44px;min-height:44px;margin-top:-4px;padding-top:0;padding-bottom:0}
+#gv .gvh.mlh .gback{position:absolute;left:4px;top:2px}
+.mlh .mldot{top:2px}
+/* Tom vikt på en ny övning */
+.wbig .wv.emp{color:var(--mu);font-family:var(--round);font-weight:600;background:none;-webkit-text-fill-color:var(--mu);text-shadow:none;filter:none}
+/* Seten: ingen ruta, bara siffran över appens blå linje som lyser uppåt (som flikarna i Your journey).
+   Ej klart set: svag grå linje. Klart: blå linje med ljus uppåt. Aktivt (linjalen öppen): vit linje. */
+#gv .setb,#gv .gv.gmus .setb,#gv .qset,.gv.gmus .setb{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;border-radius:0}
+#gv .setb::after,#gv .qset::after{content:'';position:absolute;left:22%;right:22%;bottom:0;height:3.4px;border-radius:2px;background:rgba(245,244,247,.16);transition:background-color .25s ease}
+#gv .setb::before,#gv .qset::before{content:'';position:absolute;left:22%;right:22%;bottom:2px;height:min(44px,100%);z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
+  background:linear-gradient(to top,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 9px,rgba(62,123,255,.105) 18px,rgba(62,123,255,.05) 27px,rgba(62,123,255,.024) 36px,rgba(62,123,255,0) 44px)}
+#gv .setb::before,#gv .qset::before{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);left:12%;right:12%}
+#gv .setb.done::after,#gv .qset.done::after{background:#3E7BFF}
+#gv .setb.done::before,#gv .qset.done::before{opacity:1}
+#gv .setb.act::after{background:#F5F4F7}
+#gv .qset.done{color:#fff}
+#gv .qset{height:46px;padding-bottom:6px;box-sizing:border-box}
+#gv .setb{padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -3836,21 +3856,22 @@ const gmStep=n=>Math.min(45,200/Math.max(1,n-1));
 function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
 function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
 /* Korten i muskelgrupperna är osynliga på svart och lyses bara upp av lampan: varje kort får ljusets styrka där det sitter
-   (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Under ljuset syns bara texten. */
+   (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Alla kort lyses upp, de högst upp lite starkare. */
 const LSTOP=[[0,.42],[.07,.21],[.16,.105],[.3,.05],[.5,.024],[.82,0]];
 function lightAt(f){if(f<=0)return LSTOP[0][1];for(let i=1;i<LSTOP.length;i++){const [a,va]=LSTOP[i-1],[b,vb]=LSTOP[i];if(f<=b)return va+(vb-va)*(f-a)/(b-a)}return 0}
 function exLight(o){const L=o.querySelector('.glight'),gi=o.querySelector('.gvin');if(!L||!gi||!o.classList.contains('gmus'))return;
   const top=el=>{let y=0;while(el&&el!==gi){y+=el.offsetTop;el=el.offsetParent}return y},ly=top(L),H=L.offsetHeight||1;
-  o.querySelectorAll('.ex').forEach(c=>{const v=lightAt((top(c)+Math.min(c.offsetHeight,120)*.4-ly)/H),a=v<=0?0:Math.min(.2,.16*Math.pow(v/.05,.6));c.style.setProperty('--la',a.toFixed(3))})}
+  o.querySelectorAll('.ex').forEach(c=>{const v=lightAt((top(c)+Math.min(c.offsetHeight,120)*.4-ly)/H),a=Math.max(.085,v<=0?0:Math.min(.2,.16*Math.pow(v/.05,.6)));c.style.setProperty('--la',a.toFixed(3))})}
 /* Sidtitlar lika stora som Gym-titeln (40 px). Bara en titel som inte får plats mellan knapparna krymps, precis så mycket som behövs. */
 function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySelectorAll('#brand .hdt')].find(x=>x.textContent.trim()==='Gym');if(gt&&gh){const bi=getComputedStyle(gh).backgroundImage;if(bi&&bi!=='none')gt.style.backgroundImage=bi}}
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
 /* Pillret ⇄ lampan. fw = framåt (pillret → lampan). */
 function gmPill(pill,lamp,fw){const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
   c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i>';document.body.appendChild(c);
-  const at=(l,r,t,h)=>({left:l+'px',width:(r-l)+'px',top:t+'px',height:h+'px'}),lt=Lr.top+Lr.height/2,pt=P.top+P.height/2;
-  const k=fw?[at(P.left,P.right,P.top,P.height),{...at(Lr.left,P.right,lt-2.4,4.8),offset:.4},{...at(Lr.left-6,Lr.right+6,lt-1.9,3.8),offset:.78},at(Lr.left,Lr.right,Lr.top,Lr.height)]
-            :[at(Lr.left,Lr.right,Lr.top,Lr.height),{...at(Lr.left,P.right,lt-2.4,4.8),offset:.42},{...at(P.left-4,P.right,pt-P.height/2,P.height),offset:.8},at(P.left,P.right,P.top,P.height)];
+  const at=(l,r,t,h)=>({left:l+'px',width:(r-l)+'px',top:t+'px',height:h+'px'});
+  /* Först glider pillret centrerat till lampans bredd (kvar på sin höjd), sen smalnar det av och åker upp samtidigt. Tillbaka baklänges. */
+  const k=fw?[at(P.left,P.right,P.top,P.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.48},at(Lr.left,Lr.right,Lr.top,Lr.height)]
+            :[at(Lr.left,Lr.right,Lr.top,Lr.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.52},at(P.left,P.right,P.top,P.height)];
   const D=fw?600:540,an=c.animate(k,{duration:D,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
   c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
   c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,fill:'forwards'});
@@ -4497,12 +4518,12 @@ function repLoop(root,ms){const t0=performance.now(),f=now=>{repLayout(root);if(
 try{document.fonts.ready.then(()=>{for(const k in AWC)delete AWC[k];repLayout(document)})}catch(e){}
 const lastTxt=(e,l)=>isPU(e)?(l.band&&bandInfo(l.band)?bandInfo(l.band)[3].toLowerCase():l.w?`+${fmtKg(l.w)} kg`:'body weight'):`${fmtKg(l.w)} kg`;
 function setsBlock(e){
-  const cur=curLog(e),last=lastLog(e.id),a=actSet(e),open=rulOn(e,'r');
+  const cur=curLog(e),a=actSet(e),open=rulOn(e,'r');
   const sets=Array.from({length:e.sets},(_,i)=>{const v=cur&&cur.r&&cur.r[i]!=null?cur.r[i]:null,ac=open&&i===a;
     return `<button class="setb${v!=null?' done':''}${ac?' act':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?`, ${v} reps. Tap to change`:`. Tap to log ${defReps(e,i)} reps, hold to change`}" aria-expanded="${ac}"><span>Set ${i+1}</span><b class="repv">${repNum(v!=null?v:defReps(e,i),v==null)}</b></button>`}).join('');
   return `<div class="sets${open?' open':''}" style="grid-template-columns:repeat(${Math.min(e.sets,4)},1fr)">${sets}</div>
   ${open?`<div class="rrow${rulIn(e,'r')}"><div class="rul" data-rul="r" aria-label="Reps set ${a+1}"></div></div>`:''}
-  <div class="last"><span>${last?`Last: ${last.r.map(x=>x==null?'–':x).join(', ')} × ${lastTxt(e,last)}`:''}</span></div>`;
+`;
 }
 /* ---------- Historik per övning (v3.13) ---------- */
 /* Alla pass med minst ett set, äldst först */
@@ -4569,13 +4590,13 @@ const EX_SUG={chest:['Bench press','Incline dumbbell press','Dips','Cable fly'],
   legs:['Squat','Romanian deadlift','Leg press','Walking lunges'],armar:['Overhead press','Lateral raise','Barbell curl','Triceps pushdown'],
   core:['Hanging leg raise','Ab wheel','Cable crunch','Decline sit-up']};
 function exCard(e){
-  if(!ui.openEx[e.id]){const sm=exSum(e),c=curLog(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}${CHEV_D}</b><small class="${sm.td?'td':''}">${sm.on?'<svg class="exok" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}${sm.t}</small></span>${exSpark(e,exHist(e.id))}</button>
+  if(!ui.openEx[e.id]){const c=curLog(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}${CHEV_D}</b></span>${exSpark(e,exHist(e.id))}</button>
     <div class="qsets" style="grid-template-columns:repeat(${Math.min(e.sets,5)},1fr)">${Array.from({length:e.sets},(_,i)=>{const v=c&&c.r&&c.r[i]!=null?c.r[i]:null;return `<button class="qset${v!=null?' done':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?`, ${v} reps. Tap to change`:`. Tap to log ${defReps(e,i)} reps, hold to change`}">${v!=null?v:defReps(e,i)}</button>`}).join('')}</div></div>`}
   const wo=rulOn(e,'w');
   return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true"><span class="exhn">${esc(e.name)}${CHEV_D}</span></button>
   <button class="exdots" data-g="editex" aria-label="Edit ${esc(e.name)}">${DOTS_H}</button>
-  <div class="exb"><div class="exm"><span>${e.sets} ${e.sets===1?'set':'sets'}</span></div>
-  <div class="wrow"><button class="wbig${wo?' on':''}" data-g="wtap" aria-expanded="${wo}" aria-label="Change weight"><b class="wv">${fmtKg(e.w)}</b><em>kg</em></button><span class="rsew">${raiseHTML(e)}</span>
+  <div class="exb">
+  <div class="wrow"><button class="wbig${wo?' on':''}" data-g="wtap" aria-expanded="${wo}" aria-label="Change weight"><b class="wv${e.w>0?'':' emp'}">${e.w>0?fmtKg(e.w):'–'}</b><em>kg</em></button><span class="rsew">${raiseHTML(e)}</span>
     ${wo?`<button class="stp" data-g="steps" aria-expanded="${(ui.stepOpen===e.id)}">${fmtKg(e.step)} kg steps</button>`:''}</div>
   ${wo&&ui.stepOpen===e.id?`<div class="stpm">${stepList().map(s=>`<button data-g="setstep" data-s="${s}" class="${s===e.step?'on':''}">${fmtKg(s)} kg</button>`).join('')}</div>`:''}
   ${wo?`<div class="rul${rulIn(e,'w')}" data-rul="w" aria-label="Weight"></div>`:''}
@@ -4855,8 +4876,8 @@ function saveBW(o){
 function exForm(e,cat){
   return `<div class="gform" data-form="ex"><h3>${e?'Edit exercise':'New exercise'}</h3>
   <div class="fld"${cat==='onearm'?' hidden':''}><span>Name</span><input data-f="name" value="${e?esc(e.name):cat==='onearm'?'Pull-ups':''}" placeholder="${cat==='marklyft'?'e.g. Deadlift':'e.g. Bench press'}" autocomplete="off" enterkeyhint="next"></div>
-  <div class="two"><div class="fld"><span>Weight kg</span><input data-f="w" inputmode="decimal" value="${e&&e.w?fmtKg(e.w):''}" placeholder="0"></div>
-  <div class="fld"><span>Sets</span><input data-f="sets" inputmode="numeric" value="${e?e.sets:3}"></div></div>
+  ${e?`<div class="two"><div class="fld"><span>Weight kg</span><input data-f="w" inputmode="decimal" value="${e&&e.w?fmtKg(e.w):''}" placeholder="0"></div>
+  <div class="fld"><span>Sets</span><input data-f="sets" inputmode="numeric" value="${e.sets}"></div></div>`:''}
   <div class="acts"><button class="btn" data-g="fcancel">Cancel</button><button class="btn fill" data-g="fsave" style="background:${GB};color:#fff">${e?'Save changes':'Add'}</button></div>
   ${e?'<button class="gdel" data-g="fdel">Delete exercise</button>':''}</div>`;
 }
@@ -4987,8 +5008,8 @@ function bindGv(o){
     if(a==='editex'){ui.gform={k:'ex',id};gvRender();return}
     if(a==='fcancel'){ui.gform=null;gvRender();return}
     if(a==='fsave'){const f=b.closest('.gform'),q=k=>f.querySelector(`[data-f=${k}]`).value;
-      const name=q('name').trim()||(ui.gv.cat==='onearm'?'Pull-ups':'');if(!name){gToast('Give the exercise a name');return}
-      const ex0=ui.gform.id&&G.ex.find(y=>y.id===ui.gform.id),sets=Math.min(10,Math.max(1,Math.round(num(q('sets')))||3)),thr=ex0?ex0.thr:8,step=ex0?ex0.step:2.5,w=Math.max(0,num(q('w')));
+      const q2=k=>{const x=f.querySelector(`[data-f=${k}]`);return x?x.value:''};const name=q('name').trim()||(ui.gv.cat==='onearm'?'Pull-ups':'');if(!name){gToast('Give the exercise a name');return}
+      const ex0=ui.gform.id&&G.ex.find(y=>y.id===ui.gform.id),sets=Math.min(10,Math.max(1,Math.round(num(q2('sets')))||3)),thr=ex0?ex0.thr:8,step=ex0?ex0.step:2.5,w=Math.max(0,num(q2('w')));
       if(ui.gform.id){const x=G.ex.find(y=>y.id===ui.gform.id);if(x){const wc=x.w!==w;Object.assign(x,{name,sets,thr,step,w});if(wc&&isBar(x))x.plates=platesFor(w);const c=(L[today()]||{})[x.id];if(wc&&c){c.w=w;gsave(today())}}}
       else{const nid=newId();G.ex.push({id:nid,cat:ui.gv.cat,name,w,sets,thr,step});ui.openEx[nid]=true;if(ui.gv.cat==='marklyft'||ui.gv.cat==='onearm')ui.mlIdx=mlList().length-1}
       ui.gform=null;gsave();gvRender();return}
