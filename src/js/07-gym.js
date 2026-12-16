@@ -958,14 +958,14 @@ const PU_DMIN=38,PU_DMAX=120,PU_BY=41.5,PU_HS=1.3;
 const puGrip=e=>{const g=e&&e.grip||{};return {d:clampV(+g.d||66,PU_DMIN,PU_DMAX),g:g.g==='under'?'under':'over',off:g.off==='l'||g.off==='r'?g.off:null}};
 function puHand(g,side){const o=g.g==='over',off=g.off===side;
   /* Ritad som höger hand med tummen mot mitten (-x); vänster hand speglas */
-  const hand=o?`<path class="phf" d="M-11 -4.5 C-11 -9 -8.4 -10.2 -6.4 -10.2 C-4.6 -10.2 -3.6 -9.4 -3 -8.4 C-2.4 -10.4 -0.8 -11 1 -11 C2.8 -11 4 -10.2 4.4 -9 C5 -10.4 6.4 -10.8 8 -10.6 C10 -10.2 11 -8.6 11 -6.4 L11 14 C11 18 8.6 20.4 4.6 20.4 L-4.6 20.4 C-8.6 20.4 -11 18 -11 14 Z"/>
-      <path class="phl" d="M-3 -8.4 L-3 -3 M4.4 -9 L4.4 -3"/><path class="phl" d="M-7.6 0.6 Q-5.6 2 -3.6 0.6 M-1.2 0.6 Q0.8 2 2.8 0.6 M5 0.6 Q7 2 9 0.6"/>
-      <path class="phf" d="M-11 6.5 C-15.8 6.5 -17.8 3.6 -17.4 0.4 C-17 -2.2 -14.6 -3.4 -11.8 -2.6"/>
-      <path class="phl" d="M-7.5 20.4 L-7.5 34 M7.5 20.4 L7.5 34"/>`
-    :`<path class="phf" d="M-11 -2 C-11 -8 -9 -10.6 -6.6 -10.6 L7.4 -10.6 C9.8 -10.6 11 -8.6 11 -5 L11 14 C11 18 8.6 20.4 4.6 20.4 L-4.6 20.4 C-8.6 20.4 -11 18 -11 14 Z"/>
-      <path class="phl" d="M-5.5 -10.6 L-5.5 3 M0 -10.6 L0 3.4 M5.5 -10.6 L5.5 3"/><path class="phl" d="M-7 9.5 L-1.5 8.2 M-6.5 14 L5 11.4"/>
-      <path class="phf" d="M11 9 C15.4 8.4 17.6 5 17.2 1 C16.8 -2.2 14.6 -3.6 12 -3"/>
-      <path class="phl" d="M-7.5 20.4 L-7.5 34 M7.5 20.4 L7.5 34"/>`;
+  /* Knubbiga tecknade nävar. Överhand: handryggen mot dig med fyra knogar och tummen inåt. Underhand: fyra tjocka böjda fingrar mot dig och tummen tvärs över från utsidan. */
+  const blk='C14 18 10 22 3 22 L-5 22 C-10 22 -13 18 -13 12 Z',wr='<path class="phl phw" d="M-9 22 L-10.5 38 M9 22 L10.5 38"/>';
+  const hand=o?`<path class="phf" d="M-13 3.4 C-18.4 3.6 -20.4 0.2 -19.6 -3.6 C-18.8 -6.8 -15.8 -7.6 -12.8 -6.6"/>
+      <path class="phf" d="M-13 -6 C-13 -12 -11.2 -15 -9.4 -15 C-7.2 -15 -6.4 -13.8 -6.2 -13 C-5.8 -15 -4.6 -16 -3.1 -16 C-1.4 -16 -0.2 -15 0 -13.6 C0.3 -15 1.5 -16 3.1 -16 C4.7 -16 5.9 -15 6.2 -13 C6.6 -14.6 7.8 -15.2 9.4 -15.2 C12 -15.2 14 -12.5 14 -6 L14 12 ${blk}"/>
+      <path class="phl" d="M-6.2 -13 L-6.2 -7 M0 -13.6 L0 -7 M6.2 -13 L6.2 -7"/><path class="phl" d="M-11 -4.6 Q-9.4 -2.8 -7.8 -4.6 M-4.7 -4.6 Q-3.1 -2.8 -1.5 -4.6 M1.5 -4.6 Q3.1 -2.8 4.7 -4.6 M7.8 -4.6 Q9.4 -2.8 11 -4.6"/>${wr}`
+    :`<path class="phf" d="M-13 -4 C-13 -11 -10 -14 -6 -14 L7 -14 C12 -14 14 -10 14 -4 L14 12 ${blk}"/>
+      ${[-12.6,-6.3,0,6.3].map(x=>`<rect class="phf" x="${x}" y="-15" width="6.3" height="15" rx="3.15"/>`).join('')}
+      <rect class="phf" x="-4.5" y="1" width="23" height="8.6" rx="4.3"/><path class="phl" d="M-1 9.6 L-1 14"/>${wr}`;
   return `<g class="phand${off?' off':''}" data-side="${side}" role="button" tabindex="0" aria-label="${side==='l'?'Left':'Right'} hand, ${o?'overhand':'underhand'} grip${off?', not in use':''}. Drag for width, tap to change grip, hold to ${off?'use':'rest'} this hand">
     <g class="phin" transform="translate(${side==='l'?170-g.d:170+g.d} ${PU_BY}) scale(${side==='l'?-PU_HS:PU_HS} ${PU_HS})"><rect x="-22" y="-16" width="44" height="56" fill="transparent"/>${hand}</g></g>`}
 const puHands=e=>{if(!e)return '';const g=puGrip(e);return `<g class="phands">${puHand(g,'l')}${puHand(g,'r')}</g>`};
