@@ -1752,11 +1752,10 @@ html.wkon .pager{z-index:2}
 /* Pull-ups: tecknade händer på stången i appens linjestil */
 .pub .phand{cursor:grab;touch-action:none;outline:none}
 .pub .phand.drag{cursor:grabbing}
-.pub .phf{fill:#08080B;stroke:#F5F4F7;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
-.pub .phl{fill:none;stroke:#F5F4F7;stroke-width:1.5;stroke-linecap:round;opacity:.75}
+.pub .phs{stroke:#9C5A3C;stroke-width:1.1;stroke-linejoin:round}
+.pub .phk{fill:none;stroke:#B9714F;stroke-width:1;stroke-linecap:round;opacity:.7}
 .pub .phand .phin{transition:opacity .25s ease}
 .pub .phand.off .phin{opacity:.32}
-.pub .phand.off .phf{stroke-dasharray:2.4 2.6}
-.pub .phand.drag .phf{stroke:#7FA6FF}
-.pub .phand:focus-visible .phf{stroke:#3E7BFF}
-.pub .phw{opacity:1;stroke-width:1.9}
+.pub .phand.off .phs{stroke-dasharray:2.2 2.2}
+.pub .phand.drag .phin{filter:drop-shadow(0 0 4px rgba(62,123,255,.8))}
+.pub .phand:focus-visible .phs{stroke:#3E7BFF}
