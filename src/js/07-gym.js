@@ -71,7 +71,7 @@ const poseHTML=k=>{const p=POSE_FIG[k];return `<div class="gpose${G.ex.some(e=>e
 const lampHTML=()=>`<i class="glight" aria-hidden="true"></i><i class="glamp" aria-hidden="true"></i>`;
 const LAMP_CATS=k=>POSE_ON(k)||k==='marklyft'||k==='onearm';
 /* Morphen (v3.13): Gym-titeln byter bokstav för bokstav till sidans namn, och pillret töjs först in mot mitten,
-   blir tunt och blått och drar ihop sig till lampan. Bara ljuset flimrar till, linjen lyser stilla. Tillbaka spelar samma sak baklänges. */
+   blir tunt och blått och drar ihop sig till lampan. Bara ljuset flimrar till på plats (det rör sig inte nedåt), linjen lyser stilla. Tillbaka spelar samma sak baklänges. */
 const GMC=['37,99,235','34,211,238'],gmCol=f=>`rgb(${GMC[0].split(',').map((v,j)=>Math.round(+v+(GMC[1].split(',')[j]-v)*f)).join(',')})`;
 function gmRefs(o){const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.right>0&&r.left<innerWidth&&+getComputedStyle(el).opacity>.5};
   return {ht:[...document.querySelectorAll('#brand .hdt')].find(vis),pill:[...document.querySelectorAll('.pager button i')].sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0],
@@ -106,7 +106,7 @@ function lampEnter(o){if(RM())return;const R=gmRefs(o);if(!R.lamp)return;const h
     R.gt.style.opacity='0';const [nc,ns]=gmLetters(R.gt,R.gt.textContent);gmIn(ns,150).then(()=>{R.gt.style.opacity='';nc.remove()})}
   R.lamp.style.opacity='0';if(R.light)R.light.style.opacity='0';
   const on=()=>{R.lamp.style.opacity='';
-    if(R.light){R.light.style.opacity='';R.light.animate([{opacity:0,transform:'scaleY(.3)'},{opacity:.75,offset:.22},{opacity:.3,offset:.38},{opacity:1,transform:'none'}],{duration:760,easing:'cubic-bezier(.32,.72,0,1)'})}};
+    if(R.light){R.light.style.opacity='';R.light.animate([{opacity:0},{opacity:.75,offset:.22},{opacity:.3,offset:.38},{opacity:1}],{duration:620,easing:'ease-out'})}};
   if(R.pill)gmPill(R.pill,R.lamp,true).then(c=>{on();c.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=()=>c.remove()});else on();
   setTimeout(()=>hide.forEach(x=>x.style.visibility=''),900)}
 /* Tillbaka: ljuset dimmas bort direkt, lampan blir pillret igen och sidans namn blir Gym */

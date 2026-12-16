@@ -8,6 +8,9 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.13.2
+- Gym, lampan: ljuset växer inte längre nedåt när lampan tänds. Det står still och flimrar bara till på plats.
+
 ## v3.13
 - Habits: ofyllda dagar är bara en kontur i habitens egen färg, ingen fyllning och inget orange (Never miss twice-färgerna togs bort, comeback-dagen andas kvar). De äldsta dagarna tonas mycket mindre så att färgerna syns.
 - Gym: ett loggat set markerar dagen som träningsdag (pricken och Gym-habiten).
