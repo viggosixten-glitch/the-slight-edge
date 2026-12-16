@@ -926,7 +926,7 @@ function puLoad(e){
 }
 function puSVG(e,intro){
   return `<svg class="pub${intro?' intro':''}" viewBox="0 0 340 ${PU_H}" role="img" aria-label="Pull-up bar"><defs><linearGradient id="pubsh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#A4A5AC"/><stop offset=".5" stop-color="#6A6B72"/><stop offset="1" stop-color="#45464D"/></linearGradient></defs>
-    ${puLoad(e)}${puFrame()}${puHands(e)}</svg>`;
+    ${puLoad(e)}${puHands(e,'back')}${puFrame()}${puHands(e,'front')}</svg>`;
 }
 const puLabel=e=>!e?`<div class="wbig pul"><span class="bandl">Body weight</span></div>`
   :e.band?`<div class="wbig pul"><span class="bandl" style="color:${bandInfo(e.band)[1]}">${bandInfo(e.band)[3]}</span></div>`
@@ -956,25 +956,25 @@ function puHTML(){
    (överhand: tummarna inåt, fingrarna över stången; underhand: handflatan mot dig, tummarna utåt), håll in för att göra en hand inaktiv (enarmad). */
 const PU_DMIN=24,PU_DMAX=124,PU_BY=41.5,PU_HS=.56;
 const puGrip=e=>{const g=e&&e.grip||{};return {d:clampV(+g.d||66,PU_DMIN,PU_DMAX),g:g.g==='under'?'under':'over',off:g.off==='l'||g.off==='r'?g.off:null}};
-function puHand(g,side){const o=g.g==='over',off=g.off===side;
-  /* Ritad som höger hand med tummen mot mitten (-x); vänster hand speglas */
-  /* Små knubbiga tecknade nävar i en hudfärg, ingen glans, med en något ljusare kontur och streck. Överhand: handryggen mot dig med fyra runda knogar och tummen inåt.
-     Underhand: fyra tjocka böjda fingrar mot dig och en fet tumme tvärs över från utsidan. */
-  const arm='<path class="phs"  d="M-9.5 17 C-10.4 26 -11 33 -11.6 42 L11.6 42 C11 33 10.4 26 9.5 17 Z"/>';
-  const fing=(x,w,t,h)=>`<rect class="phs"  x="${x}" y="${t}" width="${w}" height="${h}" rx="${w/2}"/>`;
-  const hand=o?`${arm}<path class="phs"  d="M-13.5 4 C-19.6 4.4 -22 0.6 -21.2 -3.6 C-20.4 -7.4 -16.8 -8.4 -13.2 -7.2 Z"/>
-      <path class="phs"  d="M-14 -5 C-14 -12 -12 -15.6 -9.6 -15.6 C-7.4 -15.6 -6.6 -14.4 -6.3 -13.6 C-5.9 -15.8 -4.6 -16.8 -3 -16.8 C-1.2 -16.8 0 -15.8 0.2 -14.4 C0.5 -15.8 1.8 -16.8 3.4 -16.8 C5.1 -16.8 6.3 -15.8 6.6 -13.8 C7 -15.4 8.2 -16 9.8 -16 C12.8 -16 15 -13 15 -6 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>
-      <path class="phk" d="M-6.3 -13.4 C-6.4 -10 -6.2 -8 -6 -6.4 M0.2 -14.2 C0.1 -10.6 0.2 -8.4 0.3 -6.6 M6.6 -13.6 C6.7 -10 6.5 -8 6.3 -6.4"/>`
-    :`${arm}<path class="phs"  d="M-14 -3 C-14 -11 -10 -15 -5 -15 L7 -15 C12 -15 15 -11 15 -3 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>
-      ${fing(-14.4,7,-13.5,14)}${fing(-7.6,7.2,-16.2,17)}${fing(-0.6,7.2,-16.8,17.4)}${fing(6.4,7.4,-16,16.6)}
-      <rect class="phs"  x="-4.6" y="0.6" width="25" height="9.6" rx="4.8"/>`;
-  return `<g class="phand${off?' off':''}" data-side="${side}" role="button" tabindex="0" aria-label="${side==='l'?'Left':'Right'} hand, ${o?'overhand':'underhand'} grip${off?', not in use':''}. Drag for width, tap to change grip, hold to ${off?'use':'rest'} this hand">
-    <g class="phin" transform="translate(${side==='l'?170-g.d:170+g.d} ${PU_BY}) scale(${side==='l'?-PU_HS:PU_HS} ${PU_HS})"><rect x="-38" y="-34" width="76" height="104" fill="transparent"/>${hand}</g></g>`}
-const puHands=e=>{if(!e)return '';const g=puGrip(e);return `<g class="phands">${puHand(g,'l')}${puHand(g,'r')}</g>`};
+function puHand(g,side,ly){const o=g.g==='over',off=g.off===side,fr=ly!=='back';
+  /* Ritad som höger hand; vänster hand speglas. Små knubbiga tecknade nävar med platt ovansida, en hudfärg utan glans och en något ljusare kontur.
+     Överhand: handryggen mot dig framför stången, tummen inåt och underifrån.
+     Underhand (handflatorna mot dig): handflatan bakom stången, fingrarna framför över stången och tummen underifrån tvärs över. */
+  const arm='<path class="phs" d="M-9.5 17 C-10.4 26 -11 33 -11.6 42 L11.6 42 C11 33 10.4 26 9.5 17 Z"/>';
+  let h='';
+  if(o){if(fr)h=`${arm}<path class="phs" d="M-13.6 15 C-18.6 15 -20.6 11.6 -20 8 C-19.4 4.8 -16.6 3.4 -13.6 4.4 Z"/>
+      <path class="phs" d="M-14 -10.5 C-14 -14.6 -12.4 -16.2 -9.4 -16.2 L10 -16.2 C13.4 -16.2 15 -14.6 15 -10.5 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>
+      <path class="phk" d="M-6.7 -16 L-6.7 -9.4 M0.5 -16 L0.5 -9.4 M7.7 -16 L7.7 -9.4 M-12 -8 Q0.5 -6.4 13 -8"/>`}
+  else if(!fr)h=`${arm}<path class="phs" d="M-14 -9 C-14 -13 -11.4 -15 -7 -15 L8 -15 C12.4 -15 15 -13 15 -9 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/><path class="phk" d="M-7 15.5 L5 13"/>`;
+  else h=`${[-14.4,-7.2,0,7.2].map(x=>`<rect class="phs" x="${x}" y="-17" width="7.2" height="15.4" rx="2.6"/>`).join('')}
+      <path class="phs" d="M10 19.4 C15.6 20 19.6 17 19.7 12 C19.8 8.6 18 6.6 15.4 6 L-3 6 C-5.6 6 -6.9 7.7 -6.9 9.5 C-6.9 11.5 -5.4 12.9 -3 12.9 L8.4 12.9 Z"/>`;
+  return `<g class="phand${off?' off':''}${fr?'':' bk'}" data-side="${side}"${fr?` role="button" tabindex="0" aria-label="${side==='l'?'Left':'Right'} hand, ${o?'overhand':'underhand'} grip${off?', not in use':''}. Drag for width, tap to change grip, hold to ${off?'use':'rest'} this hand"`:' aria-hidden="true"'}>
+    <g class="phin" transform="translate(${side==='l'?170-g.d:170+g.d} ${PU_BY}) scale(${side==='l'?-PU_HS:PU_HS} ${PU_HS})">${fr?'<rect x="-38" y="-34" width="76" height="104" fill="transparent"/>':''}${h}</g></g>`}
+const puHands=(e,ly)=>{if(!e)return '';const g=puGrip(e);return `<g class="phands ${ly||'front'}">${puHand(g,'l',ly)}${puHand(g,'r',ly)}</g>`};
 function puHandsMount(o,e){const sv=o.querySelector('.pubw svg.pub');if(!sv||!e||sv._ph)return;sv._ph=1;let d=null;
   const toU=x=>{const b=sv.getBoundingClientRect();return (x-b.left)/b.width*340};
   const put=dd=>{sv.querySelectorAll('.phand').forEach(h=>{const l=h.dataset.side==='l',ig=h.querySelector('.phin');ig.setAttribute('transform',`translate(${l?170-dd:170+dd} ${PU_BY}) scale(${l?-PU_HS:PU_HS} ${PU_HS})`)})};
-  sv.addEventListener('pointerdown',ev=>{const h=ev.target.closest('.phand');if(!h||ev.button>0)return;ev.stopPropagation();const g=puGrip(e);
+  sv.addEventListener('pointerdown',ev=>{const h=ev.target.closest('.phands.front .phand');if(!h||ev.button>0)return;ev.stopPropagation();const g=puGrip(e);
     d={h,side:h.dataset.side,x0:ev.clientX,u0:toU(ev.clientX),d0:g.d,on:false,id:ev.pointerId,lp:setTimeout(()=>{if(!d||d.on)return;const q=d;d=null;vib(14);
       const g2=puGrip(e);g2.off=g2.off===q.side?null:q.side;e.grip=g2;puSave(e);puRefresh(e)},450)};try{sv.setPointerCapture(ev.pointerId)}catch(x){}});
   sv.addEventListener('pointermove',ev=>{if(!d||ev.pointerId!==d.id)return;const dx=toU(ev.clientX)-d.u0;
@@ -987,7 +987,7 @@ function puHandsMount(o,e){const sv=o.querySelector('.pubw svg.pub');if(!sv||!e|
   sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
   sv.addEventListener('keydown',ev=>{const h=ev.target.closest&&ev.target.closest('.phand');if(!h)return;const g=puGrip(e);
     if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.g=g.g==='over'?'under':'over'}else if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();g.d=clampV(g.d+((ev.key==='ArrowRight')===(h.dataset.side==='r')?6:-6),PU_DMIN,PU_DMAX)}else return;
-    e.grip=g;puSave(e);puRefresh(e);const n=o.querySelector(`.pubw .phand[data-side="${h.dataset.side}"]`);if(n)n.focus()})}
+    e.grip=g;puSave(e);puRefresh(e);const n=o.querySelector(`.pubw .phands.front .phand[data-side="${h.dataset.side}"]`);if(n)n.focus()})}
 /* Ritar om stången + lasten och viktetiketten utan att röra resten */
 function puRefresh(e){
   const nc=document.querySelector(`#gv .ex[data-id="${e.id}"]`);if(!nc)return null;

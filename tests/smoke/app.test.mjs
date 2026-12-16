@@ -197,7 +197,7 @@ test('pull-ups: händer som dras speglat, tryck byter grepp, håll in vilar hand
   await p.evaluate(()=>{G.ex=[{id:'e7',cat:'onearm',name:'Pull-ups',w:0,sets:3,thr:5,step:2.5,plates:[],band:null}];renderGym();goPage(3)});await p.waitForTimeout(600);
   await p.evaluate(()=>openCat('onearm',document.querySelector('#gym [data-part="onearm"]')));await p.waitForTimeout(1600);
   assert.equal(await p.textContent('#gv .gmt'),'Pull-ups');
-  const c=s=>p.evaluate(s=>{const r=document.querySelector(`#gv .phand[data-side=${s}] .phin rect`).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},s);
+  const c=s=>p.evaluate(s=>{const r=document.querySelector(`#gv .phands.front .phand[data-side=${s}] .phin rect`).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},s);
   let [x,y]=await c('l');await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+10,y,{steps:3});await p.mouse.move(x+25,y,{steps:3});await p.mouse.up();await p.waitForTimeout(150);
   const g=await p.evaluate(()=>G.ex[0].grip);assert.ok(g.d<66,'smalare grepp');
   const [lx]=await c('l'),[rx]=await c('r');const mid=await p.evaluate(()=>{const r=document.querySelector('#gv .pubw svg').getBoundingClientRect();return r.left+r.width/2});

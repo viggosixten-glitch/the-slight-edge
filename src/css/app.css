@@ -1759,3 +1759,4 @@ html.wkon .pager{z-index:2}
 .pub .phand.off .phs{stroke-dasharray:2.2 2.2}
 .pub .phand.drag .phin{filter:drop-shadow(0 0 4px rgba(62,123,255,.8))}
 .pub .phand:focus-visible .phs{stroke:#3E7BFF}
+.pub .phands.back{pointer-events:none}
