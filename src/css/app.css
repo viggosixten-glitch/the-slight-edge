@@ -1752,8 +1752,8 @@ html.wkon .pager{z-index:2}
 /* Pull-ups: tecknade händer på stången i appens linjestil */
 .pub .phand{cursor:grab;touch-action:none;outline:none}
 .pub .phand.drag{cursor:grabbing}
-.pub .phs{stroke:#9C5A3C;stroke-width:1.1;stroke-linejoin:round}
-.pub .phk{fill:none;stroke:#B9714F;stroke-width:1;stroke-linecap:round;opacity:.7}
+.pub .phs{fill:#E9A77E;stroke:#FFD2B3;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pub .phk{fill:none;stroke:#FFD2B3;stroke-width:1;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .pub .phand .phin{transition:opacity .25s ease}
 .pub .phand.off .phin{opacity:.32}
 .pub .phand.off .phs{stroke-dasharray:2.2 2.2}
