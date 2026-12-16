@@ -166,6 +166,7 @@ test('guiden: krysset hoppar över hela guiden, muskelgruppens kort blir blå f�
   assert.ok(!(await p.evaluate(()=>document.getElementById('gv').classList.contains('lit'))),'inte blå innan lampan tänds');
   await p.waitForTimeout(1500);
   assert.ok(await p.evaluate(()=>document.getElementById('gv').classList.contains('lit')),'blå när lampan lyser');
+  assert.ok(await p.evaluate(()=>+document.querySelector('#gv .ex').style.getPropertyValue('--la')>0),'översta kortet lyses upp');
   await p.evaluate(()=>closeCat());await p.waitForTimeout(30);
   assert.ok(await p.evaluate(()=>{const o=document.getElementById('gv');return !o||!o.classList.contains('lit')}),'släcks direkt vid tillbaka');
   assert.deepEqual(a.errors,[]);await a.ctx.close();

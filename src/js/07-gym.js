@@ -88,6 +88,13 @@ function gmLetters(el,txt){const r=el.getBoundingClientRect(),cs=getComputedStyl
 const gmStep=n=>Math.min(45,200/Math.max(1,n-1));
 function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
 function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
+/* Korten i muskelgrupperna är osynliga på svart och lyses bara upp av lampan: varje kort får ljusets styrka där det sitter
+   (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Under ljuset syns bara texten. */
+const LSTOP=[[0,.42],[.07,.21],[.16,.105],[.3,.05],[.5,.024],[.82,0]];
+function lightAt(f){if(f<=0)return LSTOP[0][1];for(let i=1;i<LSTOP.length;i++){const [a,va]=LSTOP[i-1],[b,vb]=LSTOP[i];if(f<=b)return va+(vb-va)*(f-a)/(b-a)}return 0}
+function exLight(o){const L=o.querySelector('.glight'),gi=o.querySelector('.gvin');if(!L||!gi||!o.classList.contains('gmus'))return;
+  const top=el=>{let y=0;while(el&&el!==gi){y+=el.offsetTop;el=el.offsetParent}return y},ly=top(L),H=L.offsetHeight||1;
+  o.querySelectorAll('.ex').forEach(c=>{const v=lightAt((top(c)+Math.min(c.offsetHeight,120)*.4-ly)/H),a=v<=0?0:Math.min(.2,.16*Math.pow(v/.05,.6));c.style.setProperty('--la',a.toFixed(3))})}
 /* Sidtitlar lika stora som Gym-titeln (40 px). Bara en titel som inte får plats mellan knapparna krymps, precis så mycket som behövs. */
 function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySelectorAll('#brand .hdt')].find(x=>x.textContent.trim()==='Gym');if(gt&&gh){const bi=getComputedStyle(gh).backgroundImage;if(bi&&bi!=='none')gt.style.backgroundImage=bi}}
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
@@ -572,7 +579,7 @@ function gvRender(){
     body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${cat==='pb'?`<button class="pbadd" data-g="addpb" aria-label="Add PR">${CROWN_PLUS}</button>`:''}</div>${body}</div>`;
-  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gProgPlace(o);gTitleFit(o);if(cat==='pb')pedMount(o);
+  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gProgPlace(o);gTitleFit(o);exLight(o);if(cat==='pb')pedMount(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
 /* Progress (v3.13): syns inte direkt. I muskelgrupperna ligger kurvorna under skärmkanten och nås med ett svep uppåt.

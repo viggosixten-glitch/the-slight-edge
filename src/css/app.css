@@ -627,10 +627,14 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .gsug button{background:var(--s2);border-radius:999px;padding:10px 15px;font-weight:600;font-size:calc(15*var(--fs))}
 .gpose.sm{height:min(27vh,230px)}
 /* Stil C (v3.13): muskelgrupperna har svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp */
-/* Korten är blå bara när lampan lyser: de tänds med ljuset och släcks direkt med det */
-.gv.gmus .ex{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:background-color .55s ease,box-shadow .55s ease}
-.gv.gmus.lit .ex{background:rgba(62,123,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(62,123,255,.26)}
-.gv.gmus.unlit .ex{transition-duration:.11s}
+/* Korten är osynliga på svart och lyses upp av lampans ljus: styrkan --la räknas ut efter var kortet sitter i ljuset,
+   och ljuset på kortet tonar ut mot sidorna som själva ljuskäglan. Tänds med lampan och släcks direkt med den. */
+.gv.gmus .ex{background:transparent!important;box-shadow:none;position:relative;isolation:isolate}
+.gv.gmus .ex::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .55s ease;
+  background:linear-gradient(90deg,rgba(62,123,255,calc(var(--la,0)*.25)) 0,rgba(62,123,255,calc(var(--la,0)*.7)) 18%,rgba(62,123,255,var(--la,0)) 38%,rgba(62,123,255,var(--la,0)) 62%,rgba(62,123,255,calc(var(--la,0)*.7)) 82%,rgba(62,123,255,calc(var(--la,0)*.25)) 100%);
+  box-shadow:inset 0 1px 0 rgba(120,165,255,calc(var(--la,0)*2.4)),inset 0 0 0 1px rgba(90,145,255,calc(var(--la,0)*1.3))}
+.gv.gmus.lit .ex::before{opacity:1}
+.gv.gmus.unlit .ex::before{transition-duration:.11s}
 .gv.gmus .setb{background:rgba(255,255,255,.07)}
 .gv.gmus .ex .more{background:rgba(255,255,255,.08)}
 .gv.gmus .gadd{background:#3E7BFF;color:#fff}
@@ -1607,11 +1611,11 @@ html.wkon .pager{z-index:2}
 .gdots .gdt,.gdots .gdt:not(.on){box-shadow:inset 0 0 0 var(--lw) #F5F4F7}
 /* Lampan: tunn linje mitt i toppen (där Gyms pillret sitter) som lyser nedåt med samma avtagande steg som flikarna */
 .gv .gvin:has(>.glamp){position:relative;isolation:isolate}
-.glamp{position:absolute;left:50%;top:calc(73px + env(safe-area-inset-top,0px));width:132px;height:3.4px;margin-left:-66px;border-radius:2px;background:#3E7BFF;box-shadow:0 0 10px rgba(62,123,255,.7);pointer-events:none;z-index:2}
-.glight{position:absolute;left:-14px;right:-14px;top:calc(75px + env(safe-area-inset-top,0px));height:min(80vh,660px);pointer-events:none;z-index:-1;transform-origin:50% 0;
+.glamp{position:absolute;left:50%;top:calc(61px + env(safe-area-inset-top,0px));width:132px;height:3.4px;margin-left:-66px;border-radius:2px;background:#3E7BFF;box-shadow:0 0 10px rgba(62,123,255,.7);pointer-events:none;z-index:2}
+.glight{position:absolute;left:-14px;right:-14px;top:calc(63px + env(safe-area-inset-top,0px));height:min(80vh,660px);pointer-events:none;z-index:-1;transform-origin:50% 0;
   background:linear-gradient(to bottom,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 7%,rgba(62,123,255,.105) 16%,rgba(62,123,255,.05) 30%,rgba(62,123,255,.024) 50%,rgba(62,123,255,0) 82%);
   /* Skarpt ljus med raka kanter: två raka linjer från lampans ändar som lutar ca 15° nedåt, och ljuset tonar ut åt sidorna och nedåt */
-  -webkit-mask-image:linear-gradient(90deg,transparent 6%,rgba(0,0,0,.5) 20%,#000 36%,#000 64%,rgba(0,0,0,.5) 80%,transparent 94%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 6%,rgba(0,0,0,.5) 20%,#000 36%,#000 64%,rgba(0,0,0,.5) 80%,transparent 94%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(90deg,transparent 14%,rgba(0,0,0,.5) 26%,#000 39%,#000 61%,rgba(0,0,0,.5) 74%,transparent 86%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 14%,rgba(0,0,0,.5) 26%,#000 39%,#000 61%,rgba(0,0,0,.5) 74%,transparent 86%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);mask-composite:intersect}
 .gmorph{position:fixed;z-index:70;pointer-events:none;white-space:nowrap;text-align:center;box-sizing:border-box}
 /* Titeln centrerad där sidans titel sitter, bakåtpilen till vänster */
 .gmh{position:relative;height:44px;margin:-4px 0 30px;display:flex;align-items:center;justify-content:center}

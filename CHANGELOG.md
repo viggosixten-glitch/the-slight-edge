@@ -10,7 +10,8 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 
 ## v3.14
 - Guiden: ett kryss bredvid Skip hoppar över hela guiden när man vill (Skip hoppar fortfarande över ett steg). Den kan startas igen under Walkthrough i Settings.
-- Gym, muskelgrupper: korten blir blå först när lampan tänds och släcks direkt med ljuset när man går tillbaka. Annars är de neutrala.
+- Gym, muskelgrupper: korten är osynliga på svart och lyses upp av lampans ljus, starkast högt upp och svagare längre ner, som ljuset självt. De tänds med lampan och släcks direkt med den när man går tillbaka.
+- Gym, lampan: linjen sitter närmare titeln och ljuskäglan är smalare.
 - iPhone: toppen av appen blir inte längre suddig och mörk. iOS 26 lägger en suddig toning över hemskärmsappar när statusfältet är black-translucent eller inget fast element täcker toppen. Statusfältet är nu vanligt (inte black-translucent) och en osynlig fast remsa överst gör att iOS fyller det med appens svarta färg (guld i personbästa). Kräver att appen läggs till på hemskärmen på nytt.
 
 ## v3.13.2
