@@ -577,17 +577,14 @@ function gvRender(){
   else{const n=G.ex.filter(e=>e.cat===cat).length;
     if(cat==='onearm'){body=ladderHTML()+`<div class="gsec">Exercises</div>`;sub='From +30 kg to one arm'}
     else sub=n?`${n} ${n===1?'exercise':'exercises'}`:'';
-    body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
+    body+=exListHTML(cat)}
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${cat==='pb'?`<button class="pbadd" data-g="addpb" aria-label="Add PR">${CROWN_PLUS}</button>`:''}</div>${body}</div>`;
-  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gProgPlace(o);gTitleFit(o);exLight(o);if(cat==='pb')pedMount(o);
+  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gTitleFit(o);exLight(o);if(cat==='pb')pedMount(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
-/* Progress (v3.13): syns inte direkt. I muskelgrupperna ligger kurvorna under skärmkanten och nås med ett svep uppåt.
-   I marklyft och pull-up (som inte scrollar) öppnar ett kraftigt svep uppåt ett ark med kurvan. */
-function gProgHTML(cat){const list=G.ex.filter(e=>e.cat===cat);if(!list.length||ui.gform)return '';
-  return `<section class="gprog"><h3>Progress</h3>${list.map(e=>`<div class="gpi"><b>${esc(e.name)}</b>${exChart(e,0,1)}</div>`).join('')}</section>`}
-function gProgPlace(o){const gp=o.querySelector('.gprog');if(!gp)return;gp.style.marginTop='';const need=o.clientHeight-gp.offsetTop+12;if(need>0)gp.style.marginTop=need+'px'}
+/* Progress: i marklyft och pull-up (som inte scrollar) öppnar ett kraftigt svep uppåt ett ark med kurvan.
+   Muskelgrupperna har ingen progress (v3.14, Viggos beslut). */
 function progSheet(o){const card=o.querySelector('.mlx[data-id]'),e=card&&G.ex.find(x=>x.id===card.dataset.id);if(!e||o.querySelector('.gsheet'))return;
   const sc=document.createElement('div');sc.className='gshscr';const sh=document.createElement('div');sh.className='gsheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','Progress');
   sh.innerHTML=`<i class="gshh" aria-hidden="true"></i><div class="gpi"><b>${esc(e.name)}</b>${exChart(e,0,1)}</div>`;o.append(sc,sh);vib(6);

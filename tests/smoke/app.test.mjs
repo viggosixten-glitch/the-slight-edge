@@ -89,7 +89,7 @@ test('habits: ofyllda dagar är bara kontur i habitens färg, inget orange (v3.1
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
-test('gym: ett loggat set markerar dagen och kurvan finns (v3.13)',async()=>{
+test('gym: ett loggat set markerar dagen, minikurvan finns och ingen progress-sektion (v3.13, v3.14)',async()=>{
   const a=await openApp(b,srv.url,{data:user()});const p=a.page;
   await p.evaluate(()=>{const t=today();G.ex=[{id:'e1',cat:'legs',name:'Squat',w:100,sets:3,thr:6,step:2.5}];G.sess={};
     L={[addDays(t,-7)]:{e1:{w:95,r:[6,6,6]}},[addDays(t,-3)]:{e1:{w:97.5,r:[6,6,5]}}};ui.openEx={};renderGym();goPage(3)});
@@ -98,8 +98,10 @@ test('gym: ett loggat set markerar dagen och kurvan finns (v3.13)',async()=>{
   /* Ingen småtext i korten (v3.14): bara namnet, minikurvan och seten */
   assert.equal(await p.$('#gv .ex .exn small'),null);assert.ok(await p.$('#gv .ex .exsp'),'minikurvan');
   await p.click('#gv .ex .exh');await p.waitForTimeout(300);
-  assert.ok(await p.$('#gv .exch svg[data-p]'),'kurvan ritas');
   assert.equal(await p.$('#gv .ex .exm'),null);assert.equal(await p.$('#gv .ex .last'),null);
+  /* v3.14: ingen progress-sektion i muskelgrupperna, och sidan går inte att röra i sidled */
+  assert.equal(await p.$('#gv .gprog'),null);
+  assert.deepEqual(await p.evaluate(()=>{const g=document.getElementById('gv'),c=getComputedStyle(g);return [g.scrollWidth<=g.clientWidth,c.overflowX,c.touchAction]}),[true,'hidden','pan-y']);
   await p.click('#gv .setb[data-i="0"]');await p.waitForTimeout(500);
   await p.evaluate(()=>{const e=G.ex[0],card=document.querySelector('#gv .ex');repSave(e,card,6)});await p.waitForTimeout(800);
   assert.equal(await p.evaluate(()=>!!G.sess[today()]),true,'dagen markerad');
