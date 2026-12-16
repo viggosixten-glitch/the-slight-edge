@@ -1779,6 +1779,16 @@ html.wkon .pager{z-index:2}
 #gv .qset{height:48px;padding-bottom:12px;box-sizing:border-box}
 #gv .setb{padding-bottom:16px}
 #gv .setb .rnum{margin-top:6px}
+/* Pull-ups: tecknade händer på stången i appens linjestil */
+.pub .phand{cursor:grab;touch-action:none;outline:none}
+.pub .phand.drag{cursor:grabbing}
+.pub .phf{fill:#08080B;stroke:#F5F4F7;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.pub .phl{fill:none;stroke:#F5F4F7;stroke-width:1.5;stroke-linecap:round;opacity:.75}
+.pub .phand .phin{transition:opacity .25s ease}
+.pub .phand.off .phin{opacity:.32}
+.pub .phand.off .phf{stroke-dasharray:2.4 2.6}
+.pub .phand.drag .phf{stroke:#7FA6FF}
+.pub .phand:focus-visible .phf{stroke:#3E7BFF}
 </style>
 </head>
 <body>
@@ -3793,7 +3803,7 @@ const fmtKg=n=>{n=Math.round((+n||0)*100)/100;return n%1?dec(n,Math.round(n*10)%
 const fmt1=n=>dec(Math.round(n*10)/10,1);
 const dlabel=(k,yr)=>{const d=parseKey(k);return d.getDate()+' '+MON[d.getMonth()].slice(0,3)+((yr||k.slice(0,4)!==today().slice(0,4))?' '+d.getFullYear():'')};
 const latestBW=()=>{const ks=Object.keys(G.bw).sort();return ks.length?G.bw[ks[ks.length-1]]:null};
-const CATS={chest:'Chest',back:'Back',legs:'Legs',axlar:'Shoulders',armar:'Arms & shoulders',core:'Core',marklyft:'Deadlift',onearm:'One arm pull-up',pb:'Personal bests',vikt:'Body weight'};
+const CATS={chest:'Chest',back:'Back',legs:'Legs',axlar:'Shoulders',armar:'Arms & shoulders',core:'Core',marklyft:'Deadlift',onearm:'Pull-ups',pb:'Personal bests',vikt:'Body weight'};
 const LADDER=[['w325','Chin-ups +32.5 kg'],['w35','Chin-ups +35 kg'],['w375','Chin-ups +37.5 kg'],['w40','Chin-ups +40 kg'],['neg','One arm negatives'],['oap','One arm pull-up']];
 const CHEV='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -3977,7 +3987,7 @@ function figSVG(){
   <path class="floor" d="M-60 545 H420"/>
   ${part('vikt','Body weight',`<g transform="translate(0 -12)">`+hitR(76,532,208,70)+`<path class="p" d="M102 540 L258 540 C264 540 268 544 270 549 L280 578 C282 584 278 588 272 588 L88 588 C82 588 78 584 80 578 L90 549 C92 544 96 540 102 540 Z"/><path class="p" style="fill:transparent" d="M80 580 L80 588 C80 594 84 597 89 597 L271 597 C276 597 280 594 280 588 L280 580"/>${bwDispSVG(bw)}</g>`)}
   ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<rect class="p" x="262" y="545" width="14" height="8" rx="3"/><rect class="p" x="280" y="521" width="11" height="56" rx="4"/><rect class="p" x="295" y="511" width="11" height="76" rx="4"/><rect class="p" x="310" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><rect class="p" x="341" y="545" width="60" height="8" rx="3"/></g>`)}
-  ${part('onearm','One arm pull-up',`<g transform="translate(${zy||ln?16:0} 0)">`+hitR(232,28,140,48)+`<rect class="p" x="246" y="32" width="13" height="42" rx="3.5"/><circle class="p" cx="252.5" cy="39.5" r="2.2"/><path class="p front" d="M241 60 L259 60 L259 74 L253 74 Z"/><rect class="p front" x="239" y="48" width="20" height="13" rx="3"/><rect class="p front" x="257" y="50.5" width="130" height="8" rx="3.5"/></g>`)}
+  ${part('onearm','Pull-ups',`<g transform="translate(${zy||ln?16:0} 0)">`+hitR(232,28,140,48)+`<rect class="p" x="246" y="32" width="13" height="42" rx="3.5"/><circle class="p" cx="252.5" cy="39.5" r="2.2"/><path class="p front" d="M241 60 L259 60 L259 74 L253 74 Z"/><rect class="p front" x="239" y="48" width="20" height="13" rx="3"/><rect class="p front" x="257" y="50.5" width="130" height="8" rx="3.5"/></g>`)}
   ${part('pb','Personal bests',ln?`<g transform="${CROWN_T}">`+hitR(170,50,70,50)+`<path class="p" d="${CROWN_LINE}"/></g>`:(ln?hitR(170,50,70,50):zy?hitR(176,50,70,54):hitR(146,38,68,48))+`<path class="p" d="${ln?CROWN_LINE:zy?CROWN_POSE:'M157 80 L153 56 L168 67 L180 46 L192 67 L207 56 L203 80 Z'}"/>`)}
   ${ln?lnBody(part):`${zy?'':`<path class="deco" d="M180 88 C194 88 202 99 202 114 C202 130 193 146 180 146 C167 146 158 130 158 114 C158 99 166 88 180 88 Z"/>`+deco(NECK)+`<g ${MIR}>${deco(NECK)}</g>`}
   ${part('legs','Legs',body('legs'))}
@@ -4348,7 +4358,7 @@ function gvRender(){
   const st=o.scrollTop,cat=ui.gv.cat;let body='',sub='';
   const big=cat==='marklyft'||cat==='onearm';
   o.classList.toggle('mlv',big&&!ui.gform);
-  if(big){if(!ui.gform){o.innerHTML=cat==='onearm'?puHTML():mlHTML();mountRulers(o);repLayout(o);gTitleFit(o);return}
+  if(big){if(!ui.gform){o.innerHTML=cat==='onearm'?puHTML():mlHTML();mountRulers(o);repLayout(o);gTitleFit(o);if(cat==='onearm'){const pe=mlList()[ui.mlIdx];if(pe)puHandsMount(o,pe)}return}
     const fe=ui.gform.id?G.ex.find(x=>x.id===ui.gform.id):null;
     o.innerHTML=`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2></div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button></div>${exForm(fe,cat)}</div>`;gTitleFit(o);return}
   if(cat==='pb'){body=pbHTML();const nl=pbLifts().length;sub=nl?`${nl} ${nl===1?'lift':'lifts'} · 1 rep · drag to reorder`:'Records at 1 rep'}
@@ -4575,7 +4585,7 @@ function exScrub(ev){const sv=ev.target.closest&&ev.target.closest('.exch svg[da
 /* Ett-tryck-loggning (v3.13): ett tryck på ett tomt set loggar samma reps som förra gången. Håll in (eller tryck på ett loggat set) för linjalen. */
 let setLP=0;
 function quickLog(e,i){const t=today(),lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;L[t]=L[t]||{};const c=L[t][e.id]||(L[t][e.id]={w:lw,r:[]});
-  c.w=lw;if(isPU(e))c.band=e.band||null;c.r[i]=defReps(e,i);gsave(t);vib(10);gAutoSess();
+  c.w=lw;if(isPU(e)){c.band=e.band||null;c.grip=puGrip(e)}c.r[i]=defReps(e,i);gsave(t);vib(10);gAutoSess();
   if(ui.rul&&ui.rul.id===e.id)ui.rul=null;ui.exAct=ui.exAct||{};let n=-1;for(let k=0;k<e.sets;k++)if(c.r[k]==null){n=k;break}if(n>=0)ui.exAct[e.id]=n;else delete ui.exAct[e.id];
   gvRender();const nb=document.querySelector(`#gv .ex[data-id="${e.id}"] [data-g=set][data-i="${i}"]`);
   if(nb&&!RM())nb.animate([{transform:'scale(.9)'},{transform:'scale(1.06)',offset:.6},{transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'})}
@@ -4624,7 +4634,7 @@ function rulClose(e){
 }
 function repSave(e,card,v){
   const a=actSet(e),t=today(),lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;L[t]=L[t]||{};let c=L[t][e.id];if(!c)c=L[t][e.id]={w:lw,r:[]};
-  const had=c.r[a]===v;c.w=lw;if(isPU(e))c.band=e.band||null;c.r[a]=v;gsave(t);gAutoSess();if(had){setTimeout(()=>rulClose(e),140);return}vib(8);
+  const had=c.r[a]===v;c.w=lw;if(isPU(e)){c.band=e.band||null;c.grip=puGrip(e)}c.r[a]=v;gsave(t);gAutoSess();if(had){setTimeout(()=>rulClose(e),140);return}vib(8);
   const sb=card.querySelector(`.setb[data-i="${a}"]`);if(sb){sb.classList.add('done');const b=sb.querySelector('b');if(b){b.innerHTML=repNum(v);repLayout(sb)}
     if(!RM())sb.animate([{transform:'scale(1)'},{transform:'scale(1.05)',offset:.4},{transform:'scale(1)'}],{duration:280,easing:'cubic-bezier(.23,1,.32,1)'})}
   setTimeout(()=>rulClose(e),140);
@@ -4632,7 +4642,7 @@ function repSave(e,card,v){
 }
 function logSet(e,card){
   const a=actSet(e),r=card.querySelector('[data-rul=r]'),v=r&&r._rul?r._rul.get():defReps(e,a),t=today();
-  L[t]=L[t]||{};const lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;let c=L[t][e.id];if(!c)c=L[t][e.id]={w:lw,r:[]};c.w=lw;if(isPU(e))c.band=e.band||null;c.r[a]=v;gsave(t);vib(8);gAutoSess();
+  L[t]=L[t]||{};const lw=isBar(e)?barW(e):isPU(e)?puW(e):e.w;let c=L[t][e.id];if(!c)c=L[t][e.id]={w:lw,r:[]};c.w=lw;if(isPU(e)){c.band=e.band||null;c.grip=puGrip(e)}c.r[a]=v;gsave(t);vib(8);gAutoSess();
   ui.exAct=ui.exAct||{};let n=-1;for(let i=0;i<e.sets;i++)if(c.r[i]==null){n=i;break}
   const closing=n<0;if(closing)ui.rul=null;else ui.exAct[e.id]=n;ui.rulAnim=null;
   const hadRec=!!document.querySelector(`#gv .ex[data-id="${e.id}"] .rse`);gvRender();
@@ -4705,7 +4715,7 @@ function puLoad(e){
 }
 function puSVG(e,intro){
   return `<svg class="pub${intro?' intro':''}" viewBox="0 0 340 ${PU_H}" role="img" aria-label="Pull-up bar"><defs><linearGradient id="pubsh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#A4A5AC"/><stop offset=".5" stop-color="#6A6B72"/><stop offset="1" stop-color="#45464D"/></linearGradient></defs>
-    ${puLoad(e)}${puFrame()}</svg>`;
+    ${puLoad(e)}${puFrame()}${puHands(e)}</svg>`;
 }
 const puLabel=e=>!e?`<div class="wbig pul"><span class="bandl">Body weight</span></div>`
   :e.band?`<div class="wbig pul"><span class="bandl" style="color:${bandInfo(e.band)[1]}">${bandInfo(e.band)[3]}</span></div>`
@@ -4731,15 +4741,49 @@ function puHTML(){
       <div class="mlswipe">${page}</div></div>
     ${trayHTML(false,true)}${bandsHTML(e,false)}</div>`;
 }
+/* Händerna (v3.14): en tecknad hand på var sida om mitten. Dra för bredd (händerna speglar varandra), tryck för att byta grepp
+   (överhand: tummarna inåt, fingrarna över stången; underhand: handflatan mot dig, tummarna utåt), håll in för att göra en hand inaktiv (enarmad). */
+const PU_DMIN=38,PU_DMAX=120,PU_BY=41.5,PU_HS=1.3;
+const puGrip=e=>{const g=e&&e.grip||{};return {d:clampV(+g.d||66,PU_DMIN,PU_DMAX),g:g.g==='under'?'under':'over',off:g.off==='l'||g.off==='r'?g.off:null}};
+function puHand(g,side){const o=g.g==='over',off=g.off===side;
+  /* Ritad som höger hand med tummen mot mitten (-x); vänster hand speglas */
+  const hand=o?`<path class="phf" d="M-11 -4.5 C-11 -9 -8.4 -10.2 -6.4 -10.2 C-4.6 -10.2 -3.6 -9.4 -3 -8.4 C-2.4 -10.4 -0.8 -11 1 -11 C2.8 -11 4 -10.2 4.4 -9 C5 -10.4 6.4 -10.8 8 -10.6 C10 -10.2 11 -8.6 11 -6.4 L11 14 C11 18 8.6 20.4 4.6 20.4 L-4.6 20.4 C-8.6 20.4 -11 18 -11 14 Z"/>
+      <path class="phl" d="M-3 -8.4 L-3 -3 M4.4 -9 L4.4 -3"/><path class="phl" d="M-7.6 0.6 Q-5.6 2 -3.6 0.6 M-1.2 0.6 Q0.8 2 2.8 0.6 M5 0.6 Q7 2 9 0.6"/>
+      <path class="phf" d="M-11 6.5 C-15.8 6.5 -17.8 3.6 -17.4 0.4 C-17 -2.2 -14.6 -3.4 -11.8 -2.6"/>
+      <path class="phl" d="M-7.5 20.4 L-7.5 34 M7.5 20.4 L7.5 34"/>`
+    :`<path class="phf" d="M-11 -2 C-11 -8 -9 -10.6 -6.6 -10.6 L7.4 -10.6 C9.8 -10.6 11 -8.6 11 -5 L11 14 C11 18 8.6 20.4 4.6 20.4 L-4.6 20.4 C-8.6 20.4 -11 18 -11 14 Z"/>
+      <path class="phl" d="M-5.5 -10.6 L-5.5 3 M0 -10.6 L0 3.4 M5.5 -10.6 L5.5 3"/><path class="phl" d="M-7 9.5 L-1.5 8.2 M-6.5 14 L5 11.4"/>
+      <path class="phf" d="M11 9 C15.4 8.4 17.6 5 17.2 1 C16.8 -2.2 14.6 -3.6 12 -3"/>
+      <path class="phl" d="M-7.5 20.4 L-7.5 34 M7.5 20.4 L7.5 34"/>`;
+  return `<g class="phand${off?' off':''}" data-side="${side}" role="button" tabindex="0" aria-label="${side==='l'?'Left':'Right'} hand, ${o?'overhand':'underhand'} grip${off?', not in use':''}. Drag for width, tap to change grip, hold to ${off?'use':'rest'} this hand">
+    <g class="phin" transform="translate(${side==='l'?170-g.d:170+g.d} ${PU_BY}) scale(${side==='l'?-PU_HS:PU_HS} ${PU_HS})"><rect x="-22" y="-16" width="44" height="56" fill="transparent"/>${hand}</g></g>`}
+const puHands=e=>{if(!e)return '';const g=puGrip(e);return `<g class="phands">${puHand(g,'l')}${puHand(g,'r')}</g>`};
+function puHandsMount(o,e){const sv=o.querySelector('.pubw svg.pub');if(!sv||!e||sv._ph)return;sv._ph=1;let d=null;
+  const toU=x=>{const b=sv.getBoundingClientRect();return (x-b.left)/b.width*340};
+  const put=dd=>{sv.querySelectorAll('.phand').forEach(h=>{const l=h.dataset.side==='l',ig=h.querySelector('.phin');ig.setAttribute('transform',`translate(${l?170-dd:170+dd} ${PU_BY}) scale(${l?-PU_HS:PU_HS} ${PU_HS})`)})};
+  sv.addEventListener('pointerdown',ev=>{const h=ev.target.closest('.phand');if(!h||ev.button>0)return;ev.stopPropagation();const g=puGrip(e);
+    d={h,side:h.dataset.side,x0:ev.clientX,u0:toU(ev.clientX),d0:g.d,on:false,id:ev.pointerId,lp:setTimeout(()=>{if(!d||d.on)return;const q=d;d=null;vib(14);
+      const g2=puGrip(e);g2.off=g2.off===q.side?null:q.side;e.grip=g2;puSave(e);puRefresh(e)},450)};try{sv.setPointerCapture(ev.pointerId)}catch(x){}});
+  sv.addEventListener('pointermove',ev=>{if(!d||ev.pointerId!==d.id)return;const dx=toU(ev.clientX)-d.u0;
+    if(!d.on){if(Math.abs(ev.clientX-d.x0)<6)return;d.on=true;clearTimeout(d.lp);d.h.classList.add('drag')}
+    const nd=clampV(d.d0+(d.side==='l'?-dx:dx),PU_DMIN,PU_DMAX);if(Math.round(nd/6)!==Math.round((d.nd||d.d0)/6))vib(3);d.nd=nd;put(nd)});
+  const end=ev=>{if(!d||ev.pointerId!==d.id)return;const q=d;d=null;clearTimeout(q.lp);q.h.classList.remove('drag');const g=puGrip(e);
+    if(q.on){g.d=Math.round(q.nd||q.d0);e.grip=g;puSave(e);return}
+    if(ev.type==='pointerup'){g.g=g.g==='over'?'under':'over';e.grip=g;vib(8);puSave(e);puRefresh(e);
+      const nh=o.querySelectorAll('.pubw .phand .phin');if(!RM())nh.forEach(x=>x.animate([{opacity:.3},{opacity:1}],{duration:260,easing:'ease-out'}))}};
+  sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
+  sv.addEventListener('keydown',ev=>{const h=ev.target.closest&&ev.target.closest('.phand');if(!h)return;const g=puGrip(e);
+    if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.g=g.g==='over'?'under':'over'}else if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();g.d=clampV(g.d+((ev.key==='ArrowRight')===(h.dataset.side==='r')?6:-6),PU_DMIN,PU_DMAX)}else return;
+    e.grip=g;puSave(e);puRefresh(e);const n=o.querySelector(`.pubw .phand[data-side="${h.dataset.side}"]`);if(n)n.focus()})}
 /* Ritar om stången + lasten och viktetiketten utan att röra resten */
 function puRefresh(e){
   const nc=document.querySelector(`#gv .ex[data-id="${e.id}"]`);if(!nc)return null;
-  const w=nc.querySelector('.pubw');if(w)w.innerHTML=puSVG(e);
+  const w=nc.querySelector('.pubw');if(w){w.innerHTML=puSVG(e);puHandsMount(nc,e)}
   const l=nc.querySelector('.mlw');if(l)l.innerHTML=puLabel(e);
   nc.querySelectorAll('.bnd').forEach(b=>{const on=b.dataset.b===e.band;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   return nc;
 }
-function puSave(e){e.w=puW(e);const c=curLog(e);if(c){c.w=e.w;c.band=e.band||null;gsave(today())}else gsave()}
+function puSave(e){e.w=puW(e);const c=curLog(e);if(c){c.w=e.w;c.band=e.band||null;c.grip=puGrip(e);gsave(today())}else gsave()}
 /* Skivan blir en droppe som flyger upp till bältet och ploppar ut där */
 function puDrop(e,kg,src){
   if((e.plates||[]).length>=6){gToast('The belt is full');return}

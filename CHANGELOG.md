@@ -9,6 +9,7 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
 ## v3.14
+- Pull-ups (hette One arm pull-up): en tecknad hand på var sida om stången. Dra en hand för greppbredd, båda händerna speglar varandra. Tryck byter mellan överhand och underhand, håll in vilar handen (enarmad). Bredd, grepp och händer sparas med passet.
 - Guiden: ett rött kryss till vänster i panelen avslutar hela guiden när man vill, efter en bekräftelse (Skip hoppar fortfarande över ett steg). Den kan startas igen under Walkthrough i Settings.
 - Gym, muskelgrupper: korten är osynliga på svart och lyses upp av lampans ljus, alla kort lika mycket. De tänds med lampan och släcks direkt med den när man går tillbaka.
 - Gym, lampan: linjen sitter närmare titeln och ljuskäglan är smalare.
