@@ -534,11 +534,13 @@ function openCat(cat,g){
   o.animate([{clipPath:`circle(18px at ${ox}px ${oy}px)`,backgroundColor:col},{backgroundColor:bgE,offset:.55},{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:bgE}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'});
   const inn=o.querySelector('.gvin');if(inn)inn.animate([{opacity:0,transform:'translateY(16px) scale(.98)'},{opacity:1,transform:'none'}],{duration:420,delay:110,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'});
 }
+/* Statusfältets färg i iOS följer remsan överst: guld i personbästa, annars appens svarta */
+function sbTint(c){const s=document.getElementById('sbstrip');if(s)s.style.backgroundColor=c}
 function closeCat(){
   const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
   lampLeave(o);
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -570,7 +572,7 @@ function gvRender(){
     body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${cat==='pb'?`<button class="pbadd" data-g="addpb" aria-label="Add PR">${CROWN_PLUS}</button>`:''}</div>${body}</div>`;
-  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');gProgPlace(o);gTitleFit(o);if(cat==='pb')pedMount(o);
+  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gProgPlace(o);gTitleFit(o);if(cat==='pb')pedMount(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
 /* Progress (v3.13): syns inte direkt. I muskelgrupperna ligger kurvorna under skärmkanten och nås med ett svep uppåt.

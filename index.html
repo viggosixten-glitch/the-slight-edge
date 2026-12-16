@@ -10,7 +10,6 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08080B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Edge">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABSgAAAs0AQMAAACxdBB2AAAABlBMVEUICAsAAACuRfdiAAAB5ElEQVR42u3BMQEAAADCoPVPbQlPoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeBpEIQABIVSHEwAAAABJRU5ErkJggg==">
 <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABLYAAAo+AQMAAACodF8+AAAABlBMVEUICAsAAACuRfdiAAABmUlEQVR42u3BAQ0AAADCoPdPbQ43oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAvg0VKgABPgOSGQAAAABJRU5ErkJggg==">
@@ -1735,9 +1734,14 @@ html.wkon .pager{z-index:2}
 .gv.gpb .pbsheet .gform .btn:not(.fill){background:rgba(120,80,0,.1);color:#5A4210}
 .gv.gpb .pbsheet .gform .btn.fill{background:#E9A91E!important;color:#fff!important}
 .gv.gpb .pbsheet .gdel{color:#C2410C}
+/* v3.14: iOS 26+ lägger en suddig, mörk toning över toppen av hemskärmsappar om inget fast element täcker toppen.
+   Den här osynliga remsan (fast, full bredd, 11 px, med bakgrundsfärg men som inte målar något) gör att iOS i stället
+   fyller statusfältet med appens svarta färg. Kräver att statusfältet inte är black-translucent. */
+.sbstrip{position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;background-color:#08080B;-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 </head>
 <body>
+<div class="sbstrip" id="sbstrip" aria-hidden="true"></div>
 <div class="pl" id="pl" role="status" aria-label="Loading"><div class="pl-s"><div class="pl-w" style="--i:0;--g:linear-gradient(90deg,#E8964E,#F4CF82)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:1;--g:linear-gradient(90deg,#7C3AED,#D946EF)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:2;--g:linear-gradient(90deg,#0A9E42,#10D95B)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:3;--g:linear-gradient(90deg,#2563EB,#22D3EE)" aria-hidden="true"><b>Edge</b><i>Edge</i></div></div></div>
 <div class="brand" id="brand"><button class="sbtn hset" id="hset" data-act="settings" aria-label="Settings"></button><div class="bw" aria-hidden="true"><span class="hdt" data-bt="2">Edge</span><span class="hdt g" data-bt="0" style="--g:linear-gradient(90deg,#E8964E,#F4CF82)">Playbook</span><span class="hdt g" data-bt="1" style="--g:linear-gradient(90deg,#7C3AED,#D946EF)">Habits</span><span class="hdt g" data-bt="3" style="--g:linear-gradient(90deg,#2563EB,#22D3EE)">Gym</span></div></div>
 <nav class="pager" aria-label="Pages"><button data-page="0" aria-label="Playbook" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#E8964E,#F4CF82)">Playbook</span><i style="background:linear-gradient(90deg,#E8964E,#F4CF82);opacity:.3"></i></button><button data-page="1" aria-label="Habits" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#7C3AED,#D946EF)">Habits</span><i style="background:linear-gradient(90deg,#7C3AED,#D946EF);opacity:.3"></i></button><button data-page="2" aria-label="My Edge" aria-current="page" style="flex-grow:2.8"><span class="plbl" style="--pg:linear-gradient(90deg,#0A9E42,#10D95B)">My Edge</span><i style="background:linear-gradient(90deg,#0A9E42,#10D95B)"></i></button><button data-page="3" aria-label="Gym" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#2563EB,#22D3EE)">Gym</span><i style="background:linear-gradient(90deg,#2563EB,#22D3EE);opacity:.3"></i></button></nav>
@@ -1938,7 +1942,7 @@ const dec=(n,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFrac
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- lagring ---------- */
-const KEY='lifedesigner:v1',APP_V='3.13.2';
+const KEY='lifedesigner:v1',APP_V='3.14';
 let S=null, ui={range:'30',tab:0,cost:'priv',chart:'edge',tl:{},anim:'',canim:'',page:2,pday:'t',phv:'w',pwk:0,pmo:0,prr:'30',openEx:{}}, storageOK=false, undoT=null, lastDel=null, noClick=0;
 function fresh(){const t=today();return{v:DATA_V,start:t,north:'',target:addDays(t,365),goal:3,doneLog:{},fixed:[],bizFixed:[],invoices:[],days:{},salary:null,revenue:{},refl:{},salarySnooze:null}}
 const MAIN_KEYS=['start','startV','north','target','goal','goalHist','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur','plDay'];
@@ -4268,11 +4272,13 @@ function openCat(cat,g){
   o.animate([{clipPath:`circle(18px at ${ox}px ${oy}px)`,backgroundColor:col},{backgroundColor:bgE,offset:.55},{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:bgE}],{duration:520,easing:'cubic-bezier(.32,.72,0,1)'});
   const inn=o.querySelector('.gvin');if(inn)inn.animate([{opacity:0,transform:'translateY(16px) scale(.98)'},{opacity:1,transform:'none'}],{duration:420,delay:110,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'});
 }
+/* Statusfältets färg i iOS följer remsan överst: guld i personbästa, annars appens svarta */
+function sbTint(c){const s=document.getElementById('sbstrip');if(s)s.style.backgroundColor=c}
 function closeCat(){
   const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
   lampLeave(o);
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -4304,7 +4310,7 @@ function gvRender(){
     body+=exListHTML(cat)+(POSE_ON(cat)?gProgHTML(cat):'')}
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${cat==='pb'?`<button class="pbadd" data-g="addpb" aria-label="Add PR">${CROWN_PLUS}</button>`:''}</div>${body}</div>`;
-  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');gProgPlace(o);gTitleFit(o);if(cat==='pb')pedMount(o);
+  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gProgPlace(o);gTitleFit(o);if(cat==='pb')pedMount(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
 /* Progress (v3.13): syns inte direkt. I muskelgrupperna ligger kurvorna under skärmkanten och nås med ett svep uppåt.

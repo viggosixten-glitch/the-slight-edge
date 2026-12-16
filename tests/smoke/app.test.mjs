@@ -142,3 +142,16 @@ test('personbästa: pedestaler, nytt PR ger en ny pedestal (v3.13)',async()=>{
   assert.ok(t[0]<=40&&t[1],String(t));
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
+
+test('iOS-toppen: osynlig fast remsa överst så att statusfältet blir svart utan suddig toning (v3.14)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  assert.equal(await p.$('meta[name="apple-mobile-web-app-status-bar-style"]'),null,'inte black-translucent');
+  const top=()=>p.evaluate(()=>{const s=document.createElement('style');s.textContent='*{pointer-events:auto!important}';document.head.appendChild(s);const e=document.elementFromPoint(innerWidth/2,4);s.remove();const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return [e.id,cs.position,r.width>=.9*(innerWidth-8),cs.backgroundColor]});
+  assert.deepEqual(await top(),['sbstrip','fixed',true,'rgb(8, 8, 11)']);
+  await p.evaluate(()=>{renderGym();goPage(3)});await p.waitForTimeout(600);
+  await p.evaluate(()=>openCat('pb',document.querySelector('#gym [data-part="pb"]')));await p.waitForTimeout(900);
+  assert.equal((await top())[3],'rgb(248, 198, 74)');
+  await p.evaluate(()=>closeCat());await p.waitForTimeout(1200);
+  assert.equal((await top())[3],'rgb(8, 8, 11)');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

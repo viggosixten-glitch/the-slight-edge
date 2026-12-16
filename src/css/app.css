@@ -1704,3 +1704,7 @@ html.wkon .pager{z-index:2}
 .gv.gpb .pbsheet .gform .btn:not(.fill){background:rgba(120,80,0,.1);color:#5A4210}
 .gv.gpb .pbsheet .gform .btn.fill{background:#E9A91E!important;color:#fff!important}
 .gv.gpb .pbsheet .gdel{color:#C2410C}
+/* v3.14: iOS 26+ lägger en suddig, mörk toning över toppen av hemskärmsappar om inget fast element täcker toppen.
+   Den här osynliga remsan (fast, full bredd, 11 px, med bakgrundsfärg men som inte målar något) gör att iOS i stället
+   fyller statusfältet med appens svarta färg. Kräver att statusfältet inte är black-translucent. */
+.sbstrip{position:fixed;top:0;left:0;right:0;height:11px;z-index:2147483647;pointer-events:none;background-color:#08080B;-webkit-background-clip:text;background-clip:text;color:transparent}
