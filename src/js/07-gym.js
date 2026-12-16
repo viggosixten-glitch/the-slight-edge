@@ -101,16 +101,16 @@ function gmPill(pill,lamp,fw){const P=pill.getBoundingClientRect(),Lr=lamp.getBo
   c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
   c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,fill:'forwards'});
   return an.finished.then(()=>c)}
-function lampEnter(o){if(RM())return;const R=gmRefs(o);if(!R.lamp)return;const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
+function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit');return}const R=gmRefs(o);if(!R.lamp){o.classList.add('lit');return}const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
   if(R.ht&&R.gt){const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmOut(os,0);setTimeout(()=>oc.remove(),520);
     R.gt.style.opacity='0';const [nc,ns]=gmLetters(R.gt,R.gt.textContent);gmIn(ns,150).then(()=>{R.gt.style.opacity='';nc.remove()})}
   R.lamp.style.opacity='0';if(R.light)R.light.style.opacity='0';
-  const on=()=>{R.lamp.style.opacity='';
+  const on=()=>{R.lamp.style.opacity='';o.classList.add('lit');
     if(R.light){R.light.style.opacity='';R.light.animate([{opacity:0},{opacity:.75,offset:.22},{opacity:.3,offset:.38},{opacity:1}],{duration:620,easing:'ease-out'})}};
   if(R.pill)gmPill(R.pill,R.lamp,true).then(c=>{on();c.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=()=>c.remove()});else on();
   setTimeout(()=>hide.forEach(x=>x.style.visibility=''),900)}
 /* Tillbaka: ljuset dimmas bort direkt, lampan blir pillret igen och sidans namn blir Gym */
-function lampLeave(o){const R=gmRefs(o);o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
+function lampLeave(o){const R=gmRefs(o);o.classList.remove('lit');o.classList.add('unlit');o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
   if(RM()||!R.lamp){o.querySelectorAll('.glamp,.gmt').forEach(x=>x.style.opacity='0');return}
   const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');const show=()=>hide.forEach(x=>x.style.visibility='');
   if(R.gt){const [nc,ns]=gmLetters(R.gt,R.gt.textContent);R.gt.style.opacity='0';gmOut(ns,0);setTimeout(()=>nc.remove(),600)}
@@ -516,7 +516,7 @@ function openCat(cat,g){
   document.body.appendChild(o);document.body.style.overflow='hidden';
   gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
-  if(RM()){o.animate([{opacity:0},{opacity:1}],{duration:200});return}
+  if(RM()){o.classList.add('lit');o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   if(LAMP_CATS(cat))lampEnter(o);
   if((cat==='marklyft'||cat==='onearm')&&mlEnter(o,g))return;
   /* Muskelgrupperna: figuren morphar till sin pose överst i kategorin */

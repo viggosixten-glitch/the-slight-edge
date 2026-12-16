@@ -657,7 +657,10 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .gsug button{background:var(--s2);border-radius:999px;padding:10px 15px;font-weight:600;font-size:calc(15*var(--fs))}
 .gpose.sm{height:min(27vh,230px)}
 /* Stil C (v3.13): muskelgrupperna har svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp */
-.gv.gmus .ex{background:rgba(62,123,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(62,123,255,.26)}
+/* Korten är blå bara när lampan lyser: de tänds med ljuset och släcks direkt med det */
+.gv.gmus .ex{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:background-color .55s ease,box-shadow .55s ease}
+.gv.gmus.lit .ex{background:rgba(62,123,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(62,123,255,.26)}
+.gv.gmus.unlit .ex{transition-duration:.11s}
 .gv.gmus .setb{background:rgba(255,255,255,.07)}
 .gv.gmus .ex .more{background:rgba(255,255,255,.08)}
 .gv.gmus .gadd{background:#3E7BFF;color:#fff}
@@ -1514,6 +1517,8 @@ svg[viewBox="0 0 24 24"]:not(.pbic) :is(path,line,circle,rect,polyline,polygon,e
 #wk .wkpr i{position:relative;height:4px;border-radius:999px;background:#2A2A32;overflow:hidden}
 #wk .wkpr i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g);transition:width .45s cubic-bezier(.32,.72,0,1)}
 #wk .wkt .wkskip{font-weight:600;font-size:calc(15*var(--fs));color:#8E8D98;padding:6px 0 6px 6px}
+#wk .wkt .wkall{flex:none;width:28px;height:28px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;color:#B9B8C2;background:rgba(255,255,255,.08)}
+#wk .wkt .wkall:active{transform:scale(.9)}
 #wk .wkc{position:relative;flex:1;min-height:0;margin-top:10px}
 #wk .wkci{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#wk .wkci::-webkit-scrollbar{display:none}
 #wk .wksafe{position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -3839,16 +3844,16 @@ function gmPill(pill,lamp,fw){const P=pill.getBoundingClientRect(),Lr=lamp.getBo
   c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
   c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,fill:'forwards'});
   return an.finished.then(()=>c)}
-function lampEnter(o){if(RM())return;const R=gmRefs(o);if(!R.lamp)return;const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
+function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit');return}const R=gmRefs(o);if(!R.lamp){o.classList.add('lit');return}const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
   if(R.ht&&R.gt){const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmOut(os,0);setTimeout(()=>oc.remove(),520);
     R.gt.style.opacity='0';const [nc,ns]=gmLetters(R.gt,R.gt.textContent);gmIn(ns,150).then(()=>{R.gt.style.opacity='';nc.remove()})}
   R.lamp.style.opacity='0';if(R.light)R.light.style.opacity='0';
-  const on=()=>{R.lamp.style.opacity='';
+  const on=()=>{R.lamp.style.opacity='';o.classList.add('lit');
     if(R.light){R.light.style.opacity='';R.light.animate([{opacity:0},{opacity:.75,offset:.22},{opacity:.3,offset:.38},{opacity:1}],{duration:620,easing:'ease-out'})}};
   if(R.pill)gmPill(R.pill,R.lamp,true).then(c=>{on();c.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=()=>c.remove()});else on();
   setTimeout(()=>hide.forEach(x=>x.style.visibility=''),900)}
 /* Tillbaka: ljuset dimmas bort direkt, lampan blir pillret igen och sidans namn blir Gym */
-function lampLeave(o){const R=gmRefs(o);o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
+function lampLeave(o){const R=gmRefs(o);o.classList.remove('lit');o.classList.add('unlit');o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
   if(RM()||!R.lamp){o.querySelectorAll('.glamp,.gmt').forEach(x=>x.style.opacity='0');return}
   const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');const show=()=>hide.forEach(x=>x.style.visibility='');
   if(R.gt){const [nc,ns]=gmLetters(R.gt,R.gt.textContent);R.gt.style.opacity='0';gmOut(ns,0);setTimeout(()=>nc.remove(),600)}
@@ -4254,7 +4259,7 @@ function openCat(cat,g){
   document.body.appendChild(o);document.body.style.overflow='hidden';
   gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
-  if(RM()){o.animate([{opacity:0},{opacity:1}],{duration:200});return}
+  if(RM()){o.classList.add('lit');o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   if(LAMP_CATS(cat))lampEnter(o);
   if((cat==='marklyft'||cat==='onearm')&&mlEnter(o,g))return;
   /* Muskelgrupperna: figuren morphar till sin pose överst i kategorin */
@@ -6493,11 +6498,13 @@ const obT=v=>typeof v==='function'?v():v;
 function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div');o.id='wk';o.setAttribute('role','dialog');o.setAttribute('aria-label','Walkthrough');
   o.innerHTML=`<div class="wkbg">${OB_SECS.map(s=>`<div class="wkl pbmesh pbgrain" data-s="${s}" style="--m0:${OBC[s].m0};--m1:${OBC[s].m1};--m2:${OBC[s].m2};--m3:${OBC[s].m3}"></div>`).join('')}</div>
     <div class="wksc"></div><svg class="wkdim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="wkring"></div><div class="wkblk"></div>
-    <div class="wkp"><div class="wkt"><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button></div>
+    <div class="wkp"><div class="wkt"><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button><button class="wkall" aria-label="Skip the whole guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="wkc"></div><div class="wkb"><button class="go">Continue</button></div></div><div class="wksafe"></div>
     <div class="wkpill"><button class="wkx" aria-label="Avsluta guiden"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="wkpo" aria-label="Show the guide again"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button></div>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
+  /* Krysset hoppar över hela guiden direkt. Den går att starta igen i Settings. */
+  o.querySelector('.wkall').onclick=()=>obSkipAll();
   o.querySelector('.bk').onclick=()=>{if(!OB)return;vib(6);obTypeStop();let j=OB.i-1;while(j>0&&!OB_STEPS[j].fs&&!OB_STEPS[j].cur&&OB_STEPS[j].wait&&!OB_STEPS[j].next&&!OB_STEPS[j].btn&&!OB_STEPS[j].q)j--;obGo(Math.max(0,j),-1)};
   o.querySelector('.go').onclick=()=>{if(!OB)return;vib(6);obTypeStop();
     if(OB.fsKey==='install'){obGo(0);return}
@@ -6534,6 +6541,11 @@ function obSkip(){
   if(st.page!=null){OB.min=false;goPage(st.page);return}
   obNext();
 }
+function obSkipAll(){if(!OB)return;vib(8);obTypeStop();
+  document.querySelectorAll('.bso,.cm').forEach(x=>x.remove());if(obQ('.gchoice'))closeChoice(true);
+  if(typeof prEd!=='undefined'&&prEd)prEd.close(prEd.id);if(pbAdd){pbAdd=false;pbRefresh()}
+  if(obQ('#gv')&&typeof closeCat==='function')closeCat();if(ui.bwc&&typeof camClose==='function')camClose();
+  obEnd();setTimeout(()=>bubble('Guide skipped. Start it again under Walkthrough in Settings.'),400)}
 function obGo(i,dir){
   if(!OB)return;const st=OB_STEPS[i];if(!st){obEnd();return}
   OB.timers.forEach(clearTimeout);OB.timers=[];OB.id++;cancelAnimationFrame(OB.raf);

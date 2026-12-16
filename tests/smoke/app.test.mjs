@@ -155,3 +155,18 @@ test('iOS-toppen: osynlig fast remsa överst så att statusfältet blir svart ut
   assert.equal((await top())[3],'rgb(8, 8, 11)');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
+
+test('guiden: krysset hoppar över hela guiden, muskelgruppens kort blir blå först när lampan lyser (v3.14)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>obStart(true));await p.waitForTimeout(900);
+  await p.click('#wk .wkall');await p.waitForTimeout(700);
+  assert.ok(await p.evaluate(()=>OB===null&&S.ob===1&&!document.getElementById('wk')),'guiden är stängd');
+  await p.evaluate(()=>{const q=document.getElementById('qo');if(q&&typeof closeQ==='function')closeQ();G.ex=[{id:'e1',cat:'legs',name:'Squat',w:100,sets:3,thr:6,step:2.5}];renderGym();goPage(3)});await p.waitForTimeout(600);
+  await p.evaluate(()=>openCat('legs',document.querySelector('#gym [data-part="legs"]')));await p.waitForTimeout(60);
+  assert.ok(!(await p.evaluate(()=>document.getElementById('gv').classList.contains('lit'))),'inte blå innan lampan tänds');
+  await p.waitForTimeout(1500);
+  assert.ok(await p.evaluate(()=>document.getElementById('gv').classList.contains('lit')),'blå när lampan lyser');
+  await p.evaluate(()=>closeCat());await p.waitForTimeout(30);
+  assert.ok(await p.evaluate(()=>{const o=document.getElementById('gv');return !o||!o.classList.contains('lit')}),'släcks direkt vid tillbaka');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

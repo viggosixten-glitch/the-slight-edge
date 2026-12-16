@@ -627,7 +627,10 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .gsug button{background:var(--s2);border-radius:999px;padding:10px 15px;font-weight:600;font-size:calc(15*var(--fs))}
 .gpose.sm{height:min(27vh,230px)}
 /* Stil C (v3.13): muskelgrupperna har svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp */
-.gv.gmus .ex{background:rgba(62,123,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(62,123,255,.26)}
+/* Korten är blå bara när lampan lyser: de tänds med ljuset och släcks direkt med det */
+.gv.gmus .ex{background:rgba(255,255,255,.055)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:background-color .55s ease,box-shadow .55s ease}
+.gv.gmus.lit .ex{background:rgba(62,123,255,.12)!important;box-shadow:inset 0 0 0 1px rgba(62,123,255,.26)}
+.gv.gmus.unlit .ex{transition-duration:.11s}
 .gv.gmus .setb{background:rgba(255,255,255,.07)}
 .gv.gmus .ex .more{background:rgba(255,255,255,.08)}
 .gv.gmus .gadd{background:#3E7BFF;color:#fff}
@@ -1484,6 +1487,8 @@ svg[viewBox="0 0 24 24"]:not(.pbic) :is(path,line,circle,rect,polyline,polygon,e
 #wk .wkpr i{position:relative;height:4px;border-radius:999px;background:#2A2A32;overflow:hidden}
 #wk .wkpr i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:var(--g);transition:width .45s cubic-bezier(.32,.72,0,1)}
 #wk .wkt .wkskip{font-weight:600;font-size:calc(15*var(--fs));color:#8E8D98;padding:6px 0 6px 6px}
+#wk .wkt .wkall{flex:none;width:28px;height:28px;margin-right:-6px;border-radius:50%;display:grid;place-items:center;color:#B9B8C2;background:rgba(255,255,255,.08)}
+#wk .wkt .wkall:active{transform:scale(.9)}
 #wk .wkc{position:relative;flex:1;min-height:0;margin-top:10px}
 #wk .wkci{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#wk .wkci::-webkit-scrollbar{display:none}
 #wk .wksafe{position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
