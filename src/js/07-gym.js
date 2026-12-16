@@ -954,13 +954,13 @@ function puHTML(){
 }
 /* Händerna (v3.14): en tecknad hand på var sida om mitten. Dra för bredd (händerna speglar varandra), tryck för att byta grepp
    (överhand: tummarna inåt, fingrarna över stången; underhand: handflatan mot dig, tummarna utåt), håll in för att göra en hand inaktiv (enarmad). */
-const PU_DMIN=24,PU_DMAX=124,PU_BY=41.5,PU_HS=.56;
+const PU_DMIN=24,PU_DMAX=124,PU_BY=41.5,PU_HS=.64;
 const puGrip=e=>{const g=e&&e.grip||{};return {d:clampV(+g.d||66,PU_DMIN,PU_DMAX),g:g.g==='under'?'under':'over',off:g.off==='l'||g.off==='r'?g.off:null}};
 function puHand(g,side,ly){const o=g.g==='over',off=g.off===side,fr=ly!=='back';
   /* Ritad som höger hand; vänster hand speglas. Små knubbiga tecknade nävar med platt ovansida, en hudfärg utan glans och en något ljusare kontur.
      Överhand: handryggen mot dig framför stången, tummen inåt och underifrån.
      Underhand (handflatorna mot dig): handflatan bakom stången, fingrarna framför över stången och tummen underifrån tvärs över. */
-  const arm='<path class="phs" d="M-9 16 C-9.6 22 -10.6 30 -11.8 42 L11.8 42 C10.6 30 9.6 22 9 16 Z"/>';
+  const arm='<path class="phs" d="M-9 16 C-9.2 24 -9.5 32 -9.9 42 L9.9 42 C9.5 32 9.2 24 9 16 Z"/>';
   let h='';
   if(o){if(fr)h=`${arm}<path class="phs" d="M-13.4 16 C-17.8 16.4 -20.4 13.6 -20.2 10 C-20 6.6 -17.6 4.4 -14.6 4.6 L-13.6 4.8 Z"/><path class="phk" d="M-19.3 7.6 Q-17.8 6.1 -16.1 6.9"/>
       <path class="phs" d="M-14 -11 Q-14 -16.2 -10.4 -16.6 Q-8.2 -16.7 -6.9 -15.8 Q-5.4 -17.1 -3.4 -17 Q-1.4 -17.1 0.2 -15.9 Q1.8 -17 3.8 -16.9 Q5.8 -17 7.3 -15.8 Q8.6 -16.7 10.8 -16.5 Q15 -16 15 -11 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>
@@ -984,7 +984,7 @@ function puHandsMount(o,e){const sv=o.querySelector('.pubw svg.pub');if(!sv||!e|
   const end=ev=>{if(!d||ev.pointerId!==d.id)return;const q=d;d=null;clearTimeout(q.lp);q.h.classList.remove('drag');const g=puGrip(e);
     if(q.on){g.d=Math.round(q.nd||q.d0);e.grip=g;puSave(e);return}
     if(ev.type==='pointerup'){g.g=g.g==='over'?'under':'over';e.grip=g;vib(8);puSave(e);puRefresh(e);
-      const nh=o.querySelectorAll('.pubw .phand .phin');if(!RM())nh.forEach(x=>x.animate([{opacity:.3},{opacity:1}],{duration:260,easing:'ease-out'}))}};
+      const nh=o.querySelectorAll('.pubw .phand:not(.off) .phin');if(!RM())nh.forEach(x=>x.animate([{opacity:.3},{opacity:1}],{duration:260,easing:'ease-out'}))}};
   sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end);
   sv.addEventListener('keydown',ev=>{const h=ev.target.closest&&ev.target.closest('.phand');if(!h)return;const g=puGrip(e);
     if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();g.g=g.g==='over'?'under':'over'}else if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();g.d=clampV(g.d+((ev.key==='ArrowRight')===(h.dataset.side==='r')?6:-6),PU_DMIN,PU_DMAX)}else return;
