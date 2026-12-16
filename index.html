@@ -1784,10 +1784,8 @@ html.wkon .pager{z-index:2}
 .pub .phand.drag{cursor:grabbing}
 .pub .phs{fill:#E9A77E;stroke:#D9946B;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .pub .phk{fill:none;stroke:#D9946B;stroke-width:1;stroke-linecap:round;vector-effect:non-scaling-stroke}
-/* Inaktiv hand: heltäckande dämpad färg i stället för genomskinlighet, så att handflata och fingrar (två lager runt stången) ser ut som en hand */
-.pub .phand .phs,.pub .phand .phk{transition:fill .25s ease,stroke .25s ease}
-.pub .phand.off .phs{fill:#59473F;stroke:#4A3A33}
-.pub .phand.off .phk{stroke:#4A3A33}
+/* Inaktiv hand: ritas i ett enda lager (se puHand) och tonas ned som en grupp, så alla delar får samma genomskinlighet */
+.pub .phand.off .phin{opacity:.16}
 .pub .phand.drag .phin{filter:drop-shadow(0 0 4px rgba(62,123,255,.8))}
 .pub .phand:focus-visible .phs{stroke:#3E7BFF}
 .pub .phands.back{pointer-events:none}
@@ -4745,23 +4743,25 @@ function puHTML(){
 }
 /* Händerna (v3.14): en tecknad hand på var sida om mitten. Dra för bredd (händerna speglar varandra), tryck för att byta grepp
    (överhand: tummarna inåt, fingrarna över stången; underhand: handflatan mot dig, tummarna utåt), håll in för att göra en hand inaktiv (enarmad). */
-const PU_DMIN=24,PU_DMAX=124,PU_BY=41.5,PU_HS=.64;
+const PU_DMIN=24,PU_DMAX=124,PU_BY=41.5,PU_HS=.72;
 const puGrip=e=>{const g=e&&e.grip||{};return {d:clampV(+g.d||66,PU_DMIN,PU_DMAX),g:g.g==='under'?'under':'over',off:g.off==='l'||g.off==='r'?g.off:null}};
 function puHand(g,side,ly){const o=g.g==='over',off=g.off===side,fr=ly!=='back';
+  /* Inaktiv hand: hela handen ritas i ett lager och tonas som en grupp, så att alla delar får samma genomskinlighet */
+  if(off&&!fr)return '';
   /* Ritad som höger hand; vänster hand speglas. Små knubbiga tecknade nävar med platt ovansida, en hudfärg utan glans och en något ljusare kontur.
      Överhand: handryggen mot dig framför stången, tummen inåt och underifrån.
      Underhand (handflatorna mot dig): handflatan bakom stången, fingrarna framför över stången och tummen underifrån tvärs över. */
-  const arm='<path class="phs" d="M-9 16 C-9.2 24 -9.5 32 -9.9 42 L9.9 42 C9.5 32 9.2 24 9 16 Z"/>';
+  const arm='<path class="phs" d="M-9 16 C-9.1 22 -9.3 27 -9.5 31 L9.5 31 C9.3 27 9.1 22 9 16 Z"/>';
   let h='';
   if(o){if(fr)h=`${arm}<path class="phs" d="M-13.4 16 C-17.8 16.4 -20.4 13.6 -20.2 10 C-20 6.6 -17.6 4.4 -14.6 4.6 L-13.6 4.8 Z"/><path class="phk" d="M-19.3 7.6 Q-17.8 6.1 -16.1 6.9"/>
       <path class="phs" d="M-14 -11 Q-14 -16.2 -10.4 -16.6 Q-8.2 -16.7 -6.9 -15.8 Q-5.4 -17.1 -3.4 -17 Q-1.4 -17.1 0.2 -15.9 Q1.8 -17 3.8 -16.9 Q5.8 -17 7.3 -15.8 Q8.6 -16.7 10.8 -16.5 Q15 -16 15 -11 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>
       <path class="phk" d="M-6.9 -15.6 L-6.6 -11.4 M0.2 -15.7 L0.3 -11.6 M7.3 -15.6 L7.1 -11.4 M-11.4 -9.2 Q-10.4 -10.4 -9.2 -9.2 M-4.4 -9.6 Q-3.4 -10.8 -2.2 -9.6 M2.8 -9.6 Q3.8 -10.8 5 -9.6 M9.6 -9.2 Q10.6 -10.4 11.8 -9.2"/>`}
-  else if(!fr)h=`${arm}<path class="phs" d="M-14 -9 C-14 -13 -11.4 -15 -7 -15 L8 -15 C12.4 -15 15 -13 15 -9 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>`;
-  else{const F=[[-13.6,6,-15.2,-3],[-7.6,7,-16.6,-2],[-0.6,7.6,-17.3,-1.6],[7,7.4,-16.6,-2]];
-    h=F.map(([x,w,t,b])=>`<rect class="phs" x="${x}" y="${t}" width="${w}" height="${b-t}" rx="${(w/2-.5).toFixed(2)}"/><path class="phk" d="M${x+1.3} ${t+6.4} Q${x+w/2} ${t+7.4} ${x+w-1.3} ${t+6.4}"/>`).join('')
+  else if(!fr||off)h=`${arm}<path class="phs" d="M-14 -9 C-14 -13 -11.4 -15 -7 -15 L8 -15 C12.4 -15 15 -13 15 -9 L15 10 C15 17.4 11 21 4 21 L-5 21 C-11 21 -14 17.4 -14 10 Z"/>`;
+  if(!o&&fr){const F=[[-13.6,6,-15.2,-3],[-7.6,7,-16.6,-2],[-0.6,7.6,-17.3,-1.6],[7,7.4,-16.6,-2]];
+    h+=F.map(([x,w,t,b])=>`<rect class="phs" x="${x}" y="${t}" width="${w}" height="${b-t}" rx="${(w/2-.5).toFixed(2)}"/><path class="phk" d="M${x+1.3} ${t+6.4} Q${x+w/2} ${t+7.4} ${x+w-1.3} ${t+6.4}"/>`).join('')
       +`<path class="phs" d="M14.4 15.4 C16 14 16.4 11.2 15.8 8.8 C15.4 7.2 14.4 6.2 13 5.8 L4.2 4 C2.2 3.7 0.9 4.7 0.8 6.1 C0.7 7.5 1.7 8.5 3.2 8.8 L10 9.9 C11.8 10.3 12.8 12 12.8 14.6 Z"/><path class="phk" d="M2.2 4.5 Q1.2 6.1 2.2 8 M7.6 9.3 Q8.3 7.2 7.8 5"/>`}
   return `<g class="phand${off?' off':''}${fr?'':' bk'}" data-side="${side}"${fr?` role="button" tabindex="0" aria-label="${side==='l'?'Left':'Right'} hand, ${o?'overhand':'underhand'} grip${off?', not in use':''}. Drag for width, tap to change grip, hold to ${off?'use':'rest'} this hand"`:' aria-hidden="true"'}>
-    <g class="phin" transform="translate(${side==='l'?170-g.d:170+g.d} ${PU_BY}) scale(${side==='l'?-PU_HS:PU_HS} ${PU_HS})">${fr?'<rect x="-38" y="-34" width="76" height="104" fill="transparent"/>':''}${h}</g></g>`}
+    <g class="phin" transform="translate(${side==='l'?170-g.d:170+g.d} ${PU_BY}) scale(${side==='l'?-PU_HS:PU_HS} ${PU_HS})">${fr?'<rect x="-38" y="-34" width="76" height="92" fill="transparent"/>':''}${h}</g></g>`}
 const puHands=(e,ly)=>{if(!e)return '';const g=puGrip(e);return `<g class="phands ${ly||'front'}">${puHand(g,'l',ly)}${puHand(g,'r',ly)}</g>`};
 function puHandsMount(o,e){const sv=o.querySelector('.pubw svg.pub');if(!sv||!e||sv._ph)return;sv._ph=1;let d=null;
   const toU=x=>{const b=sv.getBoundingClientRect();return (x-b.left)/b.width*340};

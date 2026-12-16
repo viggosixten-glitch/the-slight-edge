@@ -1754,10 +1754,8 @@ html.wkon .pager{z-index:2}
 .pub .phand.drag{cursor:grabbing}
 .pub .phs{fill:#E9A77E;stroke:#D9946B;stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .pub .phk{fill:none;stroke:#D9946B;stroke-width:1;stroke-linecap:round;vector-effect:non-scaling-stroke}
-/* Inaktiv hand: heltäckande dämpad färg i stället för genomskinlighet, så att handflata och fingrar (två lager runt stången) ser ut som en hand */
-.pub .phand .phs,.pub .phand .phk{transition:fill .25s ease,stroke .25s ease}
-.pub .phand.off .phs{fill:#59473F;stroke:#4A3A33}
-.pub .phand.off .phk{stroke:#4A3A33}
+/* Inaktiv hand: ritas i ett enda lager (se puHand) och tonas ned som en grupp, så alla delar får samma genomskinlighet */
+.pub .phand.off .phin{opacity:.16}
 .pub .phand.drag .phin{filter:drop-shadow(0 0 4px rgba(62,123,255,.8))}
 .pub .phand:focus-visible .phs{stroke:#3E7BFF}
 .pub .phands.back{pointer-events:none}
