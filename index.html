@@ -1138,9 +1138,6 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .prr{padding:4px;border-radius:11px;--hc:139,92,246;--cs:calc((100cqw - 48px) / 9)}
 .prr.rg{border-radius:11px calc(var(--cs) / 2 + 4px) calc(var(--cs) / 2 + 4px) 11px}
 .prr::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#108C3F,#18C057);opacity:0;pointer-events:none}
-.prr.done::before,.prr.undone::before{opacity:1}
-.prr.fresh::before{animation:pin .48s cubic-bezier(.32,.72,0,1) both}
-.prr.undone::before{animation:pout .32s cubic-bezier(.32,.72,0,1) forwards}
 @keyframes pin{from{clip-path:inset(0 0 0 100% round 11px)}to{clip-path:inset(0 0 0 0 round 11px)}}
 @keyframes pout{from{clip-path:inset(0 0 0 0 round 11px)}to{clip-path:inset(0 0 0 100% round 11px)}}
 .prr>i{position:relative}
@@ -1155,9 +1152,7 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .wkd.td em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .prr{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;transition:opacity .15s ease}
 .prr.plift{transform:scale(1.03);z-index:5;transition:transform .2s cubic-bezier(.23,1,.32,1);background:#15151B;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.prr.plift.done{background:transparent}
 .prr.pdrag{transition:none}
-.prr.done .prn{color:#fff;background:none;-webkit-text-fill-color:#fff}
 
 .hring{position:fixed;z-index:99;pointer-events:none;overflow:visible}
 .hring path{fill:none;stroke:#fff;stroke-width:var(--lw);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
@@ -1174,15 +1169,12 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .prr .pc.pend.cb{animation:cbp 2.2s ease-in-out infinite}
 @keyframes cbp{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.prr .pc.pend.cb{animation:none}}
-.prr.done .pc.miss,.prr.done .pc.pend{background:rgba(0,0,0,.3);box-shadow:none}
-.prr.done .pc.fut{background:rgba(0,0,0,.14)}
 .prr .pc b{color:var(--hf,#fff)!important;font-style:normal;font-family:var(--round);font-size:calc(13*var(--fs));font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prr .pc.pop{animation:dotpop .38s cubic-bezier(.2,.8,.2,1)}
 .prr .pc.hm{transform:scale(.86)}
 .prr .pwr{background:none!important;box-shadow:none!important;position:relative}
 .pwr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .pwr .tk{stroke:rgba(255,255,255,.12)}
-.prr.done .pwr .tk{stroke:rgba(0,0,0,.2)}
 .pwr .pg{transition:stroke-dashoffset .6s var(--ease-out)}
 .pwr.anim .pg{animation:pring .6s var(--ease-out) both}
 @keyframes pring{from{stroke-dashoffset:var(--o0)}}
@@ -1719,7 +1711,7 @@ html.wkon .pager{z-index:2}
 /* Personbästa: pelarna fyller resten av skärmen och går ut nedanför kanten */
 .gv.gpb{overflow:hidden}
 .gv.gpb .gvin{height:100%;min-height:100svh;box-sizing:border-box;padding-bottom:0}
-.podium{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;gap:var(--gp,8px);padding:34px var(--sm,22px) 0;margin:6px -14px 0;overflow:hidden;position:relative}
+.podium{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;gap:var(--gp,8px);padding:clamp(34px,calc(26svh - 40px),260px) var(--sm,22px) 0;margin:6px -14px 0;overflow:hidden;position:relative}
 .ped{flex:0 0 calc((100% - (var(--c,5) - 1)*var(--gp,8px))/var(--c,5));max-width:170px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;position:relative}
 .ped.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 16px 22px rgba(110,60,0,.35))}
 .ped.tgt .colsh{box-shadow:inset 0 0 0 3px #fff,0 0 24px rgba(255,255,255,.6)}
@@ -1791,10 +1783,26 @@ html,body{overscroll-behavior-x:none}
 .gv,.bs,.qas,.qstage,.cfv,#wk .wkci{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
 .tabs{overflow-x:hidden}.tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gv>.gvin{overflow-x:clip}
+
+/* v3.15: bakgrund med mjuka färgmoln i sidans tema (Playbook sand, Habits violett, My Edge grön, Gym blå).
+   Fast lager bakom allt; toppen hålls svart (maskad) så att statusfältet och pillerraden fortsatt är #08080B. Byte = bara opacity. */
+body{background:transparent!important}
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px);mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px)}
+.mesh i{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="1"] .mesh i:nth-child(2),body[data-pg="2"] .mesh i:nth-child(3),body[data-pg="3"] .mesh i:nth-child(4){opacity:1}
+.mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.26),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.17),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.06))}
+.mesh i:nth-child(2){background:radial-gradient(75% 42% at 10% 30%,rgba(124,58,237,.30),rgba(124,58,237,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(217,70,239,.18),rgba(217,70,239,0) 72%),linear-gradient(180deg,rgba(124,58,237,0) 30%,rgba(124,58,237,.07))}
+.mesh i:nth-child(3){background:radial-gradient(75% 42% at 10% 30%,rgba(10,158,66,.26),rgba(10,158,66,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(16,217,91,.15),rgba(16,217,91,0) 72%),linear-gradient(180deg,rgba(10,158,66,0) 30%,rgba(10,158,66,.06))}
+.mesh i:nth-child(4){background:radial-gradient(75% 42% at 10% 30%,rgba(37,99,235,.36),rgba(37,99,235,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(14,165,233,.24),rgba(14,165,233,0) 72%),linear-gradient(180deg,rgba(29,78,216,.04) 20%,rgba(29,78,216,.12))}
+/* v3.15 Habits: ingen grön rad när dagen är klar (de andra rutorna lyser inte upp), prickar för fokus till höger om diagrammet */
+.pchdots{position:absolute;right:0;top:12px;bottom:24px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vh,11px);touch-action:none}
+.pchdots i{display:block;width:8px;height:8px;border-radius:50%;opacity:.4;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s ease}
+.pchdots i.on{opacity:1;transform:scale(1.45);box-shadow:0 0 0 1.5px #08080B,0 0 0 3px rgba(255,255,255,.85)}
+.pchdots::before{content:'';position:absolute;inset:-8px -6px;}
 </style>
 </head>
 <body>
-<div class="sbstrip" id="sbstrip" aria-hidden="true"></div>
+<div class="sbstrip" id="sbstrip" aria-hidden="true"></div><div class="mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="pl" id="pl" role="status" aria-label="Loading"><div class="pl-s"><div class="pl-w" style="--i:0;--g:linear-gradient(90deg,#E8964E,#F4CF82)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:1;--g:linear-gradient(90deg,#7C3AED,#D946EF)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:2;--g:linear-gradient(90deg,#0A9E42,#10D95B)" aria-hidden="true"><b>Edge</b><i>Edge</i></div><div class="pl-w" style="--i:3;--g:linear-gradient(90deg,#2563EB,#22D3EE)" aria-hidden="true"><b>Edge</b><i>Edge</i></div></div></div>
 <div class="brand" id="brand"><button class="sbtn hset" id="hset" data-act="settings" aria-label="Settings"></button><div class="bw" aria-hidden="true"><span class="hdt" data-bt="2">Edge</span><span class="hdt g" data-bt="0" style="--g:linear-gradient(90deg,#E8964E,#F4CF82)">Playbook</span><span class="hdt g" data-bt="1" style="--g:linear-gradient(90deg,#7C3AED,#D946EF)">Habits</span><span class="hdt g" data-bt="3" style="--g:linear-gradient(90deg,#2563EB,#22D3EE)">Gym</span></div></div>
 <nav class="pager" aria-label="Pages"><button data-page="0" aria-label="Playbook" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#E8964E,#F4CF82)">Playbook</span><i style="background:linear-gradient(90deg,#E8964E,#F4CF82);opacity:.3"></i></button><button data-page="1" aria-label="Habits" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#7C3AED,#D946EF)">Habits</span><i style="background:linear-gradient(90deg,#7C3AED,#D946EF);opacity:.3"></i></button><button data-page="2" aria-label="My Edge" aria-current="page" style="flex-grow:2.8"><span class="plbl" style="--pg:linear-gradient(90deg,#0A9E42,#10D95B)">My Edge</span><i style="background:linear-gradient(90deg,#0A9E42,#10D95B)"></i></button><button data-page="3" aria-label="Gym" aria-current="false"><span class="plbl" style="--pg:linear-gradient(90deg,#2563EB,#22D3EE)">Gym</span><i style="background:linear-gradient(90deg,#2563EB,#22D3EE);opacity:.3"></i></button></nav>
@@ -1995,7 +2003,7 @@ const dec=(n,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFrac
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- lagring ---------- */
-const KEY='lifedesigner:v1',APP_V='3.14.2';
+const KEY='lifedesigner:v1',APP_V='3.15';
 let S=null, ui={range:'30',tab:0,cost:'priv',chart:'edge',tl:{},anim:'',canim:'',page:2,pday:'t',phv:'w',pwk:0,pmo:0,prr:'30',openEx:{}}, storageOK=false, undoT=null, lastDel=null, noClick=0;
 function fresh(){const t=today();return{v:DATA_V,start:t,north:'',target:addDays(t,365),goal:3,doneLog:{},fixed:[],bizFixed:[],invoices:[],days:{},salary:null,revenue:{},refl:{},salarySnooze:null}}
 const MAIN_KEYS=['start','startV','north','target','goal','goalHist','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur','plDay'];
@@ -3877,8 +3885,8 @@ function gmLetters(el,txt){const r=el.getBoundingClientRect(),cs=getComputedStyl
   [...c.children].forEach(sp=>{sp.style.cssText=`background:${bg};background-size:${w}px 100%;background-position:${-sp.offsetLeft}px 0;-webkit-background-clip:text;background-clip:text;color:transparent`});
   return [c,[...c.children]]}
 const gmStep=n=>Math.min(45,200/Math.max(1,n-1));
-function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
-function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
+function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
+function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
 /* Korten i muskelgrupperna är osynliga på svart och lyses bara upp av lampan: varje kort får ljusets styrka där det sitter
    (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Alla kort får lika mycket blått sken. */
 const LSTOP=[[0,.42],[.07,.21],[.16,.105],[.3,.05],[.5,.024],[.82,0]];
@@ -3890,15 +3898,15 @@ function exLight(o){const L=o.querySelector('.glight'),gi=o.querySelector('.gvin
 function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySelectorAll('#brand .hdt')].find(x=>x.textContent.trim()==='Gym');if(gt&&gh){const bi=getComputedStyle(gh).backgroundImage;if(bi&&bi!=='none')gt.style.backgroundImage=bi}}
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
 /* Pillret ⇄ lampan. fw = framåt (pillret → lampan). */
-function gmPill(pill,lamp,fw){const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
+function gmPill(pill,lamp,fw,dl){dl=dl||0;const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
   c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i>';document.body.appendChild(c);
   const at=(l,r,t,h)=>({left:l+'px',width:(r-l)+'px',top:t+'px',height:h+'px'});
   /* Först glider pillret centrerat till lampans bredd (kvar på sin höjd), sen smalnar det av och åker upp samtidigt. Tillbaka baklänges. */
   const k=fw?[at(P.left,P.right,P.top,P.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.48},at(Lr.left,Lr.right,Lr.top,Lr.height)]
             :[at(Lr.left,Lr.right,Lr.top,Lr.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.52},at(P.left,P.right,P.top,P.height)];
-  const D=fw?600:540,an=c.animate(k,{duration:D,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
-  c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
-  c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,fill:'forwards'});
+  const D=fw?600:540,an=c.animate(k,{duration:D,delay:dl,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+  c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,delay:dl,fill:'both'});
+  c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,delay:dl,fill:'both'});
   return an.finished.then(()=>c)}
 function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit');return}const R=gmRefs(o);if(!R.lamp){o.classList.add('lit');return}const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
   if(R.ht&&R.gt){const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmOut(os,0);setTimeout(()=>oc.remove(),520);
@@ -3909,14 +3917,15 @@ function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit'
   if(R.pill)gmPill(R.pill,R.lamp,true).then(c=>{on();c.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=()=>c.remove()});else on();
   setTimeout(()=>hide.forEach(x=>x.style.visibility=''),900)}
 /* Tillbaka: ljuset dimmas bort direkt, lampan blir pillret igen och sidans namn blir Gym */
-function lampLeave(o){const R=gmRefs(o);o.classList.remove('lit');o.classList.add('unlit');o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
+function lampLeave(o,dl){const R=gmRefs(o);o.classList.remove('lit');o.classList.add('unlit');o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
   if(RM()||!R.lamp){o.querySelectorAll('.glamp,.gmt').forEach(x=>x.style.opacity='0');return}
   const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');const show=()=>hide.forEach(x=>x.style.visibility='');
   if(R.gt){const [nc,ns]=gmLetters(R.gt,R.gt.textContent);R.gt.style.opacity='0';gmOut(ns,0);setTimeout(()=>nc.remove(),600)}
   let n=0;const done=()=>{if(++n>=2)show()};
-  if(R.ht){R.ht.style.visibility='hidden';const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmIn(os,170).then(()=>{oc.remove();done()})}else done();
-  R.lamp.style.opacity='0';if(R.pill)gmPill(R.pill,R.lamp,false).then(c=>{c.remove();done()});else done();
-  setTimeout(show,1400)}
+  if(R.ht){R.ht.style.visibility='hidden';const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmIn(os,170).then(()=>{R.ht.style.visibility='';requestAnimationFrame(()=>oc.remove());done()})}else done();
+  /* Pillret visas i samma bildruta som klonen landar, så att det aldrig glappar */
+  R.lamp.style.opacity='0';if(R.pill)gmPill(R.pill,R.lamp,false,dl).then(c=>{R.pill.style.visibility='';requestAnimationFrame(()=>c.remove());done()});else done();
+  setTimeout(show,1400+(dl||0))}
 const posePts=s=>{const a=s.split(' ').map(Number),o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
 /* Morphen: konturen flyter från figuren på gymsidan till posen överst i kategorin (och glider dit samtidigt),
    medan de inre linjerna tonar ut och in. dir 1 = in i kategorin, -1 = tillbaka till figuren. */
@@ -4273,7 +4282,8 @@ function mlCam(o){
 }
 /* t = 0 är figuren, t = 1 är marklyftsvyn. Samma funktion spelas framåt och baklänges. */
 function mlFrame(C,t){
-  const p1=EZ_CAM(Math.min(1,t/.6)),p2=EZ_IO(clampV((t-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
+  /* Tillbaka (C.rev): stången lämnar toppen direkt och är framme vid figuren efter 60 %, så att den aldrig ligger kvar under pillret */
+  const p1=C.rev?1-EZ_IO(Math.min(1,(1-t)/.6)):EZ_CAM(Math.min(1,t/.6)),p2=EZ_IO(clampV((t-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
   C.sv.style.transform=`translate(${C.t0[0]*(1-p1)}px,${C.t0[1]*(1-p1)}px) scale(${sc})`;
   lbDraw(C.sv,C.SH,p2);
   const f=clampV((t-.9)/.1,0,1);C.sv.style.opacity=String(1-f);C.bar.style.opacity=String(f);
@@ -4300,7 +4310,7 @@ function mlLeave(o,g,fin){
   o.style.background='transparent';C.cam.style.background='#08080B';
   C.uiEls.forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}));
   if(C.pu)C.bar.querySelectorAll('.lad,.pload').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}));
-  C.world.animate([{transform:C.out},{transform:'none'}],{duration:D*.6,delay:D*.4,easing:'cubic-bezier(1,0,.68,.28)',fill:'both'});
+  C.rev=true;C.world.animate([{transform:C.out},{transform:'none'}],{duration:D*.6,easing:'cubic-bezier(.45,0,.55,1)',fill:'both'});
   C.cam.animate([{backgroundColor:'#08080B'},{backgroundColor:'#08080B',offset:.6},{backgroundColor:'rgba(8,8,11,0)'}],{duration:D,fill:'forwards'});
   mlRun(C,-1,D,()=>{fin();camEnd(C)});
   return true;
@@ -4313,7 +4323,7 @@ function openCat(cat,g){
   ui.gv={cat,part:g.dataset.part};ui.gform=null;ui.openEx=ui.openEx||{};
   const o=document.createElement('div');o.className='gv';o.id='gv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',CATS[cat]);
   document.body.appendChild(o);document.body.style.overflow='hidden';
-  gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);
+  gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);if(cat==='pb')pbRise(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
   if(RM()){o.classList.add('lit');o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   if(LAMP_CATS(cat))lampEnter(o);
@@ -4335,11 +4345,14 @@ function openCat(cat,g){
 }
 /* Statusfältets färg i iOS följer remsan överst: guld i personbästa, annars appens svarta */
 function sbTint(c){const s=document.getElementById('sbstrip');if(s)s.style.backgroundColor=c}
+/* Fokus tillbaka till muskeln bara vid tangentbord, annars lyser muskeln blått (focus-visible) efter ett tryck */
+let gPtr=true;addEventListener('pointerdown',()=>{gPtr=true},true);addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '||e.key==='Escape')gPtr=false},true);
 function closeCat(){
   const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
-  lampLeave(o);
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
+  /* Marklyft och pull-ups: stången åker först ner mot figuren, sen blir lampan pillret, så att de aldrig krockar */
+  lampLeave(o,(part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&!RM()?260:0);
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -4436,7 +4449,7 @@ const isBar=e=>e.cat==='marklyft';
 function applyNext(){const t=today();let ch=false;G.ex.forEach(e=>{if(e.next!=null&&e.nextD&&e.nextD<t){e.w=e.next;if(isBar(e))e.plates=platesFor(e.w);delete e.next;delete e.nextD;ch=true}});if(ch)gsave()}
 const curLog=e=>(L[today()]||{})[e.id];
 const actSet=e=>{const a=(ui.exAct||{})[e.id];if(a!=null&&a<e.sets)return a;const c=curLog(e),r=(c&&c.r)||[];for(let i=0;i<e.sets;i++)if(r[i]==null)return i;return e.sets-1};
-const defReps=(e,i)=>{const c=curLog(e);if(c&&c.r&&c.r[i]!=null)return c.r[i];const l=lastLog(e.id);return l&&l.r[i]!=null?l.r[i]:e.thr};
+const defReps=(e,i)=>{const c=curLog(e);if(c&&c.r&&c.r[i]!=null)return c.r[i];const l=lastLog(e.id);return l&&l.r&&l.r[i]!=null?l.r[i]:(e.thr||8)};
 /* Skivor: tävlingsfärger. [kg, färg, tjocklek på stången, höjd på stången, storlek i hyllan] */
 const PLATES=[[25,'#E5322D',15,96,74],[20,'#2F6BFF',13,96,74],[15,'#F5C518',11,96,74],[10,'#12A150',9,96,74],[5,'#F5F4F7',7,58,60],[2.5,'#F5F4F7',6,46,50]];
 const plInfo=kg=>PLATES.find(p=>p[0]===kg);
@@ -4989,6 +5002,9 @@ function pbHTML(){
   if(f)h+=`<div class="pbscr" data-g="fcancel"></div><div class="pbsheet">${pbForm(f.id?G.pb.find(x=>x.id===f.id):null)}</div>`;
   return h;
 }
+/* När man går in i personbästa glider pelarna upp underifrån, 1:an först, sedan 2, 3 … */
+function pbRise(o){if(RM())return;const ps=[...o.querySelectorAll('.podium .ped')],h=innerHeight*.75,n=ps.filter(x=>!x.classList.contains('ghost')).length;
+  ps.forEach(x=>{const r=x.classList.contains('ghost')?n:+x.dataset.r||0;x.animate([{transform:`translateY(${h}px)`},{transform:'none'}],{duration:720,delay:260+r*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}
 /* Dra pedestalerna: följer fingret, släpp på en annan pedestal så byter de plats (och höjd) */
 function pedMount(o){const pod=o.querySelector('.podium');if(!pod||pod._m)return;pod._m=1;let d=null;
   if(ui.pbNew){const nw=pod.querySelector('.pnew');if(nw&&!RM())nw.animate([{transform:'translateY(110%)'},{transform:'translateY(-3%)',offset:.75},{transform:'none'}],{duration:760,easing:'cubic-bezier(.23,1,.32,1)'});ui.pbNew=null}
@@ -5263,7 +5279,8 @@ function expRes(p){
   else if(during!==null)s+=` Your habits during the experiment: <b>${during}%</b>.`;
   return `<div class="pres">${s}<br><button class="pmove" data-pa="move" data-pid="${p.id}">${ARROW}Move to habits</button></div>`;
 }
-const PFO=[.45,.6,.78,.9,1,1];
+/* Rutorna tonas successivt ju längre bak i tiden (v3.15), svagast längst bak där namnet ligger, så att texten inte störs */
+const PFO=[.2,.3,.42,.56,.72,.88];
 const prSeen={done:new Set(),init:false,ring:{}};
 function prRing(p,wc){
   const C=2*Math.PI*18,f=Math.min(1,wc/p.per),off=(C*(1-f)).toFixed(2),prev=prSeen.ring[p.id],an=prev!==undefined&&prev!==off&&!ui.pdry;
@@ -5378,7 +5395,7 @@ function prChart(){
   let from=r==='all'?s0:addDays(t,-(+r-1));if(r!=='all'&&from<s0&&diffDays(s0,t)>=1)from=s0;if(diffDays(from,t)<1)from=addDays(t,-1);
   const days=[];for(let k=from;k<=t;k=addDays(k,1))days.push(k);
   const el=document.getElementById('pr'),W=Math.round(Math.min(520,(el&&el.getBoundingClientRect().width)||360))-36,H=Math.max(100,Math.round(innerHeight/6)); /* 1/6 av skärmens höjd */
-  const L=34,R=10,T=12,B=24,X=i=>L+(days.length>1?i/(days.length-1):.5)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
+  const L=34,R=26,T=12,B=24,X=i=>L+(days.length>1?i/(days.length-1):.5)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
   /* Linjerna jämnas ut (gaussisk utjämning) innan kurvan ritas, så de blir runda i stället för sicksack. Avläsningen visar de riktiga värdena. */
   const sig=r==='7'?1.1:Math.max(1.8,days.length/18),rad=Math.ceil(sig*2.5);
   const soft=v=>v.map((x,i)=>{if(x==null)return null;let a=0,w=0;for(let j=-rad;j<=rad;j++){const y=v[i+j];if(y==null)continue;const k=Math.exp(-(j*j)/(2*sig*sig));a+=y*k;w+=k}return a/w});
@@ -5401,8 +5418,11 @@ function prChart(){
   return `<section class="pch" id="pch">${prHead(fo)}
     <div class="pchw" id="pchw" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${esc(prAria(series))}">${defs}${grid}${gl}${paths}
       <text x="${L}" y="${H-6}" fill="#8E8D98" font-size="11" font-weight="700" font-family="inherit">${dlabel(days[0])}</text><text x="${W-R}" y="${H-6}" fill="#F5F4F7" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">Today</text>
-      <g id="pchx"></g></svg><div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
+      <g id="pchx"></g></svg>${prDots(series,fo)}<div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
 }
+/* En prick per habit till höger om diagrammet. Tryck eller håll in och dra längs prickarna för att välja fokus. */
+function prDots(series,fo){return `<div class="pchdots" id="pchdots" role="radiogroup" aria-label="Focus habit">${series.map(x=>`<i role="radio" tabindex="0" data-sid="${x.id}" aria-checked="${x.id===fo.id}" aria-label="${esc(x.t)}" class="${x.id===fo.id?'on':''}" style="background:linear-gradient(135deg,rgb(${x.g[0]}),rgb(${x.g[1]}));--dg:${x.g[0]}"></i>`).join('')}</div>`}
+function prPick(id){if(!PCH||!id)return;const cur=PCH.fo&&PCH.fo.id;if(id===cur)return;ui.phl=id;prFocus();vib(6)}
 /* Rubriken: "Strongest · Read 10 pages · 86 %". Platsen bland habits, namnet i habitens gradient, snittet för perioden. */
 function prHead(fo){const P=PCH,n=P.ranked.length,i=P.ranked.indexOf(fo);
   const k=n<2||i<0?'':i===0?'Strongest · ':i===n-1?'Weakest · ':`#${i+1} of ${n} · `;
@@ -5430,6 +5450,7 @@ function prFocus(){
   const oh=old.querySelector('#pchh'),nh=nw.querySelector('#pchh');if(oh&&nh){nh.classList.add('sw');oh.replaceWith(nh)}
   const os=old.querySelector('#pseg'),ns=nw.querySelector('#pseg');if(os&&ns)os.setAttribute('style',ns.getAttribute('style'));
   const sv=nw.querySelector('svg');if(sv&&svg)svg.setAttribute('aria-label',sv.getAttribute('aria-label'));
+  const od=old.querySelector('#pchdots');if(od)od.querySelectorAll('i').forEach(d=>{const on=d.dataset.sid===fo;d.classList.toggle('on',on);d.setAttribute('aria-checked',on)});
 }
 /* Byt period: fliken glider, rubriken och diagrammet ritas om (linjerna ritas fram) */
 function prRange(r){
@@ -5452,14 +5473,27 @@ function prChartAt(clientX,show){
   tip.hidden=false;const left=X/sx>b.width/2;tip.style.left=left?'8px':'';tip.style.right=left?'':'8px';
   return i;
 }
+/* Närmaste linje vid en punkt i diagrammet (within = max avstånd i px, annars vilken som helst) */
+function prNearest(cx,cy,within){const w=document.getElementById('pchw');if(!w||!PCH)return null;const b=w.getBoundingClientRect(),i=prChartAt(cx,false),y=(cy-b.top)*(PCH.H/b.height);
+  let best=null,bd=within?within*(PCH.H/b.height):1e9;PCH.series.forEach(sr=>{const v=sr.cv[i];if(v==null)return;const d=Math.abs(PCH.Y(v)-y);if(d<bd){bd=d;best=sr.id}});return best}
 function prChartInit(el){
-  let cs=null;
-  el.addEventListener('pointerdown',e=>{const w=e.target.closest('#pchw');if(!w||e.button>0)return;cs={x:e.clientX,y:e.clientY,id:e.pointerId,scrub:false,t:Date.now()}});
+  let cs=null,ds=null;
+  /* Prickarna: tryck = fokus, håll in och dra upp/ner = byt fokus under fingret */
+  const dotAt=(x,y)=>{const d=document.elementFromPoint(x,y);return d&&d.closest&&d.closest('#pchdots i')};
+  el.addEventListener('pointerdown',e=>{const d=e.target.closest('#pchdots i');if(!d||e.button>0)return;e.stopPropagation();ds={id:e.pointerId};prPick(d.dataset.sid);try{d.parentElement.setPointerCapture(e.pointerId)}catch(_){}},true);
+  el.addEventListener('pointermove',e=>{if(!ds||e.pointerId!==ds.id)return;const box=document.getElementById('pchdots');if(!box)return;const r=box.getBoundingClientRect();
+    const dd=[...box.querySelectorAll('i')];let best=null,bd=1e9;dd.forEach(d=>{const q=d.getBoundingClientRect(),dy=Math.abs(q.top+q.height/2-e.clientY);if(dy<bd){bd=dy;best=d}});if(best)prPick(best.dataset.sid)},true);
+  const dend=e=>{if(ds&&e.pointerId===ds.id)ds=null};el.addEventListener('pointerup',dend,true);el.addEventListener('pointercancel',dend,true);
+  el.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('#pchdots i');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();prPick(d.dataset.sid)}});
+  el.addEventListener('pointerdown',e=>{const w=e.target.closest('#pchw');if(!w||e.button>0||e.target.closest('#pchdots'))return;cs={x:e.clientX,y:e.clientY,id:e.pointerId,scrub:false,t:Date.now()};
+    /* Håll in i diagrammet: linjen närmast fingret får fokus */
+    const c0=cs;cs.hold=setTimeout(()=>{if(cs!==c0||c0.scrub)return;c0.held=true;const id=prNearest(c0.x,c0.y,0);if(id)prPick(id)},420)});
   el.addEventListener('pointermove',e=>{if(!cs||e.pointerId!==cs.id)return;const dx=e.clientX-cs.x,dy=e.clientY-cs.y;
-    if(!cs.scrub){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){cs.scrub=true;try{document.getElementById('pchw').setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>8){cs=null;return}else return}
+    if(!cs.scrub){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){clearTimeout(cs.hold);cs.scrub=true;try{document.getElementById('pchw').setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>8){clearTimeout(cs.hold);cs=null;return}else return}
     const i=prChartAt(e.clientX,true);if(i!==cs.i){if(cs.i!=null)vib(3);cs.i=i}});
-  const end=e=>{if(!cs||e.pointerId!==cs.id)return;const c=cs;cs=null;
+  const end=e=>{if(!cs||e.pointerId!==cs.id)return;const c=cs;cs=null;clearTimeout(c.hold);
     if(c.scrub){prChartAt(0,false);return}
+    if(c.held)return;
     if(e.type!=='pointerup')return;
     /* Tryck: närmaste linje inom 18 px lyfts fram, tryck igen eller på tom yta = alla */
     const w=document.getElementById('pchw');if(!w||!PCH)return;const b=w.getBoundingClientRect(),i=prChartAt(c.x,false),y=(c.y-b.top)*(PCH.H/b.height);
@@ -5479,6 +5513,7 @@ function prToggle(id,day){
   const cb=on&&!w&&k>p.start&&!isChk(p,addDays(k,-1))&&addDays(k,-1)>=p.start;
   if(on)vib(10); /* rutans pop sköts av habitBurst (en animation på transform, inte två) */
   renderPr();ui.ppop=null;
+  prWave(p.id,k);
   if(!on)return;
   const row=document.querySelector(`#pr .prr[data-pid="${p.id}"]`);
   habitBurst(row&&row.querySelector(`.pc[data-k="${k}"]`),pgOf(p),!w,cb);
@@ -5487,6 +5522,11 @@ function prToggle(id,day){
   const act=PR.list.filter(q=>q.start<=k);
   if(act.length>1&&act.every(q=>dayDone(q,k))){sparks(row,['#10D95B','#F5F4F7','#8B5CF6'],20);gToast(k===t?'All habits done today':'All habits done yesterday')}
 }
+/* Tryck på en ruta: de andra rutorna i raden svarar som en våg åt båda hållen (bara transform, inget ljus) */
+function prWave(pid,k){if(RM())return;const row=document.querySelector(`#pr .prr[data-pid="${pid}"]`);if(!row)return;
+  const cs=[...row.querySelectorAll(':scope>i.pc')],i0=cs.findIndex(c=>c.dataset.k===k);if(i0<0)return;
+  cs.forEach((c,i)=>{const d=Math.abs(i-i0);if(!d||c.classList.contains('pre'))return;const a=Math.max(.03,.1-d*.012);
+    c.animate([{transform:'none'},{transform:`translateY(${-3+d*.25}px) scale(${1+a})`,offset:.4},{transform:'none'}],{duration:420,delay:d*55,easing:'cubic-bezier(.3,.7,.4,1)'})})}
 /* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
    strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
 function habitBurst(cell,g,check,big){

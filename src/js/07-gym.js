@@ -86,8 +86,8 @@ function gmLetters(el,txt){const r=el.getBoundingClientRect(),cs=getComputedStyl
   [...c.children].forEach(sp=>{sp.style.cssText=`background:${bg};background-size:${w}px 100%;background-position:${-sp.offsetLeft}px 0;-webkit-background-clip:text;background-clip:text;color:transparent`});
   return [c,[...c.children]]}
 const gmStep=n=>Math.min(45,200/Math.max(1,n-1));
-function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:0,filter:'blur(7px)',transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
-function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,filter:'blur(7px)',transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
+function gmOut(sp,d0){const st=gmStep(sp.length);sp.forEach((x,i)=>x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-16px) rotate(-10deg) scale(.7)'}],{duration:300,delay:d0+i*st,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}))}
+function gmIn(sp,d0){const st=gmStep(sp.length);return Promise.all(sp.map((x,i)=>x.animate([{opacity:0,transform:'translateY(18px) rotate(10deg) scale(.7)'},{opacity:1,transform:'none'}],{duration:420,delay:d0+i*st,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'both'}).finished))}
 /* Korten i muskelgrupperna är osynliga på svart och lyses bara upp av lampan: varje kort får ljusets styrka där det sitter
    (samma avtagande steg som ljuset, men lite mjukare så att ytan syns längre ner). Alla kort får lika mycket blått sken. */
 const LSTOP=[[0,.42],[.07,.21],[.16,.105],[.3,.05],[.5,.024],[.82,0]];
@@ -99,15 +99,15 @@ function exLight(o){const L=o.querySelector('.glight'),gi=o.querySelector('.gvin
 function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySelectorAll('#brand .hdt')].find(x=>x.textContent.trim()==='Gym');if(gt&&gh){const bi=getComputedStyle(gh).backgroundImage;if(bi&&bi!=='none')gt.style.backgroundImage=bi}}
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
 /* Pillret ⇄ lampan. fw = framåt (pillret → lampan). */
-function gmPill(pill,lamp,fw){const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
+function gmPill(pill,lamp,fw,dl){dl=dl||0;const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
   c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i>';document.body.appendChild(c);
   const at=(l,r,t,h)=>({left:l+'px',width:(r-l)+'px',top:t+'px',height:h+'px'});
   /* Först glider pillret centrerat till lampans bredd (kvar på sin höjd), sen smalnar det av och åker upp samtidigt. Tillbaka baklänges. */
   const k=fw?[at(P.left,P.right,P.top,P.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.48},at(Lr.left,Lr.right,Lr.top,Lr.height)]
             :[at(Lr.left,Lr.right,Lr.top,Lr.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.52},at(P.left,P.right,P.top,P.height)];
-  const D=fw?600:540,an=c.animate(k,{duration:D,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
-  c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,fill:'forwards'});
-  c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,fill:'forwards'});
+  const D=fw?600:540,an=c.animate(k,{duration:D,delay:dl,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
+  c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,delay:dl,fill:'both'});
+  c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,delay:dl,fill:'both'});
   return an.finished.then(()=>c)}
 function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit');return}const R=gmRefs(o);if(!R.lamp){o.classList.add('lit');return}const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
   if(R.ht&&R.gt){const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmOut(os,0);setTimeout(()=>oc.remove(),520);
@@ -118,14 +118,15 @@ function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit'
   if(R.pill)gmPill(R.pill,R.lamp,true).then(c=>{on();c.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}).onfinish=()=>c.remove()});else on();
   setTimeout(()=>hide.forEach(x=>x.style.visibility=''),900)}
 /* Tillbaka: ljuset dimmas bort direkt, lampan blir pillret igen och sidans namn blir Gym */
-function lampLeave(o){const R=gmRefs(o);o.classList.remove('lit');o.classList.add('unlit');o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
+function lampLeave(o,dl){const R=gmRefs(o);o.classList.remove('lit');o.classList.add('unlit');o.querySelectorAll('.glight,.gpst').forEach(x=>{x.getAnimations().forEach(a=>a.cancel());x.animate([{opacity:getComputedStyle(x).opacity},{opacity:0}],{duration:110,easing:'linear',fill:'forwards'})});
   if(RM()||!R.lamp){o.querySelectorAll('.glamp,.gmt').forEach(x=>x.style.opacity='0');return}
   const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');const show=()=>hide.forEach(x=>x.style.visibility='');
   if(R.gt){const [nc,ns]=gmLetters(R.gt,R.gt.textContent);R.gt.style.opacity='0';gmOut(ns,0);setTimeout(()=>nc.remove(),600)}
   let n=0;const done=()=>{if(++n>=2)show()};
-  if(R.ht){R.ht.style.visibility='hidden';const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmIn(os,170).then(()=>{oc.remove();done()})}else done();
-  R.lamp.style.opacity='0';if(R.pill)gmPill(R.pill,R.lamp,false).then(c=>{c.remove();done()});else done();
-  setTimeout(show,1400)}
+  if(R.ht){R.ht.style.visibility='hidden';const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmIn(os,170).then(()=>{R.ht.style.visibility='';requestAnimationFrame(()=>oc.remove());done()})}else done();
+  /* Pillret visas i samma bildruta som klonen landar, så att det aldrig glappar */
+  R.lamp.style.opacity='0';if(R.pill)gmPill(R.pill,R.lamp,false,dl).then(c=>{R.pill.style.visibility='';requestAnimationFrame(()=>c.remove());done()});else done();
+  setTimeout(show,1400+(dl||0))}
 const posePts=s=>{const a=s.split(' ').map(Number),o=[];for(let i=0;i<a.length;i+=2)o.push([a[i],a[i+1]]);return o};
 /* Morphen: konturen flyter från figuren på gymsidan till posen överst i kategorin (och glider dit samtidigt),
    medan de inre linjerna tonar ut och in. dir 1 = in i kategorin, -1 = tillbaka till figuren. */
@@ -482,7 +483,8 @@ function mlCam(o){
 }
 /* t = 0 är figuren, t = 1 är marklyftsvyn. Samma funktion spelas framåt och baklänges. */
 function mlFrame(C,t){
-  const p1=EZ_CAM(Math.min(1,t/.6)),p2=EZ_IO(clampV((t-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
+  /* Tillbaka (C.rev): stången lämnar toppen direkt och är framme vid figuren efter 60 %, så att den aldrig ligger kvar under pillret */
+  const p1=C.rev?1-EZ_IO(Math.min(1,(1-t)/.6)):EZ_CAM(Math.min(1,t/.6)),p2=EZ_IO(clampV((t-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
   C.sv.style.transform=`translate(${C.t0[0]*(1-p1)}px,${C.t0[1]*(1-p1)}px) scale(${sc})`;
   lbDraw(C.sv,C.SH,p2);
   const f=clampV((t-.9)/.1,0,1);C.sv.style.opacity=String(1-f);C.bar.style.opacity=String(f);
@@ -509,7 +511,7 @@ function mlLeave(o,g,fin){
   o.style.background='transparent';C.cam.style.background='#08080B';
   C.uiEls.forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}));
   if(C.pu)C.bar.querySelectorAll('.lad,.pload').forEach(x=>x.animate([{opacity:1},{opacity:0}],{duration:150,fill:'forwards'}));
-  C.world.animate([{transform:C.out},{transform:'none'}],{duration:D*.6,delay:D*.4,easing:'cubic-bezier(1,0,.68,.28)',fill:'both'});
+  C.rev=true;C.world.animate([{transform:C.out},{transform:'none'}],{duration:D*.6,easing:'cubic-bezier(.45,0,.55,1)',fill:'both'});
   C.cam.animate([{backgroundColor:'#08080B'},{backgroundColor:'#08080B',offset:.6},{backgroundColor:'rgba(8,8,11,0)'}],{duration:D,fill:'forwards'});
   mlRun(C,-1,D,()=>{fin();camEnd(C)});
   return true;
@@ -522,7 +524,7 @@ function openCat(cat,g){
   ui.gv={cat,part:g.dataset.part};ui.gform=null;ui.openEx=ui.openEx||{};
   const o=document.createElement('div');o.className='gv';o.id='gv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',CATS[cat]);
   document.body.appendChild(o);document.body.style.overflow='hidden';
-  gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);
+  gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);if(cat==='pb')pbRise(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
   if(RM()){o.classList.add('lit');o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   if(LAMP_CATS(cat))lampEnter(o);
@@ -544,11 +546,14 @@ function openCat(cat,g){
 }
 /* Statusfältets färg i iOS följer remsan överst: guld i personbästa, annars appens svarta */
 function sbTint(c){const s=document.getElementById('sbstrip');if(s)s.style.backgroundColor=c}
+/* Fokus tillbaka till muskeln bara vid tangentbord, annars lyser muskeln blått (focus-visible) efter ett tryck */
+let gPtr=true;addEventListener('pointerdown',()=>{gPtr=true},true);addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '||e.key==='Escape')gPtr=false},true);
 function closeCat(){
   const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
-  lampLeave(o);
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);try{g.focus({preventScroll:true})}catch(e){}}};
+  /* Marklyft och pull-ups: stången åker först ner mot figuren, sen blir lampan pillret, så att de aldrig krockar */
+  lampLeave(o,(part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&!RM()?260:0);
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -645,7 +650,7 @@ const isBar=e=>e.cat==='marklyft';
 function applyNext(){const t=today();let ch=false;G.ex.forEach(e=>{if(e.next!=null&&e.nextD&&e.nextD<t){e.w=e.next;if(isBar(e))e.plates=platesFor(e.w);delete e.next;delete e.nextD;ch=true}});if(ch)gsave()}
 const curLog=e=>(L[today()]||{})[e.id];
 const actSet=e=>{const a=(ui.exAct||{})[e.id];if(a!=null&&a<e.sets)return a;const c=curLog(e),r=(c&&c.r)||[];for(let i=0;i<e.sets;i++)if(r[i]==null)return i;return e.sets-1};
-const defReps=(e,i)=>{const c=curLog(e);if(c&&c.r&&c.r[i]!=null)return c.r[i];const l=lastLog(e.id);return l&&l.r[i]!=null?l.r[i]:e.thr};
+const defReps=(e,i)=>{const c=curLog(e);if(c&&c.r&&c.r[i]!=null)return c.r[i];const l=lastLog(e.id);return l&&l.r&&l.r[i]!=null?l.r[i]:(e.thr||8)};
 /* Skivor: tävlingsfärger. [kg, färg, tjocklek på stången, höjd på stången, storlek i hyllan] */
 const PLATES=[[25,'#E5322D',15,96,74],[20,'#2F6BFF',13,96,74],[15,'#F5C518',11,96,74],[10,'#12A150',9,96,74],[5,'#F5F4F7',7,58,60],[2.5,'#F5F4F7',6,46,50]];
 const plInfo=kg=>PLATES.find(p=>p[0]===kg);
@@ -1198,6 +1203,9 @@ function pbHTML(){
   if(f)h+=`<div class="pbscr" data-g="fcancel"></div><div class="pbsheet">${pbForm(f.id?G.pb.find(x=>x.id===f.id):null)}</div>`;
   return h;
 }
+/* När man går in i personbästa glider pelarna upp underifrån, 1:an först, sedan 2, 3 … */
+function pbRise(o){if(RM())return;const ps=[...o.querySelectorAll('.podium .ped')],h=innerHeight*.75,n=ps.filter(x=>!x.classList.contains('ghost')).length;
+  ps.forEach(x=>{const r=x.classList.contains('ghost')?n:+x.dataset.r||0;x.animate([{transform:`translateY(${h}px)`},{transform:'none'}],{duration:720,delay:260+r*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}
 /* Dra pedestalerna: följer fingret, släpp på en annan pedestal så byter de plats (och höjd) */
 function pedMount(o){const pod=o.querySelector('.podium');if(!pod||pod._m)return;pod._m=1;let d=null;
   if(ui.pbNew){const nw=pod.querySelector('.pnew');if(nw&&!RM())nw.animate([{transform:'translateY(110%)'},{transform:'translateY(-3%)',offset:.75},{transform:'none'}],{duration:760,easing:'cubic-bezier(.23,1,.32,1)'});ui.pbNew=null}

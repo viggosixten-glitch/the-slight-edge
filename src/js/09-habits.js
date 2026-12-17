@@ -102,7 +102,8 @@ function expRes(p){
   else if(during!==null)s+=` Your habits during the experiment: <b>${during}%</b>.`;
   return `<div class="pres">${s}<br><button class="pmove" data-pa="move" data-pid="${p.id}">${ARROW}Move to habits</button></div>`;
 }
-const PFO=[.45,.6,.78,.9,1,1];
+/* Rutorna tonas successivt ju längre bak i tiden (v3.15), svagast längst bak där namnet ligger, så att texten inte störs */
+const PFO=[.2,.3,.42,.56,.72,.88];
 const prSeen={done:new Set(),init:false,ring:{}};
 function prRing(p,wc){
   const C=2*Math.PI*18,f=Math.min(1,wc/p.per),off=(C*(1-f)).toFixed(2),prev=prSeen.ring[p.id],an=prev!==undefined&&prev!==off&&!ui.pdry;
@@ -217,7 +218,7 @@ function prChart(){
   let from=r==='all'?s0:addDays(t,-(+r-1));if(r!=='all'&&from<s0&&diffDays(s0,t)>=1)from=s0;if(diffDays(from,t)<1)from=addDays(t,-1);
   const days=[];for(let k=from;k<=t;k=addDays(k,1))days.push(k);
   const el=document.getElementById('pr'),W=Math.round(Math.min(520,(el&&el.getBoundingClientRect().width)||360))-36,H=Math.max(100,Math.round(innerHeight/6)); /* 1/6 av skärmens höjd */
-  const L=34,R=10,T=12,B=24,X=i=>L+(days.length>1?i/(days.length-1):.5)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
+  const L=34,R=26,T=12,B=24,X=i=>L+(days.length>1?i/(days.length-1):.5)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
   /* Linjerna jämnas ut (gaussisk utjämning) innan kurvan ritas, så de blir runda i stället för sicksack. Avläsningen visar de riktiga värdena. */
   const sig=r==='7'?1.1:Math.max(1.8,days.length/18),rad=Math.ceil(sig*2.5);
   const soft=v=>v.map((x,i)=>{if(x==null)return null;let a=0,w=0;for(let j=-rad;j<=rad;j++){const y=v[i+j];if(y==null)continue;const k=Math.exp(-(j*j)/(2*sig*sig));a+=y*k;w+=k}return a/w});
@@ -240,8 +241,11 @@ function prChart(){
   return `<section class="pch" id="pch">${prHead(fo)}
     <div class="pchw" id="pchw" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${esc(prAria(series))}">${defs}${grid}${gl}${paths}
       <text x="${L}" y="${H-6}" fill="#8E8D98" font-size="11" font-weight="700" font-family="inherit">${dlabel(days[0])}</text><text x="${W-R}" y="${H-6}" fill="#F5F4F7" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">Today</text>
-      <g id="pchx"></g></svg><div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
+      <g id="pchx"></g></svg>${prDots(series,fo)}<div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
 }
+/* En prick per habit till höger om diagrammet. Tryck eller håll in och dra längs prickarna för att välja fokus. */
+function prDots(series,fo){return `<div class="pchdots" id="pchdots" role="radiogroup" aria-label="Focus habit">${series.map(x=>`<i role="radio" tabindex="0" data-sid="${x.id}" aria-checked="${x.id===fo.id}" aria-label="${esc(x.t)}" class="${x.id===fo.id?'on':''}" style="background:linear-gradient(135deg,rgb(${x.g[0]}),rgb(${x.g[1]}));--dg:${x.g[0]}"></i>`).join('')}</div>`}
+function prPick(id){if(!PCH||!id)return;const cur=PCH.fo&&PCH.fo.id;if(id===cur)return;ui.phl=id;prFocus();vib(6)}
 /* Rubriken: "Strongest · Read 10 pages · 86 %". Platsen bland habits, namnet i habitens gradient, snittet för perioden. */
 function prHead(fo){const P=PCH,n=P.ranked.length,i=P.ranked.indexOf(fo);
   const k=n<2||i<0?'':i===0?'Strongest · ':i===n-1?'Weakest · ':`#${i+1} of ${n} · `;
@@ -269,6 +273,7 @@ function prFocus(){
   const oh=old.querySelector('#pchh'),nh=nw.querySelector('#pchh');if(oh&&nh){nh.classList.add('sw');oh.replaceWith(nh)}
   const os=old.querySelector('#pseg'),ns=nw.querySelector('#pseg');if(os&&ns)os.setAttribute('style',ns.getAttribute('style'));
   const sv=nw.querySelector('svg');if(sv&&svg)svg.setAttribute('aria-label',sv.getAttribute('aria-label'));
+  const od=old.querySelector('#pchdots');if(od)od.querySelectorAll('i').forEach(d=>{const on=d.dataset.sid===fo;d.classList.toggle('on',on);d.setAttribute('aria-checked',on)});
 }
 /* Byt period: fliken glider, rubriken och diagrammet ritas om (linjerna ritas fram) */
 function prRange(r){
@@ -291,14 +296,27 @@ function prChartAt(clientX,show){
   tip.hidden=false;const left=X/sx>b.width/2;tip.style.left=left?'8px':'';tip.style.right=left?'':'8px';
   return i;
 }
+/* Närmaste linje vid en punkt i diagrammet (within = max avstånd i px, annars vilken som helst) */
+function prNearest(cx,cy,within){const w=document.getElementById('pchw');if(!w||!PCH)return null;const b=w.getBoundingClientRect(),i=prChartAt(cx,false),y=(cy-b.top)*(PCH.H/b.height);
+  let best=null,bd=within?within*(PCH.H/b.height):1e9;PCH.series.forEach(sr=>{const v=sr.cv[i];if(v==null)return;const d=Math.abs(PCH.Y(v)-y);if(d<bd){bd=d;best=sr.id}});return best}
 function prChartInit(el){
-  let cs=null;
-  el.addEventListener('pointerdown',e=>{const w=e.target.closest('#pchw');if(!w||e.button>0)return;cs={x:e.clientX,y:e.clientY,id:e.pointerId,scrub:false,t:Date.now()}});
+  let cs=null,ds=null;
+  /* Prickarna: tryck = fokus, håll in och dra upp/ner = byt fokus under fingret */
+  const dotAt=(x,y)=>{const d=document.elementFromPoint(x,y);return d&&d.closest&&d.closest('#pchdots i')};
+  el.addEventListener('pointerdown',e=>{const d=e.target.closest('#pchdots i');if(!d||e.button>0)return;e.stopPropagation();ds={id:e.pointerId};prPick(d.dataset.sid);try{d.parentElement.setPointerCapture(e.pointerId)}catch(_){}},true);
+  el.addEventListener('pointermove',e=>{if(!ds||e.pointerId!==ds.id)return;const box=document.getElementById('pchdots');if(!box)return;const r=box.getBoundingClientRect();
+    const dd=[...box.querySelectorAll('i')];let best=null,bd=1e9;dd.forEach(d=>{const q=d.getBoundingClientRect(),dy=Math.abs(q.top+q.height/2-e.clientY);if(dy<bd){bd=dy;best=d}});if(best)prPick(best.dataset.sid)},true);
+  const dend=e=>{if(ds&&e.pointerId===ds.id)ds=null};el.addEventListener('pointerup',dend,true);el.addEventListener('pointercancel',dend,true);
+  el.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('#pchdots i');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();prPick(d.dataset.sid)}});
+  el.addEventListener('pointerdown',e=>{const w=e.target.closest('#pchw');if(!w||e.button>0||e.target.closest('#pchdots'))return;cs={x:e.clientX,y:e.clientY,id:e.pointerId,scrub:false,t:Date.now()};
+    /* Håll in i diagrammet: linjen närmast fingret får fokus */
+    const c0=cs;cs.hold=setTimeout(()=>{if(cs!==c0||c0.scrub)return;c0.held=true;const id=prNearest(c0.x,c0.y,0);if(id)prPick(id)},420)});
   el.addEventListener('pointermove',e=>{if(!cs||e.pointerId!==cs.id)return;const dx=e.clientX-cs.x,dy=e.clientY-cs.y;
-    if(!cs.scrub){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){cs.scrub=true;try{document.getElementById('pchw').setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>8){cs=null;return}else return}
+    if(!cs.scrub){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){clearTimeout(cs.hold);cs.scrub=true;try{document.getElementById('pchw').setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>8){clearTimeout(cs.hold);cs=null;return}else return}
     const i=prChartAt(e.clientX,true);if(i!==cs.i){if(cs.i!=null)vib(3);cs.i=i}});
-  const end=e=>{if(!cs||e.pointerId!==cs.id)return;const c=cs;cs=null;
+  const end=e=>{if(!cs||e.pointerId!==cs.id)return;const c=cs;cs=null;clearTimeout(c.hold);
     if(c.scrub){prChartAt(0,false);return}
+    if(c.held)return;
     if(e.type!=='pointerup')return;
     /* Tryck: närmaste linje inom 18 px lyfts fram, tryck igen eller på tom yta = alla */
     const w=document.getElementById('pchw');if(!w||!PCH)return;const b=w.getBoundingClientRect(),i=prChartAt(c.x,false),y=(c.y-b.top)*(PCH.H/b.height);
@@ -318,6 +336,7 @@ function prToggle(id,day){
   const cb=on&&!w&&k>p.start&&!isChk(p,addDays(k,-1))&&addDays(k,-1)>=p.start;
   if(on)vib(10); /* rutans pop sköts av habitBurst (en animation på transform, inte två) */
   renderPr();ui.ppop=null;
+  prWave(p.id,k);
   if(!on)return;
   const row=document.querySelector(`#pr .prr[data-pid="${p.id}"]`);
   habitBurst(row&&row.querySelector(`.pc[data-k="${k}"]`),pgOf(p),!w,cb);
@@ -326,6 +345,11 @@ function prToggle(id,day){
   const act=PR.list.filter(q=>q.start<=k);
   if(act.length>1&&act.every(q=>dayDone(q,k))){sparks(row,['#10D95B','#F5F4F7','#8B5CF6'],20);gToast(k===t?'All habits done today':'All habits done yesterday')}
 }
+/* Tryck på en ruta: de andra rutorna i raden svarar som en våg åt båda hållen (bara transform, inget ljus) */
+function prWave(pid,k){if(RM())return;const row=document.querySelector(`#pr .prr[data-pid="${pid}"]`);if(!row)return;
+  const cs=[...row.querySelectorAll(':scope>i.pc')],i0=cs.findIndex(c=>c.dataset.k===k);if(i0<0)return;
+  cs.forEach((c,i)=>{const d=Math.abs(i-i0);if(!d||c.classList.contains('pre'))return;const a=Math.max(.03,.1-d*.012);
+    c.animate([{transform:'none'},{transform:`translateY(${-3+d*.25}px) scale(${1+a})`,offset:.4},{transform:'none'}],{duration:420,delay:d*55,easing:'cubic-bezier(.3,.7,.4,1)'})})}
 /* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
    strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
 function habitBurst(cell,g,check,big){

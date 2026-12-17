@@ -8,6 +8,14 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.15
+- Bakgrund med mjuka färgmoln i sidans tema på alla fyra sidor (Playbook sand, Habits violett, My Edge grön, Gym blå). Toppen hålls svart för statusfältet. Ren CSS, inga bilder.
+- Gym: inget glapp i pillret och ingen blå muskel när man går ut ur en muskelgrupp. Bokstavsmorphen utan blur-filter (mindre lagg).
+- Gym: pull-up-stången och marklyftsstången lämnar toppen direkt på vägen tillbaka, sedan blir lampan pillret, så de krockar inte.
+- Personal bests: pelarna står längre ner (mer centrerat) och glider upp underifrån när man går in, 1:an först.
+- Habits: rutorna tonas successivt ju äldre de är (svagast under namnet). Ingen grön rad när dagen är klar. Tryck på en ruta ger en våg åt båda hållen i raden.
+- Habits-diagrammet: en prick per habit till höger. Tryck, eller håll in och dra längs prickarna, för att välja fokus. Håll in i diagrammet väljer linjen närmast fingret.
+
 ## v3.14.2
 - iOS-appen: Capacitor 9 (SPM) med Xcode-projektet i `ios/`. `npm run ios` bygger, kopierar appen till `www/` och synkar till Xcode. Bara iPhone, stående, mörkt läge, svart startskärm.
 - I iOS-appen hoppar guiden över skärmen om att lägga Edge på hemskärmen.

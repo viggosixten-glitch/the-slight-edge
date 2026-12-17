@@ -212,3 +212,19 @@ test('pull-ups: händer som dras speglat, tryck byter grepp, håll in vilar hand
   assert.deepEqual(await p.evaluate(()=>{const q=L[today()].e7.grip;return [q.g,q.off]}),['under','r']);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
+
+test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, PB glider upp',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>goPage(3));await p.waitForTimeout(700);
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.mesh i:nth-child(4)')).opacity),'1','gymmets blå moln syns');
+  await p.evaluate(()=>{const t=today();['Read','Run'].forEach((n,j)=>PR.list.push({id:'h'+j,t:n,kind:'main',freq:'d',per:1,gym:false,c:PCOL[j*4][0],start:addDays(t,-20)}));
+    for(let d=1;d<20;d++)setChk(PR.list.find(x=>x.id==='h0'),addDays(t,-d),true);PR.sugOff=1;renderPr();goPage(1)});
+  await p.waitForTimeout(900);
+  const dots=await p.$$('#pchdots i');assert.ok(dots.length>=3,'en prick per habit');
+  await p.evaluate(()=>{const d=[...document.querySelectorAll('#pchdots i')].find(x=>x.getAttribute('aria-label')==='Run');d.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))});
+  await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>PCH.fo.t),'Run','prick väljer fokus');
+  await p.evaluate(()=>prToggle('h1'));await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>{const r=document.querySelector('#pr .prr[data-pid="h1"]');return getComputedStyle(r,'::before').opacity}),'0','ingen grön rad');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

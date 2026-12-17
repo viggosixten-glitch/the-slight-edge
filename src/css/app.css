@@ -1108,9 +1108,6 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .prr{padding:4px;border-radius:11px;--hc:139,92,246;--cs:calc((100cqw - 48px) / 9)}
 .prr.rg{border-radius:11px calc(var(--cs) / 2 + 4px) calc(var(--cs) / 2 + 4px) 11px}
 .prr::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#108C3F,#18C057);opacity:0;pointer-events:none}
-.prr.done::before,.prr.undone::before{opacity:1}
-.prr.fresh::before{animation:pin .48s cubic-bezier(.32,.72,0,1) both}
-.prr.undone::before{animation:pout .32s cubic-bezier(.32,.72,0,1) forwards}
 @keyframes pin{from{clip-path:inset(0 0 0 100% round 11px)}to{clip-path:inset(0 0 0 0 round 11px)}}
 @keyframes pout{from{clip-path:inset(0 0 0 0 round 11px)}to{clip-path:inset(0 0 0 100% round 11px)}}
 .prr>i{position:relative}
@@ -1125,9 +1122,7 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .wkd.td em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .prr{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y;transition:opacity .15s ease}
 .prr.plift{transform:scale(1.03);z-index:5;transition:transform .2s cubic-bezier(.23,1,.32,1);background:#15151B;box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.prr.plift.done{background:transparent}
 .prr.pdrag{transition:none}
-.prr.done .prn{color:#fff;background:none;-webkit-text-fill-color:#fff}
 
 .hring{position:fixed;z-index:99;pointer-events:none;overflow:visible}
 .hring path{fill:none;stroke:#fff;stroke-width:var(--lw);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
@@ -1144,15 +1139,12 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .prr .pc.pend.cb{animation:cbp 2.2s ease-in-out infinite}
 @keyframes cbp{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.prr .pc.pend.cb{animation:none}}
-.prr.done .pc.miss,.prr.done .pc.pend{background:rgba(0,0,0,.3);box-shadow:none}
-.prr.done .pc.fut{background:rgba(0,0,0,.14)}
 .prr .pc b{color:var(--hf,#fff)!important;font-style:normal;font-family:var(--round);font-size:calc(13*var(--fs));font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prr .pc.pop{animation:dotpop .38s cubic-bezier(.2,.8,.2,1)}
 .prr .pc.hm{transform:scale(.86)}
 .prr .pwr{background:none!important;box-shadow:none!important;position:relative}
 .pwr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .pwr .tk{stroke:rgba(255,255,255,.12)}
-.prr.done .pwr .tk{stroke:rgba(0,0,0,.2)}
 .pwr .pg{transition:stroke-dashoffset .6s var(--ease-out)}
 .pwr.anim .pg{animation:pring .6s var(--ease-out) both}
 @keyframes pring{from{stroke-dashoffset:var(--o0)}}
@@ -1689,7 +1681,7 @@ html.wkon .pager{z-index:2}
 /* Personbästa: pelarna fyller resten av skärmen och går ut nedanför kanten */
 .gv.gpb{overflow:hidden}
 .gv.gpb .gvin{height:100%;min-height:100svh;box-sizing:border-box;padding-bottom:0}
-.podium{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;gap:var(--gp,8px);padding:34px var(--sm,22px) 0;margin:6px -14px 0;overflow:hidden;position:relative}
+.podium{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;gap:var(--gp,8px);padding:clamp(34px,calc(26svh - 40px),260px) var(--sm,22px) 0;margin:6px -14px 0;overflow:hidden;position:relative}
 .ped{flex:0 0 calc((100% - (var(--c,5) - 1)*var(--gp,8px))/var(--c,5));max-width:170px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;position:relative}
 .ped.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 16px 22px rgba(110,60,0,.35))}
 .ped.tgt .colsh{box-shadow:inset 0 0 0 3px #fff,0 0 24px rgba(255,255,255,.6)}
@@ -1761,3 +1753,19 @@ html,body{overscroll-behavior-x:none}
 .gv,.bs,.qas,.qstage,.cfv,#wk .wkci{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
 .tabs{overflow-x:hidden}.tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gv>.gvin{overflow-x:clip}
+
+/* v3.15: bakgrund med mjuka färgmoln i sidans tema (Playbook sand, Habits violett, My Edge grön, Gym blå).
+   Fast lager bakom allt; toppen hålls svart (maskad) så att statusfältet och pillerraden fortsatt är #08080B. Byte = bara opacity. */
+body{background:transparent!important}
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px);mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px)}
+.mesh i{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
+body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="1"] .mesh i:nth-child(2),body[data-pg="2"] .mesh i:nth-child(3),body[data-pg="3"] .mesh i:nth-child(4){opacity:1}
+.mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.26),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.17),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.06))}
+.mesh i:nth-child(2){background:radial-gradient(75% 42% at 10% 30%,rgba(124,58,237,.30),rgba(124,58,237,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(217,70,239,.18),rgba(217,70,239,0) 72%),linear-gradient(180deg,rgba(124,58,237,0) 30%,rgba(124,58,237,.07))}
+.mesh i:nth-child(3){background:radial-gradient(75% 42% at 10% 30%,rgba(10,158,66,.26),rgba(10,158,66,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(16,217,91,.15),rgba(16,217,91,0) 72%),linear-gradient(180deg,rgba(10,158,66,0) 30%,rgba(10,158,66,.06))}
+.mesh i:nth-child(4){background:radial-gradient(75% 42% at 10% 30%,rgba(37,99,235,.36),rgba(37,99,235,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(14,165,233,.24),rgba(14,165,233,0) 72%),linear-gradient(180deg,rgba(29,78,216,.04) 20%,rgba(29,78,216,.12))}
+/* v3.15 Habits: ingen grön rad när dagen är klar (de andra rutorna lyser inte upp), prickar för fokus till höger om diagrammet */
+.pchdots{position:absolute;right:0;top:12px;bottom:24px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1.4vh,11px);touch-action:none}
+.pchdots i{display:block;width:8px;height:8px;border-radius:50%;opacity:.4;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s ease}
+.pchdots i.on{opacity:1;transform:scale(1.45);box-shadow:0 0 0 1.5px #08080B,0 0 0 3px rgba(255,255,255,.85)}
+.pchdots::before{content:'';position:absolute;inset:-8px -6px;}

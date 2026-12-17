@@ -132,6 +132,9 @@ Alla sidor ska bara gå att scrolla upp och ner, inte en enda pixel åt sidan.
 - Reglage som dras i sidled (linjaler, händerna på pull-ups) har egen `touch-action` och styrs av JS.
 - Gymmets huvudsida är helt fast, och figuren skalas till skärmen.
 
+## Bakgrund (v3.15)
+Alla fyra sidor har samma stil av bakgrund: mjuka färgmoln i sidans färg (Playbook sand, Habits violett, My Edge grön, Gym blå). Det är ren CSS i `.mesh` och inga bilder. Toppen är maskad till svart. Byte mellan sidor sker bara med opacity.
+
 ## iOS-toppen (suddig mörk topp i hemskärmsappen)
 - **Orsak:** iOS 26 lägger en scroll edge-effekt (suddig toning) överst i installerade webbappar, om det inte finns ett godkänt fast element överst.
 - **Fix (v3.14):**
@@ -210,6 +213,7 @@ Målet är **"stupidly simple"**.
   - Grekiska vita pelare på guld, max 7.
   - Inzoomat efter hur många pelare som finns.
   - Ett tunt vitt plus med en enkel krona uppe till höger.
+  - Pelarna står mitt på skärmen och glider upp underifrån när man går in, 1:an först.
 - **Pull-ups** (heter så, inte "One arm pull-up"):
   - En tecknad hand på var sida om stången.
   - Dra en hand för att ändra greppbredden. Händerna speglar varandra.
@@ -222,7 +226,9 @@ Målet är **"stupidly simple"**.
 
 ## Habits – beslut
 - Ofyllda dagar visas bara som kontur i habitens färg.
-- Färgerna syns även på de tonade dagarna.
+- Rutorna tonas successivt ju äldre de är (`PFO`), svagast under namnet så att texten inte störs.
+- Ingen grön rad när dagen är klar. Ett tryck på en ruta ger bara en våg (transform) i de andra rutorna, inget ljus.
+- Diagrammet: en prick per habit till höger. Tryck eller håll in och dra för att välja fokus. Håll in i diagrammet väljer närmaste linje.
 - Inget "Never miss twice"-orange.
 
 ## Walkthrough (guiden)
