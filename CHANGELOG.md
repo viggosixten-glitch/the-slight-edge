@@ -9,11 +9,11 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
 ## v3.15
-- Bakgrund med mjuka färgmoln i sidans tema på alla fyra sidor (Playbook sand, Habits violett, My Edge grön, Gym blå). Toppen hålls svart för statusfältet. Ren CSS, inga bilder.
-- Gym: inget glapp i pillret och ingen blå muskel när man går ut ur en muskelgrupp. Bokstavsmorphen utan blur-filter (mindre lagg).
+- Bakgrund med mjuka färgmoln i sidans tema (Playbook sand, My Edge grön, Gym blå). Ytor på sidorna har ingen egen fyllning och smälter in. Toppen hålls svart för statusfältet. Ren CSS, inga bilder.
+- Gym: inget glapp i pillret. Muskeln på figuren släpps direkt när man går ut, så den inte tonar ut blå efteråt. Mindre jank: bokstavsmorphen och förslagsrök utan blur, pillrets glöd utan box-shadow-animation, bakgrundslager och pillerradens oskärpa av medan en vy är öppen.
 - Gym: pull-up-stången och marklyftsstången lämnar toppen direkt på vägen tillbaka, sedan blir lampan pillret, så de krockar inte.
 - Personal bests: pelarna står längre ner (mer centrerat) och glider upp underifrån när man går in, 1:an först.
-- Habits: rutorna tonas successivt ju äldre de är (svagast under namnet). Ingen grön rad när dagen är klar. Tryck på en ruta ger en våg åt båda hållen i raden.
+- Habits: rutorna tonas successivt ju äldre de är (svagast under namnet). Ingen grön rad när dagen är klar. Dagens rutor andas inte längre. Tryck på en ruta ger en våg uppåt och nedåt i samma kolumn. Ingen färgbakgrund på Habits.
 - Habits-diagrammet: en prick per habit till höger. Tryck, eller håll in och dra längs prickarna, för att välja fokus. Håll in i diagrammet väljer linjen närmast fingret.
 
 ## v3.14.2

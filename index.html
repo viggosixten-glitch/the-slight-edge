@@ -1166,9 +1166,6 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
    Missade dagar har tydlig kontur, kommande dagar svag. Dagens ruta efter en miss (comeback) andas lugnt. */
 .prr .pc.miss,.prr .pc.fut{background:var(--hgo,rgba(var(--hc),.55));padding:var(--lw);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .prr .pc.fut{background:var(--hgf,rgba(var(--hc),.2))}
-.prr .pc.pend.cb{animation:cbp 2.2s ease-in-out infinite}
-@keyframes cbp{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.prr .pc.pend.cb{animation:none}}
 .prr .pc b{color:var(--hf,#fff)!important;font-style:normal;font-family:var(--round);font-size:calc(13*var(--fs));font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prr .pc.pop{animation:dotpop .38s cubic-bezier(.2,.8,.2,1)}
 .prr .pc.hm{transform:scale(.86)}
@@ -1644,6 +1641,7 @@ html.wkon .pager{z-index:2}
   background:linear-gradient(to bottom,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 7%,rgba(62,123,255,.105) 16%,rgba(62,123,255,.05) 30%,rgba(62,123,255,.024) 50%,rgba(62,123,255,0) 82%);
   /* Skarpt ljus med raka kanter: två raka linjer från lampans ändar som lutar ca 15° nedåt, och ljuset tonar ut åt sidorna och nedåt */
   -webkit-mask-image:linear-gradient(90deg,transparent 14%,rgba(0,0,0,.5) 26%,#000 39%,#000 61%,rgba(0,0,0,.5) 74%,transparent 86%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 14%,rgba(0,0,0,.5) 26%,#000 39%,#000 61%,rgba(0,0,0,.5) 74%,transparent 86%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);mask-composite:intersect}
+.gmorph .gmg{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 14px rgba(62,123,255,.9);opacity:0;pointer-events:none}
 .gmorph{position:fixed;z-index:70;pointer-events:none;white-space:nowrap;text-align:center;box-sizing:border-box}
 /* Titeln centrerad där sidans titel sitter, bakåtpilen till vänster */
 .gmh{position:relative;height:44px;margin:-4px 0 30px;display:flex;align-items:center;justify-content:center}
@@ -1784,14 +1782,19 @@ html,body{overscroll-behavior-x:none}
 .tabs{overflow-x:hidden}.tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gv>.gvin{overflow-x:clip}
 
-/* v3.15: bakgrund med mjuka färgmoln i sidans tema (Playbook sand, Habits violett, My Edge grön, Gym blå).
-   Fast lager bakom allt; toppen hålls svart (maskad) så att statusfältet och pillerraden fortsatt är #08080B. Byte = bara opacity. */
+/* v3.15: bakgrund med mjuka färgmoln i sidans tema (Playbook sand, My Edge grön, Gym blå). Habits har ingen bakgrund (Viggo ångrade sig).
+   Fast lager bakom allt. Toppen hålls svart med ett eget toningslager i stället för mask (billigare att rita), så att statusfältet och pillerraden fortsatt är #08080B. Byte = bara opacity. */
 body{background:transparent!important}
-.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px);mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px)}
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.mesh::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#08080B 0,#08080B 92px,rgba(8,8,11,0) 300px)}
 .mesh i{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
-body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="1"] .mesh i:nth-child(2),body[data-pg="2"] .mesh i:nth-child(3),body[data-pg="3"] .mesh i:nth-child(4){opacity:1}
+body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="2"] .mesh i:nth-child(3),body[data-pg="3"] .mesh i:nth-child(4){opacity:1}
+/* Ytor som ligger direkt på sidan har ingen egen fyllning, så att de smälter in i bakgrunden utan kanter */
+.card,.cost,.mcard,.inl,.psug,.pcard,.pempty,.pres,.glow:not(.edgecard){background-color:transparent}
+/* Gymmets vyer täcker bakgrunden helt: lagret och pillerrakans oskärpa stängs av medan de är öppna (mindre att rita under övergångarna) */
+html.gvo .mesh{visibility:hidden}
+html.gvo .pager{-webkit-backdrop-filter:none;backdrop-filter:none}
 .mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.26),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.17),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.06))}
-.mesh i:nth-child(2){background:radial-gradient(75% 42% at 10% 30%,rgba(124,58,237,.30),rgba(124,58,237,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(217,70,239,.18),rgba(217,70,239,0) 72%),linear-gradient(180deg,rgba(124,58,237,0) 30%,rgba(124,58,237,.07))}
 .mesh i:nth-child(3){background:radial-gradient(75% 42% at 10% 30%,rgba(10,158,66,.26),rgba(10,158,66,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(16,217,91,.15),rgba(16,217,91,0) 72%),linear-gradient(180deg,rgba(10,158,66,0) 30%,rgba(10,158,66,.06))}
 .mesh i:nth-child(4){background:radial-gradient(75% 42% at 10% 30%,rgba(37,99,235,.36),rgba(37,99,235,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(14,165,233,.24),rgba(14,165,233,0) 72%),linear-gradient(180deg,rgba(29,78,216,.04) 20%,rgba(29,78,216,.12))}
 /* v3.15 Habits: ingen grön rad när dagen är klar (de andra rutorna lyser inte upp), prickar för fokus till höger om diagrammet */
@@ -1799,6 +1802,7 @@ body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="1"] .mesh i:nth-child(2),bo
 .pchdots i{display:block;width:8px;height:8px;border-radius:50%;opacity:.4;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s ease}
 .pchdots i.on{opacity:1;transform:scale(1.45);box-shadow:0 0 0 1.5px #08080B,0 0 0 3px rgba(255,255,255,.85)}
 .pchdots::before{content:'';position:absolute;inset:-8px -6px;}
+.fig.nt *{transition:none!important}
 </style>
 </head>
 <body>
@@ -3899,14 +3903,15 @@ function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySel
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
 /* Pillret ⇄ lampan. fw = framåt (pillret → lampan). */
 function gmPill(pill,lamp,fw,dl){dl=dl||0;const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
-  c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i>';document.body.appendChild(c);
+  c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i><b class="gmg"></b>';document.body.appendChild(c);
   const at=(l,r,t,h)=>({left:l+'px',width:(r-l)+'px',top:t+'px',height:h+'px'});
   /* Först glider pillret centrerat till lampans bredd (kvar på sin höjd), sen smalnar det av och åker upp samtidigt. Tillbaka baklänges. */
   const k=fw?[at(P.left,P.right,P.top,P.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.48},at(Lr.left,Lr.right,Lr.top,Lr.height)]
             :[at(Lr.left,Lr.right,Lr.top,Lr.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.52},at(P.left,P.right,P.top,P.height)];
   const D=fw?600:540,an=c.animate(k,{duration:D,delay:dl,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
   c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,delay:dl,fill:'both'});
-  c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,delay:dl,fill:'both'});
+  /* Glöden är ett eget lager med fast skugga där bara opacity animeras (box-shadow-animation ritar om varje bildruta) */
+  c.querySelector('.gmg').animate(fw?[{opacity:0},{opacity:1}]:[{opacity:.8},{opacity:0}],{duration:D,delay:dl,fill:'both'});
   return an.finished.then(()=>c)}
 function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit');return}const R=gmRefs(o);if(!R.lamp){o.classList.add('lit');return}const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
   if(R.ht&&R.gt){const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmOut(os,0);setTimeout(()=>oc.remove(),520);
@@ -4325,6 +4330,7 @@ function openCat(cat,g){
   document.body.appendChild(o);document.body.style.overflow='hidden';
   gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);if(cat==='pb')pbRise(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
+  setTimeout(()=>{if(ui.gv&&!o.dataset.closing)document.documentElement.classList.add('gvo')},1100);
   if(RM()){o.classList.add('lit');o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   if(LAMP_CATS(cat))lampEnter(o);
   if((cat==='marklyft'||cat==='onearm')&&mlEnter(o,g))return;
@@ -4348,11 +4354,14 @@ function sbTint(c){const s=document.getElementById('sbstrip');if(s)s.style.backg
 /* Fokus tillbaka till muskeln bara vid tangentbord, annars lyser muskeln blått (focus-visible) efter ett tryck */
 let gPtr=true;addEventListener('pointerdown',()=>{gPtr=true},true);addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '||e.key==='Escape')gPtr=false},true);
 function closeCat(){
-  const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
+  const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';document.documentElement.classList.remove('gvo');
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
   /* Marklyft och pull-ups: stången åker först ner mot figuren, sen blir lampan pillret, så att de aldrig krockar */
   lampLeave(o,(part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&!RM()?260:0);
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
+  /* Muskeln på figuren lyser blå så länge man är inne. Den släpps direkt när man går ut (figuren är dold medan morphen går), annars tonar den ut blå efter att vyn försvunnit. */
+  const offNow=()=>{if(!g)return;const f=g.closest('svg');if(f)f.classList.add('nt');gOn(g,false);if(f)requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('nt')))};
+  const pre=(part==='marklyft'||part==='onearm')||(ui.gv&&POSE_ON(ui.gv.cat));if(pre&&!RM())offNow();
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();document.documentElement.classList.remove('gvo');if(g){if(!pre||RM())offNow();if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -4617,7 +4626,7 @@ const DUMB_PLUS='<svg class="gaddi" width="34" height="34" viewBox="0 0 34 34" f
 function gsugSmoke(o,keep){const g=o.querySelector('.gsug');if(!g||g.classList.contains('gone'))return;g.classList.add('gone');ui.gsugOff=ui.gsugOff||{};ui.gsugOff[ui.gv.cat]=true;
   const lab=g.previousElementSibling&&g.previousElementSibling.classList.contains('gempty')?g.previousElementSibling:null;
   const els=[...g.querySelectorAll('button')].filter(x=>x!==keep);if(RM()){els.forEach(x=>x.style.visibility='hidden');return}
-  els.forEach((x,i)=>{x.style.animation='none';x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:.6,filter:'blur(3px)',transform:'translateY(-14px) scale(1.06)',offset:.35},{opacity:0,filter:'blur(14px)',transform:'translateY(-46px) scale(1.25)'}],{duration:620,delay:i*45,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'})});
+  els.forEach((x,i)=>{x.style.animation='none';x.animate([{opacity:1,transform:'none'},{opacity:.6,transform:'translateY(-14px) scale(1.06)',offset:.35},{opacity:0,transform:'translateY(-46px) scale(1.25)'}],{duration:620,delay:i*45,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'})});
   if(lab&&!keep)lab.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'})}
 /* Förslag när en muskelgrupp är tom: ett tryck lägger till övningen */
 const EX_SUG={chest:['Bench press','Incline dumbbell press','Dips','Cable fly'],back:['Pull-ups','Barbell row','Lat pulldown','Seated cable row'],
@@ -5522,11 +5531,11 @@ function prToggle(id,day){
   const act=PR.list.filter(q=>q.start<=k);
   if(act.length>1&&act.every(q=>dayDone(q,k))){sparks(row,['#10D95B','#F5F4F7','#8B5CF6'],20);gToast(k===t?'All habits done today':'All habits done yesterday')}
 }
-/* Tryck på en ruta: de andra rutorna i raden svarar som en våg åt båda hållen (bara transform, inget ljus) */
-function prWave(pid,k){if(RM())return;const row=document.querySelector(`#pr .prr[data-pid="${pid}"]`);if(!row)return;
-  const cs=[...row.querySelectorAll(':scope>i.pc')],i0=cs.findIndex(c=>c.dataset.k===k);if(i0<0)return;
-  cs.forEach((c,i)=>{const d=Math.abs(i-i0);if(!d||c.classList.contains('pre'))return;const a=Math.max(.03,.1-d*.012);
-    c.animate([{transform:'none'},{transform:`translateY(${-3+d*.25}px) scale(${1+a})`,offset:.4},{transform:'none'}],{duration:420,delay:d*55,easing:'cubic-bezier(.3,.7,.4,1)'})})}
+/* Tryck på en ruta: rutorna i samma kolumn, i de andra raderna, svarar som en våg uppåt och nedåt. Bara transform (ingen färg, ingen opacity). */
+function prWave(pid,k){if(RM())return;const rows=[...document.querySelectorAll('#pr .prr')],r0=rows.findIndex(r=>r.dataset.pid===pid);if(r0<0)return;
+  rows.forEach((row,i)=>{const d=Math.abs(i-r0);if(!d)return;const c=row.querySelector(`:scope>i.pc[data-k="${k}"]`);if(!c)return;
+    const a=Math.max(.025,.11-d*.025);
+    c.animate([{transform:'none'},{transform:`scale(${1+a})`,offset:.4},{transform:'none'}],{duration:440,delay:d*70,easing:'cubic-bezier(.3,.7,.4,1)'})})}
 /* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
    strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
 function habitBurst(cell,g,check,big){

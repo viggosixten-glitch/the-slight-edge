@@ -1136,9 +1136,6 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
    Missade dagar har tydlig kontur, kommande dagar svag. Dagens ruta efter en miss (comeback) andas lugnt. */
 .prr .pc.miss,.prr .pc.fut{background:var(--hgo,rgba(var(--hc),.55));padding:var(--lw);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .prr .pc.fut{background:var(--hgf,rgba(var(--hc),.2))}
-.prr .pc.pend.cb{animation:cbp 2.2s ease-in-out infinite}
-@keyframes cbp{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.prr .pc.pend.cb{animation:none}}
 .prr .pc b{color:var(--hf,#fff)!important;font-style:normal;font-family:var(--round);font-size:calc(13*var(--fs));font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .prr .pc.pop{animation:dotpop .38s cubic-bezier(.2,.8,.2,1)}
 .prr .pc.hm{transform:scale(.86)}
@@ -1614,6 +1611,7 @@ html.wkon .pager{z-index:2}
   background:linear-gradient(to bottom,rgba(62,123,255,.42) 0,rgba(62,123,255,.21) 7%,rgba(62,123,255,.105) 16%,rgba(62,123,255,.05) 30%,rgba(62,123,255,.024) 50%,rgba(62,123,255,0) 82%);
   /* Skarpt ljus med raka kanter: två raka linjer från lampans ändar som lutar ca 15° nedåt, och ljuset tonar ut åt sidorna och nedåt */
   -webkit-mask-image:linear-gradient(90deg,transparent 14%,rgba(0,0,0,.5) 26%,#000 39%,#000 61%,rgba(0,0,0,.5) 74%,transparent 86%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 14%,rgba(0,0,0,.5) 26%,#000 39%,#000 61%,rgba(0,0,0,.5) 74%,transparent 86%),conic-gradient(from 0deg at 50% -18px,transparent 0 105.2deg,#000 106.8deg 253.2deg,transparent 254.8deg);mask-composite:intersect}
+.gmorph .gmg{position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 14px rgba(62,123,255,.9);opacity:0;pointer-events:none}
 .gmorph{position:fixed;z-index:70;pointer-events:none;white-space:nowrap;text-align:center;box-sizing:border-box}
 /* Titeln centrerad där sidans titel sitter, bakåtpilen till vänster */
 .gmh{position:relative;height:44px;margin:-4px 0 30px;display:flex;align-items:center;justify-content:center}
@@ -1754,14 +1752,19 @@ html,body{overscroll-behavior-x:none}
 .tabs{overflow-x:hidden}.tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .gv>.gvin{overflow-x:clip}
 
-/* v3.15: bakgrund med mjuka färgmoln i sidans tema (Playbook sand, Habits violett, My Edge grön, Gym blå).
-   Fast lager bakom allt; toppen hålls svart (maskad) så att statusfältet och pillerraden fortsatt är #08080B. Byte = bara opacity. */
+/* v3.15: bakgrund med mjuka färgmoln i sidans tema (Playbook sand, My Edge grön, Gym blå). Habits har ingen bakgrund (Viggo ångrade sig).
+   Fast lager bakom allt. Toppen hålls svart med ett eget toningslager i stället för mask (billigare att rita), så att statusfältet och pillerraden fortsatt är #08080B. Byte = bara opacity. */
 body{background:transparent!important}
-.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px);mask-image:linear-gradient(180deg,transparent 0,transparent 92px,#000 300px)}
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.mesh::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#08080B 0,#08080B 92px,rgba(8,8,11,0) 300px)}
 .mesh i{position:absolute;inset:0;opacity:0;transition:opacity .45s ease}
-body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="1"] .mesh i:nth-child(2),body[data-pg="2"] .mesh i:nth-child(3),body[data-pg="3"] .mesh i:nth-child(4){opacity:1}
+body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="2"] .mesh i:nth-child(3),body[data-pg="3"] .mesh i:nth-child(4){opacity:1}
+/* Ytor som ligger direkt på sidan har ingen egen fyllning, så att de smälter in i bakgrunden utan kanter */
+.card,.cost,.mcard,.inl,.psug,.pcard,.pempty,.pres,.glow:not(.edgecard){background-color:transparent}
+/* Gymmets vyer täcker bakgrunden helt: lagret och pillerrakans oskärpa stängs av medan de är öppna (mindre att rita under övergångarna) */
+html.gvo .mesh{visibility:hidden}
+html.gvo .pager{-webkit-backdrop-filter:none;backdrop-filter:none}
 .mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.26),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.17),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.06))}
-.mesh i:nth-child(2){background:radial-gradient(75% 42% at 10% 30%,rgba(124,58,237,.30),rgba(124,58,237,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(217,70,239,.18),rgba(217,70,239,0) 72%),linear-gradient(180deg,rgba(124,58,237,0) 30%,rgba(124,58,237,.07))}
 .mesh i:nth-child(3){background:radial-gradient(75% 42% at 10% 30%,rgba(10,158,66,.26),rgba(10,158,66,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(16,217,91,.15),rgba(16,217,91,0) 72%),linear-gradient(180deg,rgba(10,158,66,0) 30%,rgba(10,158,66,.06))}
 .mesh i:nth-child(4){background:radial-gradient(75% 42% at 10% 30%,rgba(37,99,235,.36),rgba(37,99,235,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(14,165,233,.24),rgba(14,165,233,0) 72%),linear-gradient(180deg,rgba(29,78,216,.04) 20%,rgba(29,78,216,.12))}
 /* v3.15 Habits: ingen grön rad när dagen är klar (de andra rutorna lyser inte upp), prickar för fokus till höger om diagrammet */
@@ -1769,3 +1772,4 @@ body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="1"] .mesh i:nth-child(2),bo
 .pchdots i{display:block;width:8px;height:8px;border-radius:50%;opacity:.4;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s ease}
 .pchdots i.on{opacity:1;transform:scale(1.45);box-shadow:0 0 0 1.5px #08080B,0 0 0 3px rgba(255,255,255,.85)}
 .pchdots::before{content:'';position:absolute;inset:-8px -6px;}
+.fig.nt *{transition:none!important}

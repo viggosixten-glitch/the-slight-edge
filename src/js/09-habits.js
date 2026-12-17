@@ -345,11 +345,11 @@ function prToggle(id,day){
   const act=PR.list.filter(q=>q.start<=k);
   if(act.length>1&&act.every(q=>dayDone(q,k))){sparks(row,['#10D95B','#F5F4F7','#8B5CF6'],20);gToast(k===t?'All habits done today':'All habits done yesterday')}
 }
-/* Tryck på en ruta: de andra rutorna i raden svarar som en våg åt båda hållen (bara transform, inget ljus) */
-function prWave(pid,k){if(RM())return;const row=document.querySelector(`#pr .prr[data-pid="${pid}"]`);if(!row)return;
-  const cs=[...row.querySelectorAll(':scope>i.pc')],i0=cs.findIndex(c=>c.dataset.k===k);if(i0<0)return;
-  cs.forEach((c,i)=>{const d=Math.abs(i-i0);if(!d||c.classList.contains('pre'))return;const a=Math.max(.03,.1-d*.012);
-    c.animate([{transform:'none'},{transform:`translateY(${-3+d*.25}px) scale(${1+a})`,offset:.4},{transform:'none'}],{duration:420,delay:d*55,easing:'cubic-bezier(.3,.7,.4,1)'})})}
+/* Tryck på en ruta: rutorna i samma kolumn, i de andra raderna, svarar som en våg uppåt och nedåt. Bara transform (ingen färg, ingen opacity). */
+function prWave(pid,k){if(RM())return;const rows=[...document.querySelectorAll('#pr .prr')],r0=rows.findIndex(r=>r.dataset.pid===pid);if(r0<0)return;
+  rows.forEach((row,i)=>{const d=Math.abs(i-r0);if(!d)return;const c=row.querySelector(`:scope>i.pc[data-k="${k}"]`);if(!c)return;
+    const a=Math.max(.025,.11-d*.025);
+    c.animate([{transform:'none'},{transform:`scale(${1+a})`,offset:.4},{transform:'none'}],{duration:440,delay:d*70,easing:'cubic-bezier(.3,.7,.4,1)'})})}
 /* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
    strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
 function habitBurst(cell,g,check,big){

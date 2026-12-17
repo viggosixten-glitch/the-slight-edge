@@ -133,7 +133,9 @@ Alla sidor ska bara gå att scrolla upp och ner, inte en enda pixel åt sidan.
 - Gymmets huvudsida är helt fast, och figuren skalas till skärmen.
 
 ## Bakgrund (v3.15)
-Alla fyra sidor har samma stil av bakgrund: mjuka färgmoln i sidans färg (Playbook sand, Habits violett, My Edge grön, Gym blå). Det är ren CSS i `.mesh` och inga bilder. Toppen är maskad till svart. Byte mellan sidor sker bara med opacity.
+Playbook, My Edge och Gym har mjuka färgmoln i sidans färg (sand, grön, blå). Det är ren CSS i `.mesh` och inga bilder. **Habits har ingen bakgrund** (ägaren ångrade sig). Toppen är svart (eget toningslager, ingen mask). Byte mellan sidor sker bara med opacity.
+- **Allt ska smälta in i bakgrunden:** ytor som ligger direkt på sidan (`.card`, `.cost`, `.mcard`, `.inl`, `.psug`, `.pcard`, `.pempty`, `.pres`, `.glow`) har ingen egen fyllning, så inga kanter syns. Lägg aldrig en solid bakgrundsfärg på en ny yta på de sidorna.
+- Gymmets vyer (`#gv`) täcker bakgrunden: `html.gvo` stänger av lagret och pillerradens oskärpa medan en vy är öppen, för mjukare övergångar.
 
 ## iOS-toppen (suddig mörk topp i hemskärmsappen)
 - **Orsak:** iOS 26 lägger en scroll edge-effekt (suddig toning) överst i installerade webbappar, om det inte finns ett godkänt fast element överst.
@@ -227,7 +229,8 @@ Målet är **"stupidly simple"**.
 ## Habits – beslut
 - Ofyllda dagar visas bara som kontur i habitens färg.
 - Rutorna tonas successivt ju äldre de är (`PFO`), svagast under namnet så att texten inte störs.
-- Ingen grön rad när dagen är klar. Ett tryck på en ruta ger bara en våg (transform) i de andra rutorna, inget ljus.
+- Ingen grön rad när dagen är klar. **Inget blinkar eller andas** (inte heller dagens rutor).
+- Ett tryck på en ruta ger en våg (bara transform) i samma kolumn i de andra raderna, uppåt och nedåt. Ingen ruta lyser upp.
 - Diagrammet: en prick per habit till höger. Tryck eller håll in och dra för att välja fokus. Håll in i diagrammet väljer närmaste linje.
 - Inget "Never miss twice"-orange.
 

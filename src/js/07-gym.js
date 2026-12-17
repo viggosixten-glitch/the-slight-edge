@@ -100,14 +100,15 @@ function gTitleFit(o){{const gt=o.querySelector('.gmt'),gh=[...document.querySel
   o.querySelectorAll('.gmt,.gvh h2').forEach(t=>{t.style.fontSize='';const w=t.scrollWidth,a=t.clientWidth;if(w>a+1){const fs=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=Math.floor(fs*a/w*10)/10+'px'}})}
 /* Pillret ⇄ lampan. fw = framåt (pillret → lampan). */
 function gmPill(pill,lamp,fw,dl){dl=dl||0;const P=pill.getBoundingClientRect(),Lr=lamp.getBoundingClientRect(),c=document.createElement('div');c.className='gmorph gmp';
-  c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i>';document.body.appendChild(c);
+  c.style.background=getComputedStyle(pill).backgroundImage;c.innerHTML='<i></i><b class="gmg"></b>';document.body.appendChild(c);
   const at=(l,r,t,h)=>({left:l+'px',width:(r-l)+'px',top:t+'px',height:h+'px'});
   /* Först glider pillret centrerat till lampans bredd (kvar på sin höjd), sen smalnar det av och åker upp samtidigt. Tillbaka baklänges. */
   const k=fw?[at(P.left,P.right,P.top,P.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.48},at(Lr.left,Lr.right,Lr.top,Lr.height)]
             :[at(Lr.left,Lr.right,Lr.top,Lr.height),{...at(Lr.left,Lr.right,P.top,P.height),offset:.52},at(P.left,P.right,P.top,P.height)];
   const D=fw?600:540,an=c.animate(k,{duration:D,delay:dl,easing:'cubic-bezier(.65,0,.35,1)',fill:'both'});
   c.firstChild.animate(fw?[{opacity:0},{opacity:0,offset:.2},{opacity:1,offset:.6},{opacity:1}]:[{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.8},{opacity:0}],{duration:D,delay:dl,fill:'both'});
-  c.animate(fw?[{boxShadow:'0 0 0 rgba(62,123,255,0)'},{boxShadow:'0 0 14px rgba(62,123,255,.9)'}]:[{boxShadow:'0 0 10px rgba(62,123,255,.7)'},{boxShadow:'0 0 0 rgba(62,123,255,0)'}],{duration:D,delay:dl,fill:'both'});
+  /* Glöden är ett eget lager med fast skugga där bara opacity animeras (box-shadow-animation ritar om varje bildruta) */
+  c.querySelector('.gmg').animate(fw?[{opacity:0},{opacity:1}]:[{opacity:.8},{opacity:0}],{duration:D,delay:dl,fill:'both'});
   return an.finished.then(()=>c)}
 function lampEnter(o){o.classList.remove('unlit');if(RM()){o.classList.add('lit');return}const R=gmRefs(o);if(!R.lamp){o.classList.add('lit');return}const hide=[R.ht,R.pill].filter(Boolean);hide.forEach(x=>x.style.visibility='hidden');
   if(R.ht&&R.gt){const [oc,os]=gmLetters(R.ht,R.ht.textContent);gmOut(os,0);setTimeout(()=>oc.remove(),520);
@@ -526,6 +527,7 @@ function openCat(cat,g){
   document.body.appendChild(o);document.body.style.overflow='hidden';
   gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);if(cat==='pb')pbRise(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
+  setTimeout(()=>{if(ui.gv&&!o.dataset.closing)document.documentElement.classList.add('gvo')},1100);
   if(RM()){o.classList.add('lit');o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   if(LAMP_CATS(cat))lampEnter(o);
   if((cat==='marklyft'||cat==='onearm')&&mlEnter(o,g))return;
@@ -549,11 +551,14 @@ function sbTint(c){const s=document.getElementById('sbstrip');if(s)s.style.backg
 /* Fokus tillbaka till muskeln bara vid tangentbord, annars lyser muskeln blått (focus-visible) efter ett tryck */
 let gPtr=true;addEventListener('pointerdown',()=>{gPtr=true},true);addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '||e.key==='Escape')gPtr=false},true);
 function closeCat(){
-  const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';
+  const o=document.getElementById('gv');if(!o||o.dataset.closing)return;o.dataset.closing='1';document.documentElement.classList.remove('gvo');
   const part=ui.gv&&ui.gv.part,g=part&&document.querySelector(`#gym [data-part="${part}"]`);
   /* Marklyft och pull-ups: stången åker först ner mot figuren, sen blir lampan pillret, så att de aldrig krockar */
   lampLeave(o,(part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&!RM()?260:0);
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();if(g){gOn(g,false);if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
+  /* Muskeln på figuren lyser blå så länge man är inne. Den släpps direkt när man går ut (figuren är dold medan morphen går), annars tonar den ut blå efter att vyn försvunnit. */
+  const offNow=()=>{if(!g)return;const f=g.closest('svg');if(f)f.classList.add('nt');gOn(g,false);if(f)requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('nt')))};
+  const pre=(part==='marklyft'||part==='onearm')||(ui.gv&&POSE_ON(ui.gv.cat));if(pre&&!RM())offNow();
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();document.documentElement.classList.remove('gvo');if(g){if(!pre||RM())offNow();if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -818,7 +823,7 @@ const DUMB_PLUS='<svg class="gaddi" width="34" height="34" viewBox="0 0 34 34" f
 function gsugSmoke(o,keep){const g=o.querySelector('.gsug');if(!g||g.classList.contains('gone'))return;g.classList.add('gone');ui.gsugOff=ui.gsugOff||{};ui.gsugOff[ui.gv.cat]=true;
   const lab=g.previousElementSibling&&g.previousElementSibling.classList.contains('gempty')?g.previousElementSibling:null;
   const els=[...g.querySelectorAll('button')].filter(x=>x!==keep);if(RM()){els.forEach(x=>x.style.visibility='hidden');return}
-  els.forEach((x,i)=>{x.style.animation='none';x.animate([{opacity:1,filter:'blur(0)',transform:'none'},{opacity:.6,filter:'blur(3px)',transform:'translateY(-14px) scale(1.06)',offset:.35},{opacity:0,filter:'blur(14px)',transform:'translateY(-46px) scale(1.25)'}],{duration:620,delay:i*45,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'})});
+  els.forEach((x,i)=>{x.style.animation='none';x.animate([{opacity:1,transform:'none'},{opacity:.6,transform:'translateY(-14px) scale(1.06)',offset:.35},{opacity:0,transform:'translateY(-46px) scale(1.25)'}],{duration:620,delay:i*45,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'})});
   if(lab&&!keep)lab.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'})}
 /* Förslag när en muskelgrupp är tom: ett tryck lägger till övningen */
 const EX_SUG={chest:['Bench press','Incline dumbbell press','Dips','Cable fly'],back:['Pull-ups','Barbell row','Lat pulldown','Seated cable row'],

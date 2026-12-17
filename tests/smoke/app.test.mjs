@@ -217,6 +217,9 @@ test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, 
   const a=await openApp(b,srv.url,{data:user()});const p=a.page;
   await p.evaluate(()=>goPage(3));await p.waitForTimeout(700);
   assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.mesh i:nth-child(4)')).opacity),'1','gymmets blå moln syns');
+  assert.equal(await p.evaluate(()=>{goPage(1);return 0}),0);await p.waitForTimeout(700);
+  assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mesh i')].map(i=>getComputedStyle(i).opacity).join()),'0,0,0,0','Habits har ingen bakgrund');
+  await p.evaluate(()=>goPage(3));await p.waitForTimeout(500);
   await p.evaluate(()=>{const t=today();['Read','Run'].forEach((n,j)=>PR.list.push({id:'h'+j,t:n,kind:'main',freq:'d',per:1,gym:false,c:PCOL[j*4][0],start:addDays(t,-20)}));
     for(let d=1;d<20;d++)setChk(PR.list.find(x=>x.id==='h0'),addDays(t,-d),true);PR.sugOff=1;renderPr();goPage(1)});
   await p.waitForTimeout(900);
@@ -224,7 +227,11 @@ test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, 
   await p.evaluate(()=>{const d=[...document.querySelectorAll('#pchdots i')].find(x=>x.getAttribute('aria-label')==='Run');d.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))});
   await p.waitForTimeout(300);
   assert.equal(await p.evaluate(()=>PCH.fo.t),'Run','prick väljer fokus');
-  await p.evaluate(()=>prToggle('h1'));await p.waitForTimeout(300);
+  /* Ingen ruta andas/blinkar, och ett tryck ger en våg i samma kolumn i de andra raderna */
+  assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#pr .prr .pc')].some(c=>c.getAnimations().length>0)),false,'inget blinkar');
+  await p.evaluate(()=>prToggle('h1'));
+  assert.ok(await p.evaluate(()=>{const k=today();return [...document.querySelectorAll(`#pr .prr:not([data-pid="h1"]) .pc[data-k="${k}"]`)].some(c=>c.getAnimations().length>0)}),'vågen går åt båda hållen i kolumnen');
+  await p.waitForTimeout(300);
   assert.equal(await p.evaluate(()=>{const r=document.querySelector('#pr .prr[data-pid="h1"]');return getComputedStyle(r,'::before').opacity}),'0','ingen grön rad');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
