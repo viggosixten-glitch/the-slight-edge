@@ -15,7 +15,8 @@ const PILLS=[OBC.pb.g,OBC.pr.g,OBC.edge.g,OBC.gym.g];
 let OB=null;
 const obQ=s=>document.querySelector(s);
 const obIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const obStand=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+/* I iOS-appen (NATIVE) är Edge redan installerad: ingen hemskärmsskärm */
+const obStand=()=>!!(NATIVE||navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const obBusy=()=>!!(obQ('.bso,.cm,.gchoice')||(typeof prEd!=='undefined'&&prEd));
 const obVotes=()=>((PB&&PB.list)||[]).reduce((s,w)=>s+(w.r||[]).reduce((a,r)=>a+(r.u||0),0),0);
 const obRow=()=>obQ(`#app .swipe[data-id="${OB&&OB.g.nid}"]:not(.tom)>.habit`)||obQ('#app .swipe:not(.tom)>.habit:not(.done)')||obQ('#app .swipe:not(.tom)>.habit');

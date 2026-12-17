@@ -1,0 +1,11 @@
+{
+  "appId": "com.viggosixten.edge",
+  "appName": "Edge",
+  "webDir": "www",
+  "backgroundColor": "#08080B",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#08080B",
+    "scheme": "Edge"
+  }
+}

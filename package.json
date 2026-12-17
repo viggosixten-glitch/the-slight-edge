@@ -7,9 +7,17 @@
     "check": "node tools/build.mjs --check",
     "test": "node --test tests/unit/*.test.mjs",
     "smoke": "node --test --test-concurrency=1 tests/smoke/*.test.mjs",
-    "release": "npm run build && npm run check && npm test && npm run smoke"
+    "release": "npm run build && npm run check && npm test && npm run smoke",
+    "www": "node tools/www.mjs",
+    "ios": "npm run build && npm run www && cap sync ios",
+    "ios:open": "cap open ios"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0"
   }
 }

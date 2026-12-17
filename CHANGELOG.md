@@ -8,6 +8,11 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.14.2
+- iOS-appen: Capacitor 9 (SPM) med Xcode-projektet i `ios/`. `npm run ios` bygger, kopierar appen till `www/` och synkar till Xcode. Bara iPhone, stående, mörkt läge, svart startskärm.
+- I iOS-appen hoppar guiden över skärmen om att lägga Edge på hemskärmen.
+- Bygget och testerna klarar sökvägar med mellanslag ("Mina appar").
+
 ## v3.14.1
 - Muskelgrupperna har inte längre någon progress-sektion (marklyft och pull-ups behåller svep uppåt-arket).
 - Inget går att röra i sidled: lampans ljus klipps vid skärmkanten och alla scrollytor har overflow-x hidden och tar bara vertikala svep.

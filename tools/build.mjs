@@ -5,7 +5,9 @@
    node tools/build.mjs --check  bygger i minnet och felar om index.html eller sw.js inte stämmer med src/ */
 import {readFileSync,writeFileSync} from 'node:fs';
 import {transformSync} from 'esbuild';
-const root=new URL('..',import.meta.url).pathname;
+import {fileURLToPath} from 'node:url';
+/* fileURLToPath: sökvägar med mellanslag ("Mina appar") blir rätt på Macen */
+const root=fileURLToPath(new URL('..',import.meta.url));
 const rd=f=>readFileSync(root+f,'utf8');
 const order=JSON.parse(rd('src/order.json'));
 const html=order.map(rd).join('');
