@@ -11,3 +11,6 @@ capacitor-cordova-ios-plugins
 # Generated Config files
 App/App/capacitor.config.json
 App/App/config.xml
+
+# Skapas av npx cap sync (pekar på node_modules). Får inte ligga i git: GitHub Pages (Jekyll) kraschar på trasiga symlänkar
+App/CapApp-SPM/symlinks
