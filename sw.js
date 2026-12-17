@@ -1,7 +1,7 @@
 /* Edge service worker (sedan v3.12): appen startar direkt från cachen, även utan nät.
    Ny version hämtas i bakgrunden och används vid nästa start (sidan får ett meddelande och kan ladda om).
    V följer appens version (APP_V i index.html). */
-const V='3.15',C='edge-'+V,PAGE='index.html',FILES=['./',PAGE,'manifest.webmanifest','icon-180.png'];
+const V='3.15.1',C='edge-'+V,PAGE='index.html',FILES=['./',PAGE,'manifest.webmanifest','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function refresh(){

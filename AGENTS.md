@@ -216,6 +216,7 @@ Målet är **"stupidly simple"**.
   - Inzoomat efter hur många pelare som finns.
   - Ett tunt vitt plus med en enkel krona uppe till höger.
   - Pelarna står mitt på skärmen och glider upp underifrån när man går in, 1:an först.
+- **Stången i Pull-ups och Marklyft** ska alltid vara konstant och full (aldrig tonas eller korsas) hela vägen in och ut ur bild. Byte mellan riktiga stången och morfen (`mlFrame`) är ett hårt byte, ingen tonad korsning.
 - **Pull-ups** (heter så, inte "One arm pull-up"):
   - En tecknad hand på var sida om stången.
   - Dra en hand för att ändra greppbredden. Händerna speglar varandra.

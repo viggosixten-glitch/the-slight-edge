@@ -488,7 +488,8 @@ function mlFrame(C,t){
   const p1=C.rev?1-EZ_IO(Math.min(1,(1-t)/.6)):EZ_CAM(Math.min(1,t/.6)),p2=EZ_IO(clampV((t-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
   C.sv.style.transform=`translate(${C.t0[0]*(1-p1)}px,${C.t0[1]*(1-p1)}px) scale(${sc})`;
   lbDraw(C.sv,C.SH,p2);
-  const f=clampV((t-.9)/.1,0,1);C.sv.style.opacity=String(1-f);C.bar.style.opacity=String(f);
+  /* Hårt byte utan tonande övergång (en tonad korsning gör stången genomskinlig): morfen är hela vägen, den riktiga stången ersätter den först när den står stilla på plats */
+  const f=!C.rev&&t>=1?1:0;C.sv.style.opacity=String(1-f);C.bar.style.opacity=String(f);
 }
 function mlRun(C,dir,D,done){
   const t0=performance.now();

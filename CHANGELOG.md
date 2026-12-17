@@ -8,6 +8,9 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.15.1
+- Gym: stången i Pull-ups och Marklyft står kvar hel och full hela vägen när man går tillbaka till Gym (inget byte med tonad korsning som gjorde den genomskinlig).
+
 ## v3.15
 - Bakgrund med mjuka färgmoln i sidans tema (Playbook sand, My Edge grön, Gym blå). Ytor på sidorna har ingen egen fyllning och smälter in. Toppen hålls svart för statusfältet. Ren CSS, inga bilder.
 - Gym: inget glapp i pillret. Muskeln på figuren släpps direkt när man går ut, så den inte tonar ut blå efteråt. Mindre jank: bokstavsmorphen och förslagsrök utan blur, pillrets glöd utan box-shadow-animation, bakgrundslager och pillerradens oskärpa av medan en vy är öppen.
