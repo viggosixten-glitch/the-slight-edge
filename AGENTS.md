@@ -231,7 +231,7 @@ Målet är **"stupidly simple"**.
 - Rutorna tonas successivt ju äldre de är (`PFO`), svagast under namnet så att texten inte störs.
 - Ingen grön rad när dagen är klar. **Inget blinkar eller andas** (inte heller dagens rutor).
 - Ett tryck på en ruta ger en våg (bara transform) i samma kolumn i de andra raderna, uppåt och nedåt. Ingen ruta lyser upp.
-- Diagrammet: en prick per habit till höger. Tryck eller håll in och dra för att välja fokus. Håll in i diagrammet väljer närmaste linje.
+- Diagrammet: ingen separat väljare (inga prickar eller piller, ägaren ville inte ha dem). Håll i diagrammet, dra till linjen du vill ha och släpp där: den får fokus. Ett tryck nära en linje väljer den också.
 - Inget "Never miss twice"-orange.
 
 ## Walkthrough (guiden)

@@ -1797,12 +1797,7 @@ html.gvo .pager{-webkit-backdrop-filter:none;backdrop-filter:none}
 .mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.26),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.17),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.06))}
 .mesh i:nth-child(3){background:radial-gradient(75% 42% at 10% 30%,rgba(10,158,66,.26),rgba(10,158,66,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(16,217,91,.15),rgba(16,217,91,0) 72%),linear-gradient(180deg,rgba(10,158,66,0) 30%,rgba(10,158,66,.06))}
 .mesh i:nth-child(4){background:radial-gradient(75% 42% at 10% 30%,rgba(37,99,235,.36),rgba(37,99,235,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(14,165,233,.24),rgba(14,165,233,0) 72%),linear-gradient(180deg,rgba(29,78,216,.04) 20%,rgba(29,78,216,.12))}
-/* v3.15 Habits: ingen grön rad när dagen är klar (de andra rutorna lyser inte upp), prickar för fokus till höger om diagrammet */
-.pchdots{position:absolute;right:0;top:12px;bottom:24px;width:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;touch-action:none}
-.pchdots i{display:block;flex:0 1 18px;min-height:6px;width:7px;border-radius:999px;opacity:.4;cursor:pointer;transition:transform .2s var(--ease-out),opacity .2s ease}
-.pchdots i.on{opacity:1;transform:scaleX(1.45);box-shadow:0 0 0 1.5px #08080B,0 0 0 3px rgba(255,255,255,.85)}
-.pchdots::before{content:'';position:absolute;inset:-8px -6px;}
-.fig.nt *{transition:none!important}
+/* v3.15 Habits: ingen grön rad när dagen är klar */
 </style>
 </head>
 <body>
@@ -5404,7 +5399,7 @@ function prChart(){
   let from=r==='all'?s0:addDays(t,-(+r-1));if(r!=='all'&&from<s0&&diffDays(s0,t)>=1)from=s0;if(diffDays(from,t)<1)from=addDays(t,-1);
   const days=[];for(let k=from;k<=t;k=addDays(k,1))days.push(k);
   const el=document.getElementById('pr'),W=Math.round(Math.min(520,(el&&el.getBoundingClientRect().width)||360))-36,H=Math.max(100,Math.round(innerHeight/6)); /* 1/6 av skärmens höjd */
-  const L=34,R=26,T=12,B=24,X=i=>L+(days.length>1?i/(days.length-1):.5)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
+  const L=34,R=10,T=12,B=24,X=i=>L+(days.length>1?i/(days.length-1):.5)*(W-L-R),Y=v=>T+(1-v)*(H-T-B);
   /* Linjerna jämnas ut (gaussisk utjämning) innan kurvan ritas, så de blir runda i stället för sicksack. Avläsningen visar de riktiga värdena. */
   const sig=r==='7'?1.1:Math.max(1.8,days.length/18),rad=Math.ceil(sig*2.5);
   const soft=v=>v.map((x,i)=>{if(x==null)return null;let a=0,w=0;for(let j=-rad;j<=rad;j++){const y=v[i+j];if(y==null)continue;const k=Math.exp(-(j*j)/(2*sig*sig));a+=y*k;w+=k}return a/w});
@@ -5427,10 +5422,8 @@ function prChart(){
   return `<section class="pch" id="pch">${prHead(fo)}
     <div class="pchw" id="pchw" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="${esc(prAria(series))}">${defs}${grid}${gl}${paths}
       <text x="${L}" y="${H-6}" fill="#8E8D98" font-size="11" font-weight="700" font-family="inherit">${dlabel(days[0])}</text><text x="${W-R}" y="${H-6}" fill="#F5F4F7" font-size="11" font-weight="700" font-family="inherit" text-anchor="end">Today</text>
-      <g id="pchx"></g></svg>${prDots(series,fo)}<div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
+      <g id="pchx"></g></svg><div class="pcht" id="pcht" hidden></div></div><div class="jseg" role="tablist" id="pseg" style="--ji:${RS.indexOf(r)};${prTint(fo)}">${seg}<i class="jind" aria-hidden="true"></i></div></section>`;
 }
-/* En prick per habit till höger om diagrammet. Tryck eller håll in och dra längs prickarna för att välja fokus. */
-function prDots(series,fo){return `<div class="pchdots" id="pchdots" role="radiogroup" aria-label="Focus habit">${series.map(x=>`<i role="radio" tabindex="0" data-sid="${x.id}" aria-checked="${x.id===fo.id}" aria-label="${esc(x.t)}" class="${x.id===fo.id?'on':''}" style="background:linear-gradient(135deg,rgb(${x.g[0]}),rgb(${x.g[1]}));--dg:${x.g[0]}"></i>`).join('')}</div>`}
 function prPick(id){if(!PCH||!id)return;const cur=PCH.fo&&PCH.fo.id;if(id===cur)return;ui.phl=id;prFocus();vib(6)}
 /* Rubriken: "Strongest · Read 10 pages · 86 %". Platsen bland habits, namnet i habitens gradient, snittet för perioden. */
 function prHead(fo){const P=PCH,n=P.ranked.length,i=P.ranked.indexOf(fo);
@@ -5459,7 +5452,6 @@ function prFocus(){
   const oh=old.querySelector('#pchh'),nh=nw.querySelector('#pchh');if(oh&&nh){nh.classList.add('sw');oh.replaceWith(nh)}
   const os=old.querySelector('#pseg'),ns=nw.querySelector('#pseg');if(os&&ns)os.setAttribute('style',ns.getAttribute('style'));
   const sv=nw.querySelector('svg');if(sv&&svg)svg.setAttribute('aria-label',sv.getAttribute('aria-label'));
-  const od=old.querySelector('#pchdots');if(od)od.querySelectorAll('i').forEach(d=>{const on=d.dataset.sid===fo;d.classList.toggle('on',on);d.setAttribute('aria-checked',on)});
 }
 /* Byt period: fliken glider, rubriken och diagrammet ritas om (linjerna ritas fram) */
 function prRange(r){
@@ -5485,24 +5477,22 @@ function prChartAt(clientX,show){
 /* Närmaste linje vid en punkt i diagrammet (within = max avstånd i px, annars vilken som helst) */
 function prNearest(cx,cy,within){const w=document.getElementById('pchw');if(!w||!PCH)return null;const b=w.getBoundingClientRect(),i=prChartAt(cx,false),y=(cy-b.top)*(PCH.H/b.height);
   let best=null,bd=within?within*(PCH.H/b.height):1e9;PCH.series.forEach(sr=>{const v=sr.cv[i];if(v==null)return;const d=Math.abs(PCH.Y(v)-y);if(d<bd){bd=d;best=sr.id}});return best}
+/* Förhandsvisa vilken linje som får fokus när man släpper (bara opacity och tjocklek, ingen omritning) */
+function prPreview(id){document.querySelectorAll('#pchw .pchl').forEach(pa=>{const on=pa.dataset.sid===id;pa.style.opacity=on?'1':'.22';pa.setAttribute('stroke-width',on?3.4:2)})}
 function prChartInit(el){
-  let cs=null,ds=null;
-  /* Prickarna: tryck = fokus, håll in och dra upp/ner = byt fokus under fingret */
-  const dotAt=(x,y)=>{const d=document.elementFromPoint(x,y);return d&&d.closest&&d.closest('#pchdots i')};
-  el.addEventListener('pointerdown',e=>{const d=e.target.closest('#pchdots i');if(!d||e.button>0)return;e.stopPropagation();ds={id:e.pointerId};prPick(d.dataset.sid);try{d.parentElement.setPointerCapture(e.pointerId)}catch(_){}},true);
-  el.addEventListener('pointermove',e=>{if(!ds||e.pointerId!==ds.id)return;const box=document.getElementById('pchdots');if(!box)return;const r=box.getBoundingClientRect();
-    const dd=[...box.querySelectorAll('i')];let best=null,bd=1e9;dd.forEach(d=>{const q=d.getBoundingClientRect(),dy=Math.abs(q.top+q.height/2-e.clientY);if(dy<bd){bd=dy;best=d}});if(best)prPick(best.dataset.sid)},true);
-  const dend=e=>{if(ds&&e.pointerId===ds.id)ds=null};el.addEventListener('pointerup',dend,true);el.addEventListener('pointercancel',dend,true);
-  el.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('#pchdots i');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();prPick(d.dataset.sid)}});
-  el.addEventListener('pointerdown',e=>{const w=e.target.closest('#pchw');if(!w||e.button>0||e.target.closest('#pchdots'))return;cs={x:e.clientX,y:e.clientY,id:e.pointerId,scrub:false,t:Date.now()};
-    /* Håll in i diagrammet: linjen närmast fingret får fokus */
-    const c0=cs;cs.hold=setTimeout(()=>{if(cs!==c0||c0.scrub)return;c0.held=true;const id=prNearest(c0.x,c0.y,0);if(id)prPick(id)},420)});
-  el.addEventListener('pointermove',e=>{if(!cs||e.pointerId!==cs.id)return;const dx=e.clientX-cs.x,dy=e.clientY-cs.y;
+  let cs=null;
+  /* Håll i diagrammet och dra till linjen du vill ha, släpp där: den får fokus */
+  el.addEventListener('touchmove',e=>{if(cs&&cs.pick)e.preventDefault()},{passive:false});
+  el.addEventListener('pointerdown',e=>{const w=e.target.closest('#pchw');if(!w||e.button>0)return;cs={x:e.clientX,y:e.clientY,id:e.pointerId,scrub:false,t:Date.now()};
+    const c0=cs;cs.hold=setTimeout(()=>{if(cs!==c0||c0.scrub)return;c0.pick=true;vib(10);try{w.setPointerCapture(c0.id)}catch(_){}c0.sel=prNearest(c0.x,c0.y,0);if(c0.sel)prPreview(c0.sel)},420)});
+  el.addEventListener('pointermove',e=>{if(!cs||e.pointerId!==cs.id)return;
+    if(cs.pick){const id=prNearest(e.clientX,e.clientY,0);if(id&&id!==cs.sel){cs.sel=id;prPreview(id);vib(4)}return}
+    const dx=e.clientX-cs.x,dy=e.clientY-cs.y;
     if(!cs.scrub){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){clearTimeout(cs.hold);cs.scrub=true;try{document.getElementById('pchw').setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>8){clearTimeout(cs.hold);cs=null;return}else return}
     const i=prChartAt(e.clientX,true);if(i!==cs.i){if(cs.i!=null)vib(3);cs.i=i}});
   const end=e=>{if(!cs||e.pointerId!==cs.id)return;const c=cs;cs=null;clearTimeout(c.hold);
     if(c.scrub){prChartAt(0,false);return}
-    if(c.held)return;
+    if(c.pick){const cur=PCH&&PCH.fo&&PCH.fo.id;if(c.sel&&c.sel!==cur&&e.type==='pointerup')prPick(c.sel);else prPreview(cur);return}
     if(e.type!=='pointerup')return;
     /* Tryck: närmaste linje inom 18 px lyfts fram, tryck igen eller på tom yta = alla */
     const w=document.getElementById('pchw');if(!w||!PCH)return;const b=w.getBoundingClientRect(),i=prChartAt(c.x,false),y=(c.y-b.top)*(PCH.H/b.height);

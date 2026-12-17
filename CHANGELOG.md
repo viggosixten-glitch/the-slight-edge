@@ -14,7 +14,7 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Gym: pull-up-stången och marklyftsstången lämnar toppen direkt på vägen tillbaka, sedan blir lampan pillret, så de krockar inte.
 - Personal bests: pelarna står längre ner (mer centrerat) och glider upp underifrån när man går in, 1:an först.
 - Habits: rutorna tonas successivt ju äldre de är (svagast under namnet). Ingen grön rad när dagen är klar. Dagens rutor andas inte längre. Tryck på en ruta ger en våg uppåt och nedåt i samma kolumn. Ingen färgbakgrund på Habits.
-- Habits-diagrammet: en prick per habit till höger. Tryck, eller håll in och dra längs prickarna, för att välja fokus. Håll in i diagrammet väljer linjen närmast fingret.
+- Habits-diagrammet: håll i diagrammet, dra till den linje du vill ha och släpp, så får den fokus (linjen förhandsvisas medan du håller). Ingen separat väljare.
 
 ## v3.14.2
 - iOS-appen: Capacitor 9 (SPM) med Xcode-projektet i `ios/`. `npm run ios` bygger, kopierar appen till `www/` och synkar till Xcode. Bara iPhone, stående, mörkt läge, svart startskärm.

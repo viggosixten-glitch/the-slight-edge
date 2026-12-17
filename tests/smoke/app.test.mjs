@@ -223,10 +223,11 @@ test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, 
   await p.evaluate(()=>{const t=today();['Read','Run'].forEach((n,j)=>PR.list.push({id:'h'+j,t:n,kind:'main',freq:'d',per:1,gym:false,c:PCOL[j*4][0],start:addDays(t,-20)}));
     for(let d=1;d<20;d++)setChk(PR.list.find(x=>x.id==='h0'),addDays(t,-d),true);PR.sugOff=1;renderPr();goPage(1)});
   await p.waitForTimeout(900);
-  const dots=await p.$$('#pchdots i');assert.ok(dots.length>=3,'en prick per habit');
-  await p.evaluate(()=>{const d=[...document.querySelectorAll('#pchdots i')].find(x=>x.getAttribute('aria-label')==='Run');d.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1}))});
-  await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(()=>PCH.fo.t),'Run','prick väljer fokus');
+  assert.equal(await p.$('#pchdots'),null,'inga väljar-prickar');
+  /* Håll i diagrammet och släpp på linjen som ska få fokus */
+  const pt=await p.evaluate(()=>{const w=document.getElementById('pchw').getBoundingClientRect(),s=PCH.series.find(x=>x.t==='Run'),i=Math.floor(PCH.days.length/2);return [w.left+PCH.X(i)*w.width/PCH.W,w.top+PCH.Y(s.cv[i])*w.height/PCH.H]});
+  await p.mouse.move(pt[0],pt[1]);await p.mouse.down();await p.waitForTimeout(650);await p.mouse.up();await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(()=>PCH.fo.t),'Run','håll och släpp väljer fokus');
   /* Ingen ruta andas/blinkar, och ett tryck ger en våg i samma kolumn i de andra raderna */
   assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#pr .prr .pc')].some(c=>c.getAnimations().length>0)),false,'inget blinkar');
   await p.evaluate(()=>prToggle('h1'));
