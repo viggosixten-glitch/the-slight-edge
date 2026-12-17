@@ -216,6 +216,7 @@ Målet är **"stupidly simple"**.
   - Inzoomat efter hur många pelare som finns.
   - Ett tunt vitt plus med en enkel krona uppe till höger.
   - Pelarna står mitt på skärmen och glider upp underifrån när man går in, 1:an först.
+- **Stängerna på Gym-startsidan** (ikonerna Pull-ups och Marklyft) har ingen synlig ände: de fortsätter ut ur bild till höger (`#gym svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}`, klipps av `#pages`). Gör aldrig stängerna kortare och lägg ingen sidoscroll på sidan.
 - **Stången i Pull-ups och Marklyft** ska alltid vara konstant och full (aldrig tonas eller korsas) hela vägen in och ut ur bild. Byte mellan riktiga stången och morfen (`mlFrame`) är ett hårt byte, ingen tonad korsning.
 - **Pull-ups** (heter så, inte "One arm pull-up"):
   - En tecknad hand på var sida om stången.

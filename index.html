@@ -451,6 +451,8 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 /* ---------- Gym ---------- */
 .stage{position:relative;max-width:520px;margin:0 auto}
 .stage svg{display:block;width:100%;height:auto;max-height:calc(100svh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Stängerna i Marklyft och Pull-ups fortsätter rakt ut ur bild till höger: ritas förbi figurens ruta och klipps av skärmkanten (aldrig sidoscroll) */
+#gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}
 .fig .p{fill:var(--bg);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .22s ease,stroke .22s ease}
 .fig .p.front{fill:var(--bg)}
 /* Framritning (v3.10): golvet från mitten, konturen nedifrån från båda fötterna (gymDraw ritar den i JS),
@@ -3995,10 +3997,10 @@ function figSVG(){
   const deco=(ds,cls)=>ds.map(d=>`<path class="deco${cls||''}" d="${d}"/>`).join('');
   const hitR=(x,y,w,h)=>`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="stroke-width:0"/>`;
   return figPL(`<svg class="fig" viewBox="0 28 360 560" role="group" aria-label="Choose a muscle group">
-  <path class="floor" d="M-60 545 H420"/>
+  <path class="floor" d="M0 545 H360"/>
   ${part('vikt','Body weight',`<g transform="translate(0 -12)">`+hitR(76,532,208,70)+`<path class="p" d="M102 540 L258 540 C264 540 268 544 270 549 L280 578 C282 584 278 588 272 588 L88 588 C82 588 78 584 80 578 L90 549 C92 544 96 540 102 540 Z"/><path class="p" style="fill:transparent" d="M80 580 L80 588 C80 594 84 597 89 597 L271 597 C276 597 280 594 280 588 L280 580"/>${bwDispSVG(bw)}</g>`)}
-  ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<rect class="p" x="262" y="545" width="14" height="8" rx="3"/><rect class="p" x="280" y="521" width="11" height="56" rx="4"/><rect class="p" x="295" y="511" width="11" height="76" rx="4"/><rect class="p" x="310" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><rect class="p" x="341" y="545" width="60" height="8" rx="3"/></g>`)}
-  ${part('onearm','Pull-ups',`<g transform="translate(${zy||ln?16:0} 0)">`+hitR(232,28,140,48)+`<rect class="p" x="246" y="32" width="13" height="42" rx="3.5"/><circle class="p" cx="252.5" cy="39.5" r="2.2"/><path class="p front" d="M241 60 L259 60 L259 74 L253 74 Z"/><rect class="p front" x="239" y="48" width="20" height="13" rx="3"/><rect class="p front" x="257" y="50.5" width="130" height="8" rx="3.5"/></g>`)}
+  ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<rect class="p" x="262" y="545" width="14" height="8" rx="3"/><rect class="p" x="280" y="521" width="11" height="56" rx="4"/><rect class="p" x="295" y="511" width="11" height="76" rx="4"/><rect class="p" x="310" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><rect class="p" x="341" y="545" width="120" height="8" rx="3"/></g>`)}
+  ${part('onearm','Pull-ups',`<g transform="translate(${zy||ln?16:0} 0)">`+hitR(232,28,140,48)+`<rect class="p" x="246" y="32" width="13" height="42" rx="3.5"/><circle class="p" cx="252.5" cy="39.5" r="2.2"/><path class="p front" d="M241 60 L259 60 L259 74 L253 74 Z"/><rect class="p front" x="239" y="48" width="20" height="13" rx="3"/><rect class="p front" x="257" y="50.5" width="294" height="8" rx="3.5"/></g>`)}
   ${part('pb','Personal bests',ln?`<g transform="${CROWN_T}">`+hitR(170,50,70,50)+`<path class="p" d="${CROWN_LINE}"/></g>`:(ln?hitR(170,50,70,50):zy?hitR(176,50,70,54):hitR(146,38,68,48))+`<path class="p" d="${ln?CROWN_LINE:zy?CROWN_POSE:'M157 80 L153 56 L168 67 L180 46 L192 67 L207 56 L203 80 Z'}"/>`)}
   ${ln?lnBody(part):`${zy?'':`<path class="deco" d="M180 88 C194 88 202 99 202 114 C202 130 193 146 180 146 C167 146 158 130 158 114 C158 99 166 88 180 88 Z"/>`+deco(NECK)+`<g ${MIR}>${deco(NECK)}</g>`}
   ${part('legs','Legs',body('legs'))}

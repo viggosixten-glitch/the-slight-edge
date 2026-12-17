@@ -10,6 +10,7 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 
 ## v3.15.1
 - Gym: stången i Pull-ups och Marklyft står kvar hel och full hela vägen när man går tillbaka till Gym (inget byte med tonad korsning som gjorde den genomskinlig).
+- Gym-startsidan: stängerna i Pull-ups och Marklyft fortsätter rakt ut ur bild till höger (ritas förbi figurens ruta och klipps av skärmkanten, ingen sidoscroll). Golvlinjen är oförändrad.
 
 ## v3.15
 - Bakgrund med mjuka färgmoln i sidans tema (Playbook sand, My Edge grön, Gym blå). Ytor på sidorna har ingen egen fyllning och smälter in. Toppen hålls svart för statusfältet. Ren CSS, inga bilder.

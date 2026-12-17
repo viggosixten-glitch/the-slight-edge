@@ -421,6 +421,8 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 /* ---------- Gym ---------- */
 .stage{position:relative;max-width:520px;margin:0 auto}
 .stage svg{display:block;width:100%;height:auto;max-height:calc(100svh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Stängerna i Marklyft och Pull-ups fortsätter rakt ut ur bild till höger: ritas förbi figurens ruta och klipps av skärmkanten (aldrig sidoscroll) */
+#gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}
 .fig .p{fill:var(--bg);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .22s ease,stroke .22s ease}
 .fig .p.front{fill:var(--bg)}
 /* Framritning (v3.10): golvet från mitten, konturen nedifrån från båda fötterna (gymDraw ritar den i JS),
