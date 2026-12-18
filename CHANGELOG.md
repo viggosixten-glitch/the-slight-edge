@@ -21,6 +21,7 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Habits: vågen startar direkt i grannraderna och är lite snabbare.
 - Runda 4: alla hover/val i gym har samma ljusblå halvgenomskinliga färg (`--ghov`, även kronan och ikonerna) med en superkort in- och uttoning (0,14 s). Gymfigurens fyllning är lika genomskinlig som to-do-raderna (`--figf` = `--s2`). Habits-vågen visas bara när man checkar av, inte när man tar bort.
 - Runda 5: grå ytor (to-do, väljare, knappar, kort i gym) är frostat glas: ljus ton, suddig bakgrund bakom (backdrop-filter 18 px) och tunn ljuskant. Hover/val i gym är intensivt blått, halvgenomskinligt med en frostad glans uppifrån (gradient `#ghg`). Vita linjer ändrar aldrig färg vid hover.
+- Runda 6: hover/val i gym använder Gym-pillrets gradient (blått #2563EB till turkos #22D3EE, 82 %) och tonas in och ut på 0,4 s. Ikonerna får kopior av sina former bakom linjerna (`figHov`), eftersom en gradient inte kan tonas men opaciteten kan.
 
 ## v3.15.1
 - Gym: stången i Pull-ups och Marklyft står kvar hel och full hela vägen när man går tillbaka till Gym (inget byte med tonad korsning som gjorde den genomskinlig).

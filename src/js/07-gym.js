@@ -196,7 +196,7 @@ function figSVG(){
   const part=(k,label,inner)=>`<g data-part="${k}" role="button" tabindex="0" aria-label="${label}">${inner}</g>`;
   const deco=(ds,cls)=>ds.map(d=>`<path class="deco${cls||''}" d="${d}"/>`).join('');
   const hitR=(x,y,w,h)=>`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="stroke-width:0"/>`;
-  return figPL(`<svg class="fig" viewBox="0 28 360 560" role="group" aria-label="Choose a muscle group"><defs><linearGradient id="ghg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FAEFF" stop-opacity=".78"/><stop offset=".5" stop-color="#4A85FF" stop-opacity=".66"/><stop offset="1" stop-color="#3E7BFF" stop-opacity=".6"/></linearGradient></defs>
+  return figPL(`<svg class="fig" viewBox="0 28 360 560" role="group" aria-label="Choose a muscle group"><defs><linearGradient id="ghg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2563EB" stop-opacity=".82"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".82"/></linearGradient></defs>
   <path class="floor" d="M-400 545 H88 M272 545 H760"/>
   ${part('vikt','Body weight',(ln?`<g mask="url(#vkm)"><mask id="vkm" maskUnits="userSpaceOnUse" x="-100" y="0" width="560" height="700"><rect x="-100" y="0" width="560" height="700" fill="#fff"/><path transform="${LINE_FIG.t}" d="${LINE_FIG.sil}" fill="#000"/></mask>`:'<g>')+`<g transform="translate(0 -12)">`+hitR(76,532,208,70)+`<path class="p" d="M102 540 L258 540 C264 540 268 544 270 549 L280 578 C282 584 278 588 272 588 L88 588 C82 588 78 584 80 578 L90 549 C92 544 96 540 102 540 Z"/><path class="p" style="fill:transparent" d="M80 580 L80 588 C80 594 84 597 89 597 L271 597 C276 597 280 594 280 588 L280 580"/>${bwDispSVG(bw)}</g></g>`)}
   ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<path class="p" d="M292 545 H265 Q262 545 262 548 V550 Q262 553 265 553 H292"/><rect class="p" x="292" y="521" width="11" height="56" rx="4"/><rect class="p" x="303" y="511" width="11" height="76" rx="4"/><rect class="p" x="314" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><path class="p" d="M336 538 H347 V545 H562 V553 H347 V560 H336 Z"/></g>`)}
@@ -212,6 +212,14 @@ function figSVG(){
   ${part('chest','Chest or back',body('chest'))}`}
   </svg>`);
 }
+/* Hover på ikonerna (våg, stänger, krona): kopior av formerna läggs BAKOM dem och tonas in med gradienten.
+   En fyllning med gradient kan inte tonas, men opaciteten kan. De vita linjerna ligger kvar ovanpå, orörda. */
+function figHov(svg){if(!svg)return;
+  svg.querySelectorAll('[data-part]').forEach(part=>{if(part.querySelector('.zf'))return;const by=new Map();
+    part.querySelectorAll('.p').forEach(x=>{if(x.style.fill)return;const k=x.parentNode;if(!by.has(k))by.set(k,[]);by.get(k).push(x)});
+    by.forEach((xs,par)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','zfc');
+      xs.forEach(x=>{const c=x.cloneNode(false);c.removeAttribute('pathLength');c.removeAttribute('style');c.setAttribute('class','zf');g.appendChild(c)});
+      par.insertBefore(g,xs[0])})})}
 /* Linjerna kan ritas fram: pathLength=1 på allt som har en kontur */
 const figPL=h=>h.replace(/<(path|rect|circle)( class="(?:p|deco|floor)\b)/g,'<$1 pathLength="1"$2');
 let gDrawT=null,gDrawN=0;
@@ -256,7 +264,7 @@ function updGymHead(){const e=document.getElementById('ghd');if(e)e.innerHTML=gy
 function renderGym(){
   const el=document.getElementById('gym');if(!el||!G)return;
   if(G.ex.some(e=>e.cat==='axlar')){G.ex.forEach(e=>{if(e.cat==='axlar')e.cat='armar'});gsave()}
-  el.innerHTML=`<div class="ghd" id="ghd">${gymHeadHTML()}</div><div class="stage">${figSVG()}</div>`;
+  el.innerHTML=`<div class="ghd" id="ghd">${gymHeadHTML()}</div><div class="stage">${figSVG()}</div>`;figHov(el.querySelector('svg.fig'));
   if(ui.page===3)requestAnimationFrame(gymFit);
   if(ui.gv){const g=el.querySelector(`[data-part="${ui.gv.part}"]`);if(g)gOn(g,true)}
 }
