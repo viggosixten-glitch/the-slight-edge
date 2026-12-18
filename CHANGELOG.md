@@ -16,6 +16,9 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 - Habits: lika litet utrymme mellan habits uppåt/neråt som mellan dagarna i sidled (5 px). Kraftigare, längre och mjukare våg när man trycker.
 - Playbook: starkare och något ljusare gul bakgrund.
 - Skivstången: skivorna sitter tätt utan mellanrum, en bredare krage tätt innanför första skivan, kragen och stången är en form i ikonen (ingen linje emellan). Stången syns bara där skivorna inte täcker (ingen stång genom de genomskinliga skivorna).
+- Runda 3: grå ytor är vit ton med 8,5 % täckning (`--s2`), så bakgrunden syns tydligt igenom (to-do-raderna hade egen hårdkodad färg). Gymfiguren mindre genomskinlig (80 %), ännu tunnare vita linjer. Vågens kontur syns inte bakom fötterna (mask med figurens siluett). Golvlinjen går ut till skärmens kanter. Blått vid hover/val i gym är 42 % genomskinligt.
+- Ekonomin: Private/Business har ett pill som mjukt sträcks ut mot den andra knappen och tonar över till den nya färgen (Edge-kortet och kassaflödesvyn).
+- Habits: vågen startar direkt i grannraderna och är lite snabbare.
 
 ## v3.15.1
 - Gym: stången i Pull-ups och Marklyft står kvar hel och full hela vägen när man går tillbaka till Gym (inget byte med tonad korsning som gjorde den genomskinlig).

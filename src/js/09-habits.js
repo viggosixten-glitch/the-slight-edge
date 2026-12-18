@@ -344,7 +344,7 @@ function prToggle(id,day){
 function prWave(pid,k){if(RM())return;const rows=[...document.querySelectorAll('#pr .prr')],r0=rows.findIndex(r=>r.dataset.pid===pid);if(r0<0)return;
   rows.forEach((row,i)=>{const d=Math.abs(i-r0);if(!d)return;const c=row.querySelector(`:scope>i.pc[data-k="${k}"]`);if(!c)return;
     const a=Math.max(.06,.24-d*.03);
-    c.animate([{transform:'none'},{transform:`scale(${1+a})`,offset:.4},{transform:'none'}],{duration:640,delay:d*85,easing:'cubic-bezier(.37,0,.2,1)'})})}
+    c.animate([{transform:'none'},{transform:`scale(${1+a})`,offset:.3},{transform:'none'}],{duration:480,delay:(d-1)*50,easing:'cubic-bezier(.25,.6,.3,1)'})})}
 /* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
    strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
 function habitBurst(cell,g,check,big){

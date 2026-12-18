@@ -200,7 +200,7 @@ function cfShow(j){
 function cfBind(o){
   o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,cf=ui.cf;anchorEl=b;
     if(c==='close')cfClose();
-    else if(c==='side'){if(cf.side===b.dataset.s)return;if(b.dataset.s==='biz'&&S.biz===null){bizAsk(()=>{cf.side='biz';if(cf.p==='p'){cf.p='m';cf.off=0}cf.draw=true;cfRender()});return}cf.side=b.dataset.s;if(cf.side==='biz'&&cf.p==='p'){cf.p='m';cf.off=0}cf.draw=true;cfRender()}
+    else if(c==='side'){if(cf.side===b.dataset.s)return;if(b.dataset.s==='biz'&&S.biz===null){bizAsk(()=>{cf.side='biz';if(cf.p==='p'){cf.p='m';cf.off=0}cf.draw=true;cfRender()});return}const to=b.dataset.s,go=()=>{cf.side=to;if(cf.side==='biz'&&cf.p==='p'){cf.p='m';cf.off=0}cf.draw=true;cfRender()};go.seg=()=>document.querySelector('#cfv .cfsd');segSlide(b.closest('.seg2'),to,go)}
     else if(c==='per'){if(cf.p===b.dataset.p)return;cf.p=ui.cfp=b.dataset.p;cf.off=0;cf.draw=true;cfRender()}
     else if(c==='prev'||c==='next'){cf.off+=c==='prev'?-1:1;cf.draw=true;cfRender();
       const nv=o.querySelector('.cfp');if(nv&&!RM())nv.animate([{opacity:0,transform:`translateX(${c==='prev'?-14:14}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})}

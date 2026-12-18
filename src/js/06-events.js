@@ -63,8 +63,27 @@ document.addEventListener('click',e=>{
     const tmp=document.createElement('div');tmp.innerHTML=gymBtn();const nb=tmp.firstElementChild;b.replaceWith(nb);updGymHead();
     if(on){if(navigator.vibrate)navigator.vibrate(10);if(!RM())nb.querySelector('.dot').animate([{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});sparks(nb.querySelector('.dot'),['#3E7BFF','#9DBBFF','#F5F4F7'],16)}}
 });
+/* Private/Business: färgen sträcks mjukt ut mot den andra knappen, drar ihop sig där och tonar över till den nya färgen.
+   Pillret ligger bakom knapparnas text. I Edge-kortet ligger det fast bakom sidan (kortet byts ut under tiden),
+   i kassaflödesvyn ligger det inne i den nya väljaren. */
+const SIDE_C={priv:'#10D95B',biz:'#1A8FE3'};
+function segPill(a,b,c0,c1,host,ox,oy){
+  const p=document.createElement('i');p.className='segpill';
+  const R=getComputedStyle(document.documentElement).getPropertyValue('--r1')||'12px';
+  Object.assign(p.style,{left:(a.left-ox)+'px',top:(a.top-oy)+'px',width:a.width+'px',height:a.height+'px',borderRadius:R,background:c1});
+  host.appendChild(p);document.documentElement.classList.add('segmv');
+  const L=Math.min(a.left,b.left)-ox,W=Math.max(a.right,b.right)-Math.min(a.left,b.left);
+  const an=p.animate([{left:(a.left-ox)+'px',width:a.width+'px',background:c0},{left:L+'px',width:W+'px',offset:.42},{left:(b.left-ox)+'px',width:b.width+'px',background:c1}],{duration:480,easing:'cubic-bezier(.6,0,.3,1)'});
+  const end=()=>{p.remove();if(!document.querySelector('.segpill'))document.documentElement.classList.remove('segmv')};an.onfinish=end;an.oncancel=end}
+function segSlide(seg,to,after){
+  const from=seg&&seg.querySelector('button.on'),tb=seg&&seg.querySelector(`button[data-s="${to}"]`);
+  if(RM()||!from||!tb||from===tb){after();return}
+  const a=from.getBoundingClientRect(),b=tb.getBoundingClientRect(),c0=getComputedStyle(from).backgroundColor,c1=SIDE_C[to];
+  after();
+  /* Pillret ligger i väljaren som syns efter bytet (kassaflödet ritas om, Edge-kortet flyttar med sin väljare) */
+  const ns=(after.seg&&after.seg())||seg,r=ns.getBoundingClientRect(),cl=ns.clientLeft||0,ct=ns.clientTop||0;segPill(a,b,c0,c1,ns,r.left+cl,r.top+ct)}
 function setSide(s){if(s==='biz'&&S.biz===null){bizAsk(()=>setSide('biz'));return}const el=document.getElementById('cost');if(ui.cost===s||(el&&el.dataset.busy))return;ui.cost=s;vib(6);
-  if(el)el.querySelectorAll('.cfseg button').forEach(b=>{const on=b.dataset.s===s;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});swapCard(el,costCard,s==='biz','.full',null)}
+  const go=()=>{if(el)el.querySelectorAll('.cfseg button').forEach(b=>{const on=b.dataset.s===s;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});swapCard(el,costCard,s==='biz','.full',null)};segSlide(el&&el.querySelector('.cfseg'),s,go)}
 let sx=null,sy=null;
 let rs=null,openSw=null;
 function swSet(card,o,q,anim){if(!card||!card.parentNode)return;const sw=card.parentNode,del=sw.querySelector('.del');

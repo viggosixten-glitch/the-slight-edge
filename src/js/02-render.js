@@ -368,6 +368,7 @@ function swapCard(old,build,toRight,fs='.full',ms='.mini'){
     const nf=nw.querySelector(fs),nm=ms?nw.querySelector(ms):null;
     nf.style.transform=`translateX(${-dx}%)`;nf.style.opacity='0';nf.style.filter='blur(3px)';
     if(nm){nm.style.transform=`translateX(${toRight?-40:40}px)`;nm.style.opacity='0'}
+    {const os=old.querySelector('.cfseg'),ns=nw.querySelector('.cfseg');if(os&&ns)ns.replaceWith(os)} /* väljaren följer med så att dess animation inte bryts */
     nw.style.overflow='hidden';old.replaceWith(nw);
     const h1=nw.offsetHeight;nw.style.height=h0+'px';void nw.offsetHeight;
     requestAnimationFrame(()=>{
