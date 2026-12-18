@@ -1,5 +1,5 @@
 :root{
-  --lw:2px;--figf:#15151B;
+  --lw:2px;--figf:rgba(38,38,48,.5);--figs:#1A1A21;
   --bg:#08080B;--s1:#08080B;--s2:rgba(38,38,48,.66);--tx:#F5F4F7;--mu:#9B9AA6;
   --green:#10D95B;--red:#FF5B4A;--priv:#10D95B;--biz:#1A8FE3;--amber:#FFB81C;
   --disp:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
@@ -197,7 +197,7 @@ body{overflow-anchor:none}
 .tc3 .tq{display:inline-flex;align-items:center;gap:3px}
 .tq>[data-roll]{margin-right:1.5px}
 .tc3 .tq.on{color:var(--green)}
-.swipe:not(.tom)>.habit:not(.done){background:#1B1B21}
+.swipe:not(.tom)>.habit:not(.done){background:var(--s2)}
 .swipe.lift>.habit:not(.done){background:#24242B}
 .tomh .tomt{flex:none;min-width:0;display:flex;align-items:center;gap:8px;height:48px;padding:0 2px;color:var(--mu);font-size:calc(17*var(--fs));font-weight:700;letter-spacing:-.01em;text-align:left;transition:opacity .15s ease}
 .tomh .tomt:active{opacity:.6}
@@ -422,7 +422,7 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .stage{position:relative;max-width:520px;margin:0 auto}
 .stage svg{display:block;width:100%;height:auto;max-height:calc(100svh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Stängerna i Marklyft och Pull-ups fortsätter rakt ut ur bild till höger: ritas förbi figurens ruta och klipps av skärmkanten (aldrig sidoscroll) */
-#gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0);opacity:.9}
+#gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}
 .fig .p{fill:var(--figf);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .22s ease,stroke .22s ease}
 .fig .p.front{fill:var(--figf)}
 /* Framritning (v3.10): golvet från mitten, konturen nedifrån från båda fötterna (gymDraw ritar den i JS),
@@ -451,7 +451,7 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .fig [data-part]{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .fig [data-part]:focus-visible .p{stroke:#8FB3FF;stroke-width:3.2}
 .fig [data-part].on .p{fill:#3E7BFF;stroke:#9DBBFF;transition-duration:.12s}
-.fig [data-part="pb"] .p{stroke:#FFB81C}
+.fig [data-part="pb"] .p{stroke:#FFB81C;stroke-width:calc(var(--fw,2) * 1.6)}
 .fig [data-part="pb"].on .p{fill:#FFB81C;stroke:#FFD978}
 .fig .floor{fill:none;stroke:#55555E;stroke-width:var(--fw,2);stroke-linecap:round;pointer-events:none;z-index:1}
 .fig .p.ln,.fig [data-part].on .p.ln{fill:none}
@@ -822,7 +822,7 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .ring .rback:active{transform:none!important}
 .ring .rhit:active{transform:none!important}
 .ring .rhit:active~svg,.ring:has(.rhit:active) svg{transform:scale(.96);transition:transform .12s ease}
-.ring svg{transition:transform .3s var(--ease-out);filter:drop-shadow(0 0 5px rgba(16,217,91,.34))}
+.ring svg{transition:transform .3s var(--ease-out);filter:drop-shadow(0 0 9px rgba(16,217,91,.55))}
 .ring .rmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:1}
 .ring .rmid b{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.03em;line-height:1}
 .ring .rmid small{font-size:calc(11*var(--fs));font-weight:700;color:var(--mu);margin-top:3px;letter-spacing:.02em}
@@ -1623,7 +1623,7 @@ html.wkon .pager{z-index:2}
 .mlx .mldots{margin-top:14px}
 /* Siluetten under posens linjer: inget ljus inuti figuren */
 .gpose{position:relative}
-.gpose path.gpsil{fill:var(--s1);fill-rule:nonzero}
+.gpose path.gpsil{fill:var(--figf);fill-rule:nonzero}
 .gpst{position:absolute;top:50%;width:27%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:fade .4s ease .5s both}
 .gpst.l{left:0}.gpst.r{right:0}
 .gpst b{font-family:var(--round);font-weight:700;font-size:calc(38*var(--fs));line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--tx)}

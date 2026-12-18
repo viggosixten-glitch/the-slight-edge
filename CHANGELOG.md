@@ -9,11 +9,13 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
 ## v3.15.2
-- Premiumkänsla: grå ytor (`--s2`: knappar, kort, flikar, chips, rutor) är lite genomskinliga (66 %) och får färg av sidans moln. Gymfiguren har grå genomskinlig fyllning (`--figf`), tunnare vita linjer (1,7 px) och 90 % styrka som helhet.
-- Gröna ringen på Edge har ett mjukt sken (drop-shadow, grönt, svagt).
+- Premiumkänsla: grå ytor (`--s2`: knappar, kort, flikar, chips, rutor, to-do-raderna) är lite genomskinliga och får färg av sidans moln.
+- Gym: allt svart i figuren och ikonerna (våg, stänger, krona, posefigurerna) är grått och genomskinligt (`--figf`). Figurens vita linjer är tunnare (krymps med en mask, oberoende av skärmens upplösning), konturer 1,5 px. Kronan har tjockare linje. Golvet går inte bakom vågen.
+- Kopior av figuren i övergångarna får egna id:n (`figUniq`), annars försvinner maskade linjer när originalet döljs.
+- Gröna ringen på Edge har ett tydligare grönt sken.
 - Habits: lika litet utrymme mellan habits uppåt/neråt som mellan dagarna i sidled (5 px). Kraftigare, längre och mjukare våg när man trycker.
 - Playbook: starkare och något ljusare gul bakgrund.
-- Gym: stången är en enda linje bakom skivorna (även på ikonen och i övergången) och kragen är ett bredare stopp tätt innanför första skivan.
+- Skivstången: skivorna sitter tätt utan mellanrum, en bredare krage tätt innanför första skivan, kragen och stången är en form i ikonen (ingen linje emellan). Stången syns bara där skivorna inte täcker (ingen stång genom de genomskinliga skivorna).
 
 ## v3.15.1
 - Gym: stången i Pull-ups och Marklyft står kvar hel och full hela vägen när man går tillbaka till Gym (inget byte med tonad korsning som gjorde den genomskinlig).

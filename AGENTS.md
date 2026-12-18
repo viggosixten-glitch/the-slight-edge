@@ -216,7 +216,7 @@ Målet är **"stupidly simple"**.
   - Inzoomat efter hur många pelare som finns.
   - Ett tunt vitt plus med en enkel krona uppe till höger.
   - Pelarna står mitt på skärmen och glider upp underifrån när man går in, 1:an först.
-- **Premium-look (v3.15.2):** grå ytor är genomskinliga (`--s2` är rgba, inte en heldekkande färg), gymfiguren har grå fyllning `--figf` och 90 % opacitet, vita linjer 1,7 px. Skivstången är en linje bakom skivorna med en bredare krage (stopp) innanför första skivan. Gröna ringen har ett mjukt sken. Habits-raderna har 5 px mellanrum både vertikalt och horisontellt.
+- **Premium-look (v3.15.2):** grå ytor är genomskinliga (`--s2` är rgba). Allt svart i gym (figur, ikoner, posefigurer) är `--figf` (genomskinlig grå), så former i gym får inte överlappa varandra (då syns linjer igenom): rita delarna kant i kant i stället. Figurens vita linjer tunnas med masken `zthin`. Kopior av figuren måste gå genom `figUniq`. Skivstången: skivor utan mellanrum, bred krage som sitter ihop med stången. Gröna ringen har ett grönt sken. Habits-raderna har 5 px mellanrum både vertikalt och horisontellt.
 - **Stängerna på Gym-startsidan** (ikonerna Pull-ups och Marklyft) har ingen synlig ände: de fortsätter ut ur bild till höger (`#gym svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}`, klipps av `#pages`). Gör aldrig stängerna kortare och lägg ingen sidoscroll på sidan.
 - **Stången i Pull-ups och Marklyft** ska alltid vara konstant och full (aldrig tonas eller korsas) hela vägen in och ut ur bild. Byte mellan riktiga stången och morfen (`mlFrame`) är ett hårt byte, ingen tonad korsning.
 - **Pull-ups** (heter så, inte "One arm pull-up"):
