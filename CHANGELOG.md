@@ -8,6 +8,13 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.15.2
+- Premiumkänsla: grå ytor (`--s2`: knappar, kort, flikar, chips, rutor) är lite genomskinliga (66 %) och får färg av sidans moln. Gymfiguren har grå genomskinlig fyllning (`--figf`), tunnare vita linjer (1,7 px) och 90 % styrka som helhet.
+- Gröna ringen på Edge har ett mjukt sken (drop-shadow, grönt, svagt).
+- Habits: lika litet utrymme mellan habits uppåt/neråt som mellan dagarna i sidled (5 px). Kraftigare, längre och mjukare våg när man trycker.
+- Playbook: starkare och något ljusare gul bakgrund.
+- Gym: stången är en enda linje bakom skivorna (även på ikonen och i övergången) och kragen är ett bredare stopp tätt innanför första skivan.
+
 ## v3.15.1
 - Gym: stången i Pull-ups och Marklyft står kvar hel och full hela vägen när man går tillbaka till Gym (inget byte med tonad korsning som gjorde den genomskinlig).
 - Gym-startsidan: stängerna i Pull-ups och Marklyft fortsätter rakt ut ur bild till höger (ritas förbi figurens ruta och klipps av skärmkanten, ingen sidoscroll). Golvlinjen är oförändrad.

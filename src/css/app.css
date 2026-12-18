@@ -1,14 +1,14 @@
 :root{
-  --lw:2px;
-  --bg:#08080B;--s1:#08080B;--s2:#1C1C22;--tx:#F5F4F7;--mu:#9B9AA6;
+  --lw:2px;--figf:#15151B;
+  --bg:#08080B;--s1:#08080B;--s2:rgba(38,38,48,.66);--tx:#F5F4F7;--mu:#9B9AA6;
   --green:#10D95B;--red:#FF5B4A;--priv:#10D95B;--biz:#1A8FE3;--amber:#FFB81C;
   --disp:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
   --ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
   --ser:'Instrument Serif',Georgia,'Times New Roman',serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08080B;--s1:#08080B;--s2:#1C1C22;--tx:#F5F4F7;--mu:#9B9AA6}}
-:root[data-theme="dark"]{--bg:#08080B;--s1:#08080B;--s2:#1C1C22;--tx:#F5F4F7;--mu:#9B9AA6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08080B;--s1:#08080B;--s2:rgba(38,38,48,.66);--tx:#F5F4F7;--mu:#9B9AA6}}
+:root[data-theme="dark"]{--bg:#08080B;--s1:#08080B;--s2:rgba(38,38,48,.66);--tx:#F5F4F7;--mu:#9B9AA6}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{overscroll-behavior:none;font-optical-sizing:auto}
@@ -422,9 +422,9 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .stage{position:relative;max-width:520px;margin:0 auto}
 .stage svg{display:block;width:100%;height:auto;max-height:calc(100svh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Stängerna i Marklyft och Pull-ups fortsätter rakt ut ur bild till höger: ritas förbi figurens ruta och klipps av skärmkanten (aldrig sidoscroll) */
-#gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}
-.fig .p{fill:var(--bg);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .22s ease,stroke .22s ease}
-.fig .p.front{fill:var(--bg)}
+#gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0);opacity:.9}
+.fig .p{fill:var(--figf);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .22s ease,stroke .22s ease}
+.fig .p.front{fill:var(--figf)}
 /* Framritning (v3.10): golvet från mitten, konturen nedifrån från båda fötterna (gymDraw ritar den i JS),
    sedan tonas detaljerna in och sist ritas sakerna runt gubben, en i taget. */
 #gym svg.fig.drawin .zf,#gym svg.fig.drawin .solid,#gym svg.fig.drawin .neckfill,#gym svg.fig.drawin .scr,#gym svg.fig.drawin .p.ns{animation:fade .3s ease .76s both}
@@ -435,12 +435,12 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .fig .zdr{fill:none;stroke:#F5F4F7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .fig .hit{fill:transparent;stroke:transparent;stroke-width:16;stroke-linejoin:round}
 .fig .deco{fill:none;stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;pointer-events:none;z-index:1}
-.fig .solid{fill:var(--bg);opacity:1}
+.fig .solid{fill:var(--figf);opacity:1}
 .fig .zf{fill:transparent;fill-rule:evenodd;transition:fill .22s ease}
 .fig [data-part].on .zf,.fig [data-part].hov .zf{fill:#3E7BFF;transition-duration:.12s}
 .fig [data-part]:focus-visible .zf{fill:rgba(62,123,255,.35)}
 .fig .zl{fill:#F5F4F7;fill-rule:evenodd;pointer-events:none}
-.fig .zb{fill:var(--bg);pointer-events:none}
+.fig .zb{fill:var(--figf);pointer-events:none}
 /* Posen överst i muskelgruppens kategori, och lagret som morphen ritas i */
 .gpose{display:flex;flex-direction:column;align-items:center;gap:8px;height:min(42vh,360px);margin:2px 0 8px;pointer-events:none}
 .gpose svg{flex:1;min-height:0;height:100%;width:auto;overflow:visible}
@@ -456,7 +456,7 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .fig .floor{fill:none;stroke:#55555E;stroke-width:var(--fw,2);stroke-linecap:round;pointer-events:none;z-index:1}
 .fig .p.ln,.fig [data-part].on .p.ln{fill:none}
 .fig .p.ns,.fig [data-part].on .p.ns,.fig [data-part].hov .p.ns{stroke:none}
-.fig .neckfill{fill:var(--bg);stroke:none;pointer-events:none;z-index:1}
+.fig .neckfill{fill:var(--figf);stroke:none;pointer-events:none;z-index:1}
 .fig [data-part].hov .p{fill:#3E7BFF;stroke:#9DBBFF;transition-duration:.12s}
 .fig [data-part="pb"].hov .p{fill:#FFB81C;stroke:#FFD978}
 .fig .scr{pointer-events:none;z-index:1}.fig .kgt{fill:#A2A1AB;font:700 6.5px var(--round)}
@@ -822,7 +822,7 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .ring .rback:active{transform:none!important}
 .ring .rhit:active{transform:none!important}
 .ring .rhit:active~svg,.ring:has(.rhit:active) svg{transform:scale(.96);transition:transform .12s ease}
-.ring svg{transition:transform .3s var(--ease-out)}
+.ring svg{transition:transform .3s var(--ease-out);filter:drop-shadow(0 0 5px rgba(16,217,91,.34))}
 .ring .rmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:1}
 .ring .rmid b{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.03em;line-height:1}
 .ring .rmid small{font-size:calc(11*var(--fs));font-weight:700;color:var(--mu);margin-top:3px;letter-spacing:.02em}
@@ -1102,7 +1102,7 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .psum div{flex:1;background:rgba(139,92,246,.1);border-radius:var(--r2);padding:12px}
 .psum b{display:block;font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-family:var(--round)}
 .psum span{font-size:calc(13*var(--fs));font-weight:600;color:var(--mu)}
-.ppat{display:flex;flex-direction:column;gap:5px}
+.ppat{display:flex;flex-direction:column;gap:0}
 .prh,.prr{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;align-items:center;padding:0 4px}
 .pgin{container-type:inline-size}
 /* Grön klar-bakgrund: hörnen koncentriska med rutorna (7 px radie + 4 px luft = 11 px).
@@ -1113,7 +1113,7 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 @keyframes pin{from{clip-path:inset(0 0 0 100% round 11px)}to{clip-path:inset(0 0 0 0 round 11px)}}
 @keyframes pout{from{clip-path:inset(0 0 0 0 round 11px)}to{clip-path:inset(0 0 0 100% round 11px)}}
 .prr>i{position:relative}
-.prr{position:relative}
+.prr{position:relative;margin-block:-1.5px}
 .prh span{text-align:center;font-size:calc(11*var(--fs));font-weight:700;color:var(--mu);line-height:1.25;font-variant-numeric:tabular-nums;font-family:var(--round)}
 .prh span em{display:block;font-style:normal;font-size:calc(13*var(--fs));color:var(--tx)}
 .prh span.sun,.prh span.sun em{color:#FF5B4A}
@@ -1766,7 +1766,7 @@ body[data-pg="0"] .mesh i:nth-child(1),body[data-pg="2"] .mesh i:nth-child(3),bo
 /* Gymmets vyer täcker bakgrunden helt: lagret och pillerrakans oskärpa stängs av medan de är öppna (mindre att rita under övergångarna) */
 html.gvo .mesh{visibility:hidden}
 html.gvo .pager{-webkit-backdrop-filter:none;backdrop-filter:none}
-.mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.26),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.17),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.06))}
+.mesh i:nth-child(1){background:radial-gradient(75% 42% at 10% 30%,rgba(232,150,78,.4),rgba(232,150,78,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(244,207,130,.28),rgba(244,207,130,0) 72%),linear-gradient(180deg,rgba(232,150,78,0) 30%,rgba(232,150,78,.1))}
 .mesh i:nth-child(3){background:radial-gradient(75% 42% at 10% 30%,rgba(10,158,66,.26),rgba(10,158,66,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(16,217,91,.15),rgba(16,217,91,0) 72%),linear-gradient(180deg,rgba(10,158,66,0) 30%,rgba(10,158,66,.06))}
 .mesh i:nth-child(4){background:radial-gradient(75% 42% at 10% 30%,rgba(37,99,235,.36),rgba(37,99,235,0) 72%),radial-gradient(65% 40% at 92% 84%,rgba(14,165,233,.24),rgba(14,165,233,0) 72%),linear-gradient(180deg,rgba(29,78,216,.04) 20%,rgba(29,78,216,.12))}
 /* v3.15 Habits: ingen grön rad när dagen är klar */

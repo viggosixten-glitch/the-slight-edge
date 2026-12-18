@@ -199,7 +199,7 @@ function figSVG(){
   return figPL(`<svg class="fig" viewBox="0 28 360 560" role="group" aria-label="Choose a muscle group">
   <path class="floor" d="M0 545 H360"/>
   ${part('vikt','Body weight',`<g transform="translate(0 -12)">`+hitR(76,532,208,70)+`<path class="p" d="M102 540 L258 540 C264 540 268 544 270 549 L280 578 C282 584 278 588 272 588 L88 588 C82 588 78 584 80 578 L90 549 C92 544 96 540 102 540 Z"/><path class="p" style="fill:transparent" d="M80 580 L80 588 C80 594 84 597 89 597 L271 597 C276 597 280 594 280 588 L280 580"/>${bwDispSVG(bw)}</g>`)}
-  ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<rect class="p" x="262" y="545" width="14" height="8" rx="3"/><rect class="p" x="280" y="521" width="11" height="56" rx="4"/><rect class="p" x="295" y="511" width="11" height="76" rx="4"/><rect class="p" x="310" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><rect class="p" x="341" y="545" width="120" height="8" rx="3"/></g>`)}
+  ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<rect class="p" x="262" y="545" width="300" height="8" rx="3"/><rect class="p" x="280" y="521" width="11" height="56" rx="4"/><rect class="p" x="295" y="511" width="11" height="76" rx="4"/><rect class="p" x="310" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><rect class="p" x="336" y="538" width="11" height="22" rx="3"/></g>`)}
   ${part('onearm','Pull-ups',`<g transform="translate(${zy||ln?16:0} 0)">`+hitR(232,28,140,48)+`<rect class="p" x="246" y="32" width="13" height="42" rx="3.5"/><circle class="p" cx="252.5" cy="39.5" r="2.2"/><path class="p front" d="M241 60 L259 60 L259 74 L253 74 Z"/><rect class="p front" x="239" y="48" width="20" height="13" rx="3"/><rect class="p front" x="257" y="50.5" width="294" height="8" rx="3.5"/></g>`)}
   ${part('pb','Personal bests',ln?`<g transform="${CROWN_T}">`+hitR(170,50,70,50)+`<path class="p" d="${CROWN_LINE}"/></g>`:(ln?hitR(170,50,70,50):zy?hitR(176,50,70,54):hitR(146,38,68,48))+`<path class="p" d="${ln?CROWN_LINE:zy?CROWN_POSE:'M157 80 L153 56 L168 67 L180 46 L192 67 L207 56 L203 80 Z'}"/>`)}
   ${ln?lnBody(part):`${zy?'':`<path class="deco" d="M180 88 C194 88 202 99 202 114 C202 130 193 146 180 146 C167 146 158 130 158 114 C158 99 166 88 180 88 Z"/>`+deco(NECK)+`<g ${MIR}>${deco(NECK)}</g>`}
@@ -272,7 +272,7 @@ function gCommit(g){
   setTimeout(()=>{if(k==='chest')showChoice(g);else openCat(k,g)},RM()?0:170);
 }
 /* Konturer i figurer (v3.10): 2 px på skärmen oavsett hur stor figuren ritas (--fw i figurens egna enheter) */
-function figLW(){document.querySelectorAll('svg.fig').forEach(f=>{const vb=f.viewBox&&f.viewBox.baseVal;if(!vb||!vb.width)return;const w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;f.style.setProperty('--fw',(2/Math.min(w/vb.width,h/vb.height)).toFixed(3))})}
+function figLW(){document.querySelectorAll('svg.fig').forEach(f=>{const vb=f.viewBox&&f.viewBox.baseVal;if(!vb||!vb.width)return;const w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;f.style.setProperty('--fw',(1.7/Math.min(w/vb.width,h/vb.height)).toFixed(3))})}
 /* Mät var figuren börjar så att den alltid får plats på skärmen */
 function gymFit(){const st=document.querySelector('#gym .stage');if(!st){figLW();return}const t=st.getBoundingClientRect().top+scrollY;if(t>0)document.documentElement.style.setProperty('--gtop',Math.round(t)+'px');figLW()}
 addEventListener('resize',()=>{if(ui.page===3)gymFit()});
@@ -448,25 +448,25 @@ const EZ_CAM=cbz(.32,.72,0,1),EZ_IO=cbz(.65,0,.35,1);
 /* Former i stångens koordinater (0–340 × 0–120): start = linjestången, slut = den riktiga stången */
 function lbShapes(plates){
   const SH=[],add=(s,e,c,o)=>SH.push(Object.assign({s,e,c,rx:[3,3.5],z:1},o||{})),mir=r=>[340-r[0]-r[2],r[1],r[2],r[3]];
-  const IP=[[94,12,11,96],[79,12,11,96],[64,22,11,76],[49,32,11,56]],real=[];let xl=106;
-  plates.forEach(kg=>{const [,c,t,h]=plInfo(kg);xl-=t+1.5;real.push([[xl,60-h/2,t,h],c])});
+  const IP=[[94,12,11,96],[79,12,11,96],[64,22,11,76],[49,32,11,56]],real=[];let xl=104;
+  plates.forEach((kg,i)=>{const [,c,t,h]=plInfo(kg);xl-=t+(i?1.5:0);real.push([[xl,60-h/2,t,h],c])});
   const n=real.length;
   for(let i=0;i<Math.max(4,n);i++){let s,e,c;
     if(i<4&&i<n){s=IP[i];e=real[i][0];c=real[i][1]}
-    else if(i<4){const tg=n?real[n-1][0]:[107,49,0,22];s=IP[i];e=[n?tg[0]:107,tg[1],0,tg[3]];c=n?real[n-1][1]:'#8E8D98'}
+    else if(i<4){const tg=n?real[n-1][0]:[104,49,0,22];s=IP[i];e=[n?tg[0]:104,tg[1],0,tg[3]];c=n?real[n-1][1]:'#8E8D98'}
     else{s=[IP[3][0],IP[3][1],0,IP[3][3]];e=real[i][0];c=real[i][1]}
     add(s,e,c);add(mir(s),mir(e),c)}
-  add([31,56,14,8],[6,56,100,8],'#6E6F76',{rx:[3,4],z:0});add([295,56,14,8],[234,56,100,8],'#6E6F76',{rx:[3,4],z:0});
-  add([110,56,120,8],[115,57,110,6],'#62636A',{rx:[3,3],z:0});
-  add([108,60,7,0],[108,49,7,22],'#8E8D98',{rx:[2,2],z:.5,ns:1});add([225,60,7,0],[225,49,7,22],'#8E8D98',{rx:[2,2],z:.5,ns:1});
+  /* Stången är en enda linje bakom skivorna (sleeve + axel), kragen är ett bredare stopp innanför första skivan */
+  add([110,56,120,8],[115,57,110,6],'#62636A',{rx:[3,3],z:-.5,ns:1});add([31,56,199,8],[6,56,100,8],'#6E6F76',{rx:[3,4],z:0});add([295,56,14,8],[236,56,98,8],'#6E6F76',{rx:[3,4],z:0});
+  add([105,49,11,22],[104,49,11,22],'#8E8D98',{rx:[3,3],z:.5});add([mir([105,49,11,22])[0],49,11,22],[225,49,11,22],'#8E8D98',{rx:[3,3],z:.5});
   return SH.sort((a,b)=>a.z-b.z);
 }
 const hexMix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
 function lbDraw(svg,SH,p){
   svg.innerHTML=SH.map(o=>{
     if(o.ps){const d=o.ps.map((q,i)=>(i?'L':'M')+(q[0]+(o.pe[i][0]-q[0])*p).toFixed(2)+' '+(q[1]+(o.pe[i][1]-q[1])*p).toFixed(2)).join('')+'Z';
-      return `<path d="${d}" fill="${hexMix('#08080B',o.c,p)}" stroke="#F5F4F7" stroke-width="2.3" stroke-linejoin="round" stroke-opacity="${(1-p).toFixed(3)}"/>`}const r=o.s.map((v,i)=>v+(o.e[i]-v)*p),rx=o.rx[0]+(o.rx[1]-o.rx[0])*p;
-    return `<rect x="${r[0].toFixed(2)}" y="${r[1].toFixed(2)}" width="${Math.max(0,r[2]).toFixed(2)}" height="${Math.max(0,r[3]).toFixed(2)}" rx="${rx.toFixed(2)}" fill="${hexMix('#08080B',o.c,p)}" stroke="#F5F4F7" stroke-width="2.3" stroke-opacity="${o.ns?0:(1-p).toFixed(3)}"/>`}).join('')}
+      return `<path d="${d}" fill="${hexMix('#15151B',o.c,p)}" stroke="#F5F4F7" stroke-width="2.3" stroke-linejoin="round" stroke-opacity="${(1-p).toFixed(3)}"/>`}const r=o.s.map((v,i)=>v+(o.e[i]-v)*p),rx=o.rx[0]+(o.rx[1]-o.rx[0])*p;
+    return `<rect x="${r[0].toFixed(2)}" y="${r[1].toFixed(2)}" width="${Math.max(0,r[2]).toFixed(2)}" height="${Math.max(0,r[3]).toFixed(2)}" rx="${rx.toFixed(2)}" fill="${hexMix('#15151B',o.c,p)}" stroke="#F5F4F7" stroke-width="2.3" stroke-opacity="${o.ns?0:(1-p).toFixed(3)}"/>`}).join('')}
 function mlCam(o){
   const pu=!!o.querySelector('.mlx.pu');
   const C=camLayer(49);if(!C)return null;const bar=o.querySelector(pu?'.pub':'.bbl');if(!bar){camEnd(C);return null}
@@ -489,7 +489,7 @@ function mlFrame(C,t){
   C.sv.style.transform=`translate(${C.t0[0]*(1-p1)}px,${C.t0[1]*(1-p1)}px) scale(${sc})`;
   lbDraw(C.sv,C.SH,p2);
   /* Hårt byte utan tonande övergång (en tonad korsning gör stången genomskinlig): morfen är hela vägen, den riktiga stången ersätter den först när den står stilla på plats */
-  const f=!C.rev&&t>=1?1:0;C.sv.style.opacity=String(1-f);C.bar.style.opacity=String(f);
+  const f=!C.rev&&t>=1?1:0;C.sv.style.opacity=String((1-f)*(.9+.1*p2));C.bar.style.opacity=String(f);
 }
 function mlRun(C,dir,D,done){
   const t0=performance.now();
@@ -679,14 +679,14 @@ function plateFace(kg,c,size){
 /* Stången från sidan. Skivor vars droppe fortfarande är i luften ritas osynliga (pend) tills droppen landar. */
 function barSVG(e){
   const pl=e.plates||[],Y=60,pp=((ui.plPend||{})[e.id])||{},tot={},occ={};pl.forEach(k=>tot[k]=(tot[k]||0)+1);
-  let L='',R='',xl=106,xr=234;
+  let L='',R='',xl=104,xr=236;
   const one=(x,i,kg,side,n)=>{const [,c,t,h]=plInfo(kg),pn=pp[kg]&&n>=tot[kg]-(pp[kg][side]||0);
     return `<g class="plt${pn?' pend':''}" data-g="poff" data-i="${i}" data-x="${x}" data-kg="${kg}" data-side="${side}" data-n="${n}"><rect x="${x}" y="${Y-h/2}" width="${t}" height="${h}" rx="3.5" fill="${c}"/><rect x="${x}" y="${Y-h/2}" width="${t}" height="${h}" rx="3.5" fill="url(#plsh)" pointer-events="none"/></g>`};
-  pl.forEach((kg,i)=>{const t=plInfo(kg)[2],n=occ[kg]=(occ[kg]==null?0:occ[kg]+1);xl-=t+1.5;L+=one(xl,i,kg,'l',n);R+=one(xr+1.5,i,kg,'r',n);xr+=t+1.5});
+  pl.forEach((kg,i)=>{const t=plInfo(kg)[2],n=occ[kg]=(occ[kg]==null?0:occ[kg]+1),g=i?1.5:0;xl-=t+g;L+=one(xl,i,kg,'l',n);R+=one(xr+g,i,kg,'r',n);xr+=t+g});
   return `<svg class="bbl" viewBox="0 0 340 120" role="img" aria-label="Barbell ${fmtKg(barW(e))} kg"><defs><linearGradient id="plsh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
     <linearGradient id="barsh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9A9BA2"/><stop offset=".5" stop-color="#5A5B62"/><stop offset="1" stop-color="#3A3A42"/></linearGradient></defs>
     <rect class="bsh" x="6" y="${Y-4}" width="328" height="8" rx="4" fill="url(#barsh)"/>
-    <rect class="bco" x="108" y="${Y-11}" width="7" height="22" rx="2" fill="#8E8D98"/><rect class="bco" x="225" y="${Y-11}" width="7" height="22" rx="2" fill="#8E8D98"/>
+    <rect class="bco" x="104" y="${Y-11}" width="11" height="22" rx="3" fill="#8E8D98"/><rect class="bco" x="225" y="${Y-11}" width="11" height="22" rx="3" fill="#8E8D98"/>
     <rect class="bsh" x="115" y="${Y-3}" width="110" height="6" rx="3" fill="url(#barsh)"/>${L}${R}</svg>`;
 }
 /* Hyllan i bikakemönster: andra raden förskjuten en halv skiva och skjuten in mellan den första. Större skivor, tätare, samma höjd. */
