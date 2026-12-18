@@ -29,7 +29,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
-  --lw:2px;--figf:rgba(255,255,255,.085);--ghov:rgba(130,178,255,.45);--figs:#1A1A21;
+  --lw:2px;--figf:rgba(255,255,255,.085);--ghov:url(#ghg) rgba(62,123,255,.65);--figs:#1A1A21;
   --bg:#08080B;--s1:#08080B;--s2:rgba(255,255,255,.085);--tx:#F5F4F7;--mu:#9B9AA6;
   --green:#10D95B;--red:#FF5B4A;--priv:#10D95B;--biz:#1A8FE3;--amber:#FFB81C;
   --disp:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
@@ -480,15 +480,15 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .pmo svg{position:absolute;left:0;top:0;overflow:visible}
 .fig [data-part]{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .fig [data-part]:focus-visible .p{stroke:#8FB3FF;stroke-width:3.2}
-.fig [data-part].on .p{fill:var(--ghov);stroke:#C4DAFF}
+.fig [data-part].on .p{fill:var(--ghov)}
 .fig [data-part="pb"] .p{stroke:#FFB81C;stroke-width:calc(var(--fw,2) * 1.6)}
-.fig [data-part="pb"].on .p{fill:var(--ghov);stroke:#FFD978}
+.fig [data-part="pb"].on .p{fill:var(--ghov)}
 .fig .floor{fill:none;stroke:#55555E;stroke-width:var(--fw,2);stroke-linecap:round;pointer-events:none;z-index:1}
 .fig .p.ln,.fig [data-part].on .p.ln{fill:none}
 .fig .p.ns,.fig [data-part].on .p.ns,.fig [data-part].hov .p.ns{stroke:none}
 .fig .neckfill{fill:var(--figf);stroke:none;pointer-events:none;z-index:1}
-.fig [data-part].hov .p{fill:var(--ghov);stroke:#C4DAFF}
-.fig [data-part="pb"].hov .p{fill:var(--ghov);stroke:#FFD978}
+.fig [data-part].hov .p{fill:var(--ghov)}
+.fig [data-part="pb"].hov .p{fill:var(--ghov)}
 .fig .scr{pointer-events:none;z-index:1}.fig .kgt{fill:#A2A1AB;font:700 6.5px var(--round)}
 .gscrim{position:fixed;inset:0;z-index:45}
 .gchoice{position:fixed;z-index:46;width:252px;display:flex;gap:14px}
@@ -1806,6 +1806,10 @@ html.gvo .pager{-webkit-backdrop-filter:none;backdrop-filter:none}
 .seg2{position:relative}
 .seg2 button{position:relative;z-index:1;transition:color .3s ease}
 html.segmv .seg2 button.on{background:transparent!important}
+
+/* Frostat glas på de grå ytorna (v3.15.2, som Bullens referensbild): ljus ton, suddig bakgrund bakom, tunn ljuskant */
+.swipe:not(.tom)>.habit:not(.done),.seg2,.tabs button,.chip,.btn,.tl,.grp,.gback,.more,.ex:not(.open):not(.mlx),.setc,.setb,.gin,.cfc,.cfs,.cfr,.legend span,.stamt,.pnav button,.gsug button,.mlplus,.pbifc,.pbvs button,.tomp,.bwi button,.stp,.stpm button,.cfv .stcard{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+@media (prefers-reduced-transparency:reduce){.swipe:not(.tom)>.habit:not(.done),.seg2,.tabs button,.chip,.btn,.tl,.grp,.gback,.more,.ex:not(.open):not(.mlx),.setc,.setb,.gin,.cfc,.cfs,.cfr,.legend span,.stamt,.pnav button,.gsug button,.mlplus,.pbifc,.pbvs button,.tomp,.bwi button,.stp,.stpm button,.cfv .stcard{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -4022,7 +4026,7 @@ function figSVG(){
   const part=(k,label,inner)=>`<g data-part="${k}" role="button" tabindex="0" aria-label="${label}">${inner}</g>`;
   const deco=(ds,cls)=>ds.map(d=>`<path class="deco${cls||''}" d="${d}"/>`).join('');
   const hitR=(x,y,w,h)=>`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" style="stroke-width:0"/>`;
-  return figPL(`<svg class="fig" viewBox="0 28 360 560" role="group" aria-label="Choose a muscle group">
+  return figPL(`<svg class="fig" viewBox="0 28 360 560" role="group" aria-label="Choose a muscle group"><defs><linearGradient id="ghg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FAEFF" stop-opacity=".78"/><stop offset=".5" stop-color="#4A85FF" stop-opacity=".66"/><stop offset="1" stop-color="#3E7BFF" stop-opacity=".6"/></linearGradient></defs>
   <path class="floor" d="M-400 545 H88 M272 545 H760"/>
   ${part('vikt','Body weight',(ln?`<g mask="url(#vkm)"><mask id="vkm" maskUnits="userSpaceOnUse" x="-100" y="0" width="560" height="700"><rect x="-100" y="0" width="560" height="700" fill="#fff"/><path transform="${LINE_FIG.t}" d="${LINE_FIG.sil}" fill="#000"/></mask>`:'<g>')+`<g transform="translate(0 -12)">`+hitR(76,532,208,70)+`<path class="p" d="M102 540 L258 540 C264 540 268 544 270 549 L280 578 C282 584 278 588 272 588 L88 588 C82 588 78 584 80 578 L90 549 C92 544 96 540 102 540 Z"/><path class="p" style="fill:transparent" d="M80 580 L80 588 C80 594 84 597 89 597 L271 597 C276 597 280 594 280 588 L280 580"/>${bwDispSVG(bw)}</g></g>`)}
   ${part('marklyft','Deadlift',`<g transform="translate(0 -53)">`+hitR(258,494,130,106)+`<path class="p" d="M292 545 H265 Q262 545 262 548 V550 Q262 553 265 553 H292"/><rect class="p" x="292" y="521" width="11" height="56" rx="4"/><rect class="p" x="303" y="511" width="11" height="76" rx="4"/><rect class="p" x="314" y="501" width="11" height="96" rx="4"/><rect class="p" x="325" y="501" width="11" height="96" rx="4"/><path class="p" d="M336 538 H347 V545 H562 V553 H347 V560 H336 Z"/></g>`)}
