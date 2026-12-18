@@ -331,7 +331,7 @@ function prToggle(id,day){
   const cb=on&&!w&&k>p.start&&!isChk(p,addDays(k,-1))&&addDays(k,-1)>=p.start;
   if(on)vib(10); /* rutans pop sköts av habitBurst (en animation på transform, inte två) */
   renderPr();ui.ppop=null;
-  prWave(p.id,k);
+  if(on)prWave(p.id,k); /* vågen bara när man checkar av, inte när man tar bort */
   if(!on)return;
   const row=document.querySelector(`#pr .prr[data-pid="${p.id}"]`);
   habitBurst(row&&row.querySelector(`.pc[data-k="${k}"]`),pgOf(p),!w,cb);

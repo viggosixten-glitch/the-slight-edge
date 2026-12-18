@@ -1,5 +1,5 @@
 :root{
-  --lw:2px;--figf:rgba(30,30,38,.8);--figs:#1A1A21;
+  --lw:2px;--figf:rgba(255,255,255,.085);--ghov:rgba(130,178,255,.45);--figs:#1A1A21;
   --bg:#08080B;--s1:#08080B;--s2:rgba(255,255,255,.085);--tx:#F5F4F7;--mu:#9B9AA6;
   --green:#10D95B;--red:#FF5B4A;--priv:#10D95B;--biz:#1A8FE3;--amber:#FFB81C;
   --disp:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;
@@ -423,7 +423,7 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .stage svg{display:block;width:100%;height:auto;max-height:calc(100svh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Stängerna i Marklyft och Pull-ups fortsätter rakt ut ur bild till höger: ritas förbi figurens ruta och klipps av skärmkanten (aldrig sidoscroll) */
 #gym svg.fig,.cam svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 -100vw)}
-.fig .p{fill:var(--figf);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .22s ease,stroke .22s ease}
+.fig .p{fill:var(--figf);stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;transition:fill .14s ease,stroke .14s ease}
 .fig .p.front{fill:var(--figf)}
 /* Framritning (v3.10): golvet från mitten, konturen nedifrån från båda fötterna (gymDraw ritar den i JS),
    sedan tonas detaljerna in och sist ritas sakerna runt gubben, en i taget. */
@@ -436,8 +436,8 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .fig .hit{fill:transparent;stroke:transparent;stroke-width:16;stroke-linejoin:round}
 .fig .deco{fill:none;stroke:#F5F4F7;stroke-width:var(--fw,2);stroke-linejoin:round;stroke-linecap:round;pointer-events:none;z-index:1}
 .fig .solid{fill:var(--figf);opacity:1}
-.fig .zf{fill:transparent;fill-rule:evenodd;transition:fill .22s ease}
-.fig [data-part].on .zf,.fig [data-part].hov .zf{fill:rgba(62,123,255,.42);transition-duration:.12s}
+.fig .zf{fill:transparent;fill-rule:evenodd;transition:fill .14s ease}
+.fig [data-part].on .zf,.fig [data-part].hov .zf{fill:var(--ghov)}
 .fig [data-part]:focus-visible .zf{fill:rgba(62,123,255,.35)}
 .fig .zl{fill:#F5F4F7;fill-rule:evenodd;pointer-events:none}
 .fig .zb{fill:var(--figf);pointer-events:none}
@@ -450,15 +450,15 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .pmo svg{position:absolute;left:0;top:0;overflow:visible}
 .fig [data-part]{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .fig [data-part]:focus-visible .p{stroke:#8FB3FF;stroke-width:3.2}
-.fig [data-part].on .p{fill:rgba(62,123,255,.42);stroke:#9DBBFF;transition-duration:.12s}
+.fig [data-part].on .p{fill:var(--ghov);stroke:#C4DAFF}
 .fig [data-part="pb"] .p{stroke:#FFB81C;stroke-width:calc(var(--fw,2) * 1.6)}
-.fig [data-part="pb"].on .p{fill:#FFB81C;stroke:#FFD978}
+.fig [data-part="pb"].on .p{fill:var(--ghov);stroke:#FFD978}
 .fig .floor{fill:none;stroke:#55555E;stroke-width:var(--fw,2);stroke-linecap:round;pointer-events:none;z-index:1}
 .fig .p.ln,.fig [data-part].on .p.ln{fill:none}
 .fig .p.ns,.fig [data-part].on .p.ns,.fig [data-part].hov .p.ns{stroke:none}
 .fig .neckfill{fill:var(--figf);stroke:none;pointer-events:none;z-index:1}
-.fig [data-part].hov .p{fill:#3E7BFF;stroke:#9DBBFF;transition-duration:.12s}
-.fig [data-part="pb"].hov .p{fill:#FFB81C;stroke:#FFD978}
+.fig [data-part].hov .p{fill:var(--ghov);stroke:#C4DAFF}
+.fig [data-part="pb"].hov .p{fill:var(--ghov);stroke:#FFD978}
 .fig .scr{pointer-events:none;z-index:1}.fig .kgt{fill:#A2A1AB;font:700 6.5px var(--round)}
 .gscrim{position:fixed;inset:0;z-index:45}
 .gchoice{position:fixed;z-index:46;width:252px;display:flex;gap:14px}

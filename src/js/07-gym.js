@@ -475,8 +475,8 @@ const hexMix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=
 function lbDraw(svg,SH,p){
   svg.innerHTML=SH.map(o=>{
     if(o.ps){const d=o.ps.map((q,i)=>(i?'L':'M')+(q[0]+(o.pe[i][0]-q[0])*p).toFixed(2)+' '+(q[1]+(o.pe[i][1]-q[1])*p).toFixed(2)).join('')+'Z';
-      return `<path d="${d}" fill="${hexMix('#262630',o.c,p)}" fill-opacity="${(.5+.5*p).toFixed(3)}" stroke="#F5F4F7" stroke-width="2.3" stroke-linejoin="round" stroke-opacity="${(1-p).toFixed(3)}"/>`}const r=o.s.map((v,i)=>v+(o.e[i]-v)*p),rx=o.rx[0]+(o.rx[1]-o.rx[0])*p;
-    return `<rect x="${r[0].toFixed(2)}" y="${r[1].toFixed(2)}" width="${Math.max(0,r[2]).toFixed(2)}" height="${Math.max(0,r[3]).toFixed(2)}" rx="${rx.toFixed(2)}" fill="${hexMix('#262630',o.c,p)}" fill-opacity="${(.5+.5*p).toFixed(3)}" stroke="#F5F4F7" stroke-width="2.3" stroke-opacity="${o.ns?0:(1-p).toFixed(3)}"/>`}).join('')}
+      return `<path d="${d}" fill="${hexMix('#FFFFFF',o.c,Math.min(1,p*3))}" fill-opacity="${(.085+.915*p).toFixed(3)}" stroke="#F5F4F7" stroke-width="2.3" stroke-linejoin="round" stroke-opacity="${(1-p).toFixed(3)}"/>`}const r=o.s.map((v,i)=>v+(o.e[i]-v)*p),rx=o.rx[0]+(o.rx[1]-o.rx[0])*p;
+    return `<rect x="${r[0].toFixed(2)}" y="${r[1].toFixed(2)}" width="${Math.max(0,r[2]).toFixed(2)}" height="${Math.max(0,r[3]).toFixed(2)}" rx="${rx.toFixed(2)}" fill="${hexMix('#FFFFFF',o.c,Math.min(1,p*3))}" fill-opacity="${(.085+.915*p).toFixed(3)}" stroke="#F5F4F7" stroke-width="2.3" stroke-opacity="${o.ns?0:(1-p).toFixed(3)}"/>`}).join('')}
 function mlCam(o){
   const pu=!!o.querySelector('.mlx.pu');
   const C=camLayer(49);if(!C)return null;const bar=o.querySelector(pu?'.pub':'.bbl');if(!bar){camEnd(C);return null}
