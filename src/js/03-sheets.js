@@ -8,8 +8,9 @@ function receipt(title,sub){
   const d=document.createElement('div');d.className='card rcpt rfloat';
   d.innerHTML=`<div class="rh">${title}</div>${sub?`<p>${sub}</p>`:''}`;
   document.body.appendChild(d);
-  d.onclick=()=>d.remove();
-  setTimeout(()=>{if(!d.isConnected)return;d.style.transition='opacity .4s var(--ease-out),transform .4s var(--ease-out)';d.style.opacity='0';d.style.transform='translateY(-10px)';setTimeout(()=>d.remove(),420)},6000);
+  const out=()=>{if(!d.isConnected||d.dataset.out)return;d.dataset.out='1';d.style.pointerEvents='none';d.style.transition='opacity .3s var(--ease-out),transform .3s var(--ease-out)';d.style.opacity='0';d.style.transform='translateY(-10px)';setTimeout(()=>d.remove(),320)};
+  d.onclick=out;
+  setTimeout(out,6000);
 }
 function sparks(el,colors,n=16){
   if(RM()||!el||!el.animate)return;
@@ -21,7 +22,7 @@ function sparks(el,colors,n=16){
     const a=R()*Math.PI*2,d=60+R()*150;
     s.animate([{transform:'translate(0,0) scale(1)',opacity:1},
       {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-40}px) scale(${.3+R()*.5})`,opacity:0}],
-      {duration:600+R()*500,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).onfinish=()=>s.remove();
+      {duration:600+R()*500,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=()=>s.remove();
   }
 }
 function countTo(el,from,to,fmt){
@@ -133,16 +134,15 @@ function tomEditSheet(id){const x=(S.tom||[]).find(r=>r.id===id);if(!x)return;an
     o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});inp.focus()});
 }
-function deleteTom(id){const a=S.tom||[],i=a.findIndex(x=>x.id===id);if(i<0)return;const it=a.splice(i,1)[0];save();flipRender();
+function deleteTom(id,pre){const a=S.tom||[],i=a.findIndex(x=>x.id===id);if(i<0)return;const it=a.splice(i,1)[0];save();flipRender(pre);
   showUndo('Removed from tomorrow',()=>{S.tom=S.tom||[];S.tom.splice(Math.min(i,S.tom.length),0,it);ui.tomOpen=true;ui.fresh=[it.id];save();flipRender()})}
 /* Fäll ihop: raderna tonar uppåt, pilen vänder, sedan ritas sidan om */
 function tomToggle(){const n=(S.tom||[]).length;if(!n){addTomSheet();return}
-  if(!ui.tomOpen){ui.tomOpen=true;ui.tomAnim=true;render();return}
+  if(!ui.tomOpen){ui.tomOpen=true;ui.tomAnim=true;flipRender();return}
   const rows=[...document.querySelectorAll('.swipe.tom')],hd=document.querySelector('.tomh');
   if(RM()||!rows.length){ui.tomOpen=false;render();return}
   if(hd)hd.classList.remove('open','anim');
-  rows.reverse().forEach((el,i)=>el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px) scale(.98)'}],{duration:180,delay:i*25,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
-  setTimeout(()=>{ui.tomOpen=false;const sy=scrollY;render();if(scrollY!==sy)scrollTo(0,sy)},180+rows.length*25)}
+  ui.tomOpen=false;flipRender(()=>{const rs=rows.map(el=>el.getBoundingClientRect());rows.forEach((el,i)=>{const g=ghost(el,rs[i]);g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px) scale(.98)'}],{duration:200,delay:(rows.length-1-i)*25,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>g.remove()})})}
 /* Vid ny dag: morgondagens saker hamnar överst i Att göra och fyller i dagens tre när frågorna öppnas */
 function promoteTom(){const t=today(),a=S.tom||[],due=a.filter(x=>x.d<=t);if(!due.length)return false;
   S.tom=a.filter(x=>x.d>t);S.rem=[...due.map(x=>({id:x.id,t:x.t,day:t})),...S.rem];
@@ -171,35 +171,37 @@ let clearing=false;
 function autoClear(){const t=today(),ids=S.rem.filter(x=>S.doneLog[x.id]&&S.doneLog[x.id]<t).map(x=>x.id);if(!ids.length)return false;
   S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id]})),...(S.archive||[])];
   S.rem=S.rem.filter(x=>!ids.includes(x.id));return true}
+/* v3.15.4: lugn rensning. Raderna bockas en i taget. Sen lyfts de ut och glider iväg åt höger, samtidigt som allt under
+   glider upp på deras plats (ingen tom lucka, inget hopp). Clear-knappen tonas bort där den stod. Efteråt bara Ångra-bubblan. */
 function clearDone(){
   if(clearing)return;
   const items=[...document.querySelectorAll('.swipe[data-id]')].filter(sw=>S.doneLog[sw.dataset.id]);
   if(!items.length)return;
   const ids=items.map(sw=>sw.dataset.id);
-  const fin=()=>{
+  const fin=pre=>{
     const before=S.rem.map(x=>({...x})),archBefore=[...(S.archive||[])];
     S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id]})),...(S.archive||[])];
-    S.rem=S.rem.filter(x=>!ids.includes(x.id));clearing=false;save();flipRender();
-    sparks(document.querySelector('.today-h'),['#10D95B','#10D95B','#FFD04D'],Math.min(30,10+ids.length*6));
-    if(ids.length>=3)receipt(`${ids.length} done`,'All cleared. Clean list.');
+    S.rem=S.rem.filter(x=>!ids.includes(x.id));clearing=false;save();flipRender(pre);
     showUndo(ids.length===1?'1 to-do cleared':ids.length+' to-dos cleared',()=>{ui.fresh=ids;S.rem=before;S.archive=archBefore;save();flipRender()});
   };
   if(RM()){fin();return}
-  clearing=true;if(navigator.vibrate)navigator.vibrate(10);
-  {const cb=document.querySelector('.clearbtn');if(cb)cb.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.92)'}],{duration:260,delay:(items.length-1)*150+380,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'})}
+  clearing=true;vib(10);
+  const ST=110,CK=420,n=items.length;
   items.forEach((sw,i)=>setTimeout(()=>{
     const card=sw.querySelector('.habit');card.classList.add('clearing');card.style.background='var(--green)';
     const ck=document.createElement('span');ck.className='ck';
     ck.innerHTML='<svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" pathLength="1" stroke="#DDFBE8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     card.appendChild(ck);
-    setTimeout(()=>sw.classList.add('gone','gone-r'),420);
-  },i*150));
-  setTimeout(fin,(items.length-1)*150+420+460);
+  },i*ST));
+  setTimeout(()=>{
+    let gs=[];fin(()=>{const rs=items.map(sw=>sw.getBoundingClientRect());gs=items.map((sw,i)=>ghost(sw,rs[i]))});
+    gs.forEach((g,i)=>{g.animate([{transform:'none',opacity:1},{transform:'translateX(112%)',opacity:0}],{duration:460,delay:i*60,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=()=>g.remove()});
+  },(n-1)*ST+CK);
 }
-function deleteRem(id){
+function deleteRem(id,pre){
   const i=S.rem.findIndex(x=>x.id===id);if(i<0)return;
   /* En borttagen påminnelse räknas inte längre som klar – Ångra lägger tillbaka även bocken */
-  const item=S.rem[i],dl=S.doneLog[id],da=(S.doneAt||{})[id];S.rem.splice(i,1);delete S.doneLog[id];if(S.doneAt)delete S.doneAt[id];save();flipRender();
+  const item=S.rem[i],dl=S.doneLog[id],da=(S.doneAt||{})[id];S.rem.splice(i,1);delete S.doneLog[id];if(S.doneAt)delete S.doneAt[id];save();flipRender(pre);
   showUndo('To-do deleted',()=>{ui.fresh=[item.id];S.rem.splice(Math.min(i,S.rem.length),0,item);if(dl)S.doneLog[id]=dl;if(da){S.doneAt=S.doneAt||{};S.doneAt[id]=da}save();flipRender()});
 }
 function hideUndo(w){w.classList.add('out');setTimeout(()=>w.remove(),230)}

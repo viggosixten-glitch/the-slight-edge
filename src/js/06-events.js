@@ -3,19 +3,18 @@ document.addEventListener('click',e=>{
   if(openSw&&!e.target.closest('[data-act]')){closeSw(openSw);return}
   const b=e.target.closest('[data-act]');if(!b)return;
   anchorEl=b;const a=b.dataset.act,t=today();
-  if(a==='delrem'||a==='deltom'){const sw=b.closest('.swipe'),card=sw.querySelector('.habit'),id=sw.dataset.id,delF=a==='deltom'?deleteTom:deleteRem;openSw=null;if(navigator.vibrate)navigator.vibrate(8);
+  if(a==='delrem'||a==='deltom'){const sw=b.closest('.swipe'),card=sw.querySelector('.habit'),id=sw.dataset.id,delF=a==='deltom'?deleteTom:deleteRem;openSw=null;vib(8);
     if(RM()){delF(id);return}
     b.classList.add('full');card.style.transition='opacity .18s var(--ease-out)';card.style.opacity='0';
     const ck=document.createElement('span');ck.className='ck';
     ck.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#FFE1DC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16" pathLength="1"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" pathLength="1"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" pathLength="1"/><path d="M10 11v6M14 11v6" pathLength="1"/></svg>';
     b.appendChild(ck);
-    setTimeout(()=>{sw.classList.add('gone','gone-l')},620);
-    setTimeout(()=>delF(id),620+450);return}
+    setTimeout(()=>{let g=null;delF(id,()=>{g=ghost(sw)});if(!g)return;g.animate([{transform:'none',opacity:1},{transform:'translateX(-112%)',opacity:0}],{duration:450,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=()=>g.remove()},620);return}
   if(a==='cleardone'){clearDone();return}
   else if(a==='addlog'){const i=document.getElementById('logi');if(!i.value.trim())return;addLog(i.value);save();render();return}
   else if(a==='logall'){ui.logAll=!ui.logAll;render();return}
   else if(a==='logdone'){const g=b.dataset.g,was=solvedMin();S.gsolved=S.gsolved||{};
-    const on=!S.gsolved[g];if(on){S.gsolved[g]=t;if(navigator.vibrate)navigator.vibrate(8)}else delete S.gsolved[g];
+    const on=!S.gsolved[g];if(on){S.gsolved[g]=t;vib(8)}else delete S.gsolved[g];
     save();if(on)sparks(b,['#22D3C5','#10D95B','#F5F4F7'],14);render();
     if(on){pulse('#dlgcard');const now=solvedMin();countTo(document.querySelector('.dlg .big'),was,now,v=>fmtMin(Math.round(v)));
       receipt(`You bought back ${fmtMin(now-was)}`,`${fmtMin(now)} in total that is no longer your job.`)}
@@ -31,7 +30,7 @@ document.addEventListener('click',e=>{
   if(a==='editrem'){editRemSheet();return}
   if(a==='rem'){const id=b.dataset.id;
     if(S.doneLog[id]){delete S.doneLog[id];if(S.doneAt)delete S.doneAt[id];save();flipRender();return}
-    S.doneLog[id]=t;S.doneAt=S.doneAt||{};S.doneAt[id]=new Date().toISOString();{const k=S.rem.findIndex(x=>x.id===id);if(k>-1)S.rem.push(...S.rem.splice(k,1))}save();if(navigator.vibrate)navigator.vibrate(10);
+    S.doneLog[id]=t;S.doneAt=S.doneAt||{};S.doneAt[id]=new Date().toISOString();{const k=S.rem.findIndex(x=>x.id===id);if(k>-1)S.rem.push(...S.rem.splice(k,1))}save();vib(10);
     if(RM()){ui.popDot=true;render();return}
     const sw=b.closest('.swipe'),from=sw.getBoundingClientRect(),txt=(S.rem.find(x=>x.id===id)||{}).t||'';
     b.blur();ui.popDot=true;ui.arriving=id;flipRender();flyBubble(from,id,txt);
@@ -45,7 +44,7 @@ document.addEventListener('click',e=>{
   else if(a==='range'){if(b.dataset.r!==ui.range)jZoom(b.dataset.r)}
   else if(a==='today'){daySheet(today())}
   else if(a==='gymday'){G.sess=G.sess||{};const k=today(),on=!G.sess[k];if(on)G.sess[k]=1;else delete G.sess[k];gsave();updGymHead();
-    const nd=document.querySelector('#ghd .gdt');if(on&&nd){vib(10);if(!RM())nd.animate([{transform:'scale(.85)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});sparks(nd,['#3E7BFF','#9DBBFF','#F5F4F7'],14)}
+    const nd=document.querySelector('#ghd .gdt');if(on&&nd){vib(10);if(!RM())nd.animate([{transform:'scale(.85)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.23,1,.32,1)'});sparks(nd,['#3E7BFF','#9DBBFF','#F5F4F7'],14)}
     if(typeof renderPr==='function')renderPr()}
   else if(a==='showpct'){if(!ui.pctBusy){vib(6);playPct(true)}}
   else if(a==='showring'&&!ui.pctBusy&&!RM()){ui.showRing=true;const c=document.getElementById('edgecard');if(c){c.outerHTML=edgeCard();ringSync();pctWatch();const n=document.getElementById('edgecard');ui.pctBusy=1;pctAnim(n,true)}}
@@ -61,7 +60,7 @@ document.addEventListener('click',e=>{
   else if(a==='heroans'){if(e.target.closest('.qo'))return;heroAns()}
   else if(a==='gym'){G.sess=G.sess||{};const k=today(),on=!G.sess[k];if(on)G.sess[k]=1;else delete G.sess[k];gsave();
     const tmp=document.createElement('div');tmp.innerHTML=gymBtn();const nb=tmp.firstElementChild;b.replaceWith(nb);updGymHead();
-    if(on){if(navigator.vibrate)navigator.vibrate(10);if(!RM())nb.querySelector('.dot').animate([{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});sparks(nb.querySelector('.dot'),['#3E7BFF','#9DBBFF','#F5F4F7'],16)}}
+    if(on){vib(10);if(!RM())nb.querySelector('.dot').animate([{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.23,1,.32,1)'});sparks(nb.querySelector('.dot'),['#3E7BFF','#9DBBFF','#F5F4F7'],16)}}
 });
 /* Private/Business: färgen sträcks mjukt ut mot den andra knappen, drar ihop sig där och tonar över till den nya färgen.
    Pillret ligger bakom knapparnas text. I Edge-kortet ligger det fast bakom sidan (kortet byts ut under tiden),
@@ -73,7 +72,8 @@ function segPill(a,b,c0,c1,host,ox,oy){
   Object.assign(p.style,{left:(a.left-ox)+'px',top:(a.top-oy)+'px',width:a.width+'px',height:a.height+'px',borderRadius:R,background:c1});
   host.appendChild(p);document.documentElement.classList.add('segmv');
   const L=Math.min(a.left,b.left)-ox,W=Math.max(a.right,b.right)-Math.min(a.left,b.left);
-  const an=p.animate([{left:(a.left-ox)+'px',width:a.width+'px',background:c0},{left:L+'px',width:W+'px',offset:.42},{left:(b.left-ox)+'px',width:b.width+'px',background:c1}],{duration:480,easing:'cubic-bezier(.6,0,.3,1)'});
+  const an=p.animate([{left:(a.left-ox)+'px',width:a.width+'px',background:c0},{left:L+'px',width:W+'px',offset:.42},{left:(b.left-ox)+'px',width:b.width+'px',background:c1}],{duration:480,easing:'cubic-bezier(.65,0,.35,1)'});
+  const on=host.querySelector('button.on');if(on){on.classList.add('segin');setTimeout(()=>on.classList.remove('segin'),300)}
   const end=()=>{p.remove();if(!document.querySelector('.segpill'))document.documentElement.classList.remove('segmv')};an.onfinish=end;an.oncancel=end}
 function segSlide(seg,to,after){
   const from=seg&&seg.querySelector('button.on'),tb=seg&&seg.querySelector(`button[data-s="${to}"]`);
@@ -99,7 +99,7 @@ document.addEventListener('touchmove',e=>{if(!rs)return;if(cmPress&&cmPress.lift
   if(rs.drag)return;
   if(!(Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.5))return;
   rs.drag=true;noClick=Date.now();const q=rs.b.offsetWidth/4;
-  if(dx<0){if(rs.base<0)return;rs.b.parentNode.classList.add('sw');swSet(rs.b,-q,q,true);openSw=rs.b;if(navigator.vibrate)navigator.vibrate(6)}
+  if(dx<0){if(rs.base<0)return;rs.b.parentNode.classList.add('sw');swSet(rs.b,-q,q,true);openSw=rs.b;vib(6)}
   else if(rs.base<0)closeSw(rs.b);
 },{passive:true});
 function swEnd(cancel){if(!rs)return;const r=rs;rs=null;if(r.drag)noClick=Date.now()}

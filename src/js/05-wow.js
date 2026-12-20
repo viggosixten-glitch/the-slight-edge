@@ -316,7 +316,7 @@ function ringFly(fr){
   const d=document.createElement('div');d.className='rfly';d.style.left=(x0-6)+'px';d.style.top=(y0-6)+'px';document.body.appendChild(d);
   const cx=(x1-x0)/2+60,cy=Math.min(0,y1-y0)-80,kf=[];
   for(let i=0;i<=12;i++){const s=i/12,u=1-s,x=2*u*s*cx+s*s*(x1-x0),y=2*u*s*cy+s*s*(y1-y0);kf.push({transform:`translate(${x}px,${y}px) scale(${1-.4*s})`,opacity:i===12?.2:1})}
-  d.animate(kf,{duration:620,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=()=>d.remove();
+  d.animate(kf,{duration:620,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=()=>d.remove();
   ui.ringFly=560;
 }
 
@@ -368,7 +368,7 @@ function stairHop(){
   const s=ui.stS,f=+from,pos=i=>[s.L+i*s.sw+2+(s.sw-4)/2,s.H-s.B-(i+1)*s.sh-11];
   const [x0,y0]=pos(f),[x1,y1]=pos(idx),kf=[],N=14,peak=Math.min(y0,y1)-34;
   for(let i=0;i<=N;i++){const t=i/N,u=1-t,x=x0+(x1-x0)*t,y=u*u*y0+2*u*t*peak+t*t*y1;kf.push({transform:`translate(${(x-x1).toFixed(1)}px,${(y-y1).toFixed(1)}px)`})}
-  g.animate(kf,{duration:720,delay:350,easing:'cubic-bezier(.45,0,.3,1)',fill:'backwards'});
+  g.animate(kf,{duration:720,delay:350,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'});
   setTimeout(()=>{sparks(g,['#1A8FE3','#F5F4F7','#7FC2FF'],18);vib(10);
     const st=document.querySelector(`#stcard .stp[data-i="${idx}"] rect`);if(st)st.animate([{fill:'#F5F4F7'},{fill:'#1A8FE3'}],{duration:600,easing:'ease-out'})},1070);
 }
@@ -452,7 +452,7 @@ function pctToCurve(){
   for(let i=1;i<=10;i++){const t=i/10,u=1-t,x=2*u*t*cx+t*t*dx,y=-6*u*u+2*u*t*cy+t*t*dy,sc=1.08+(D1/D0-1.08)*t;
     kf.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`,background:t>.85?'#F5F4F7':'#10D95B',offset:.18+.82*t})}
   vib(8);
-  d.animate(kf,{duration:900,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).onfinish=()=>{g.style.opacity='';d.remove();
+  d.animate(kf,{duration:900,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=()=>{g.style.opacity='';d.remove();
     if(ui.liftHold)rel(0);else{sparks(g,['#10D95B','#F5F4F7','#5BE38A'],12);vib([8,30,12])}};
 }
 /* Ring <-> 1 %. rev=true spelar exakt samma animation baklänges (1 % -> ringen). */
@@ -481,12 +481,12 @@ function pctAnim(card,rev){
   wrap.querySelectorAll('.rmid,.rside').forEach(x=>A(x,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:240,easing:'cubic-bezier(.4,0,1,1)'}));
   A(up,[{stroke:'#10D95B'},{stroke:'#7DF5A8',offset:.12},{stroke:'#10D95B',offset:.2},{stroke:'#10D95B'}],{easing:'ease-in-out'});
   /* Fas 2 (0,4–1,25 s): ringen flyger upp, kortet krymper till 4:1 och bakgrunden tonas bort */
-  A(card,[{height:h0+'px'},{height:h0+'px',offset:.2,easing:'cubic-bezier(.55,0,.25,1)'},{height:h1+'px',offset:.86},{height:h1+'px'}]);  const bg={remove(){}};card.classList.add('pcting');
+  A(card,[{height:h0+'px'},{height:h0+'px',offset:.2,easing:'cubic-bezier(.65,0,.35,1)'},{height:h1+'px',offset:.86},{height:h1+'px'}]);  const bg={remove(){}};card.classList.add('pcting');
   const fl=document.createElement('div');fl.className='pctfloor';pct.appendChild(fl);
   A(fl,[{opacity:0,transform:'scaleX(.2)'},{opacity:0,transform:'scaleX(.2)',offset:.6},{opacity:1,transform:'scaleX(1.06)',offset:.9},{opacity:1,transform:'scaleX(1)'}],{easing:'ease-out'});
   /* Fas 3: först snedstrecket (uppifrån), sedan 1:an och nedre ringen samtidigt */
   const ps=pct.querySelector('.ps');
-  A(ps,[{opacity:0,strokeDasharray:'0 1.2'},{opacity:1,strokeDasharray:'0.001 1.2',offset:.01},{opacity:1,strokeDasharray:'1.2 0'}],{duration:270,delay:D*.58,easing:'cubic-bezier(.4,0,.2,1)'});
+  A(ps,[{opacity:0,strokeDasharray:'0 1.2'},{opacity:1,strokeDasharray:'0.001 1.2',offset:.01},{opacity:1,strokeDasharray:'1.2 0'}],{duration:270,delay:D*.58,easing:'cubic-bezier(.65,0,.35,1)'});
   A(pct.querySelector('.p1'),[{opacity:0,transform:'translateY(26px) scaleY(.6)'},{opacity:1,transform:'translateY(-4px) scaleY(1.04)',offset:.7},{opacity:1,transform:'none'}],{duration:330,delay:D*.77,easing:'cubic-bezier(.23,1,.32,1)'});
   const pl=pct.querySelector('.pl2');
   A(pl,[{opacity:0,strokeDasharray:'0 1.2'},{opacity:1,strokeDasharray:'0.001 1.2',offset:.01},{opacity:1,strokeDasharray:'1.2 0'}],{duration:330,delay:D*.77,easing:'cubic-bezier(.23,1,.32,1)'});

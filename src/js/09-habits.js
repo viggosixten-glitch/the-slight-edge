@@ -4,7 +4,14 @@ let PR=null,PRD={},prSaveT=null;const prDirty=new Set();
 const PR_SUG=[{t:'Read 10 pages',freq:'d',per:4},{t:'Deep work',freq:'w',per:10,u:'h'},{t:'Run',freq:'w',per:3,u:'n'}];
 function prSugHTML(){if(PR.sugOff||PR.list.filter(p=>!p.gym).length)return '';
   return `<div class="psug"><div class="psh"><b>Start with one</b><button class="psx" data-pa="sugoff" aria-label="Hide suggestions">${ico('x',16)}</button></div><div class="psl">${PR_SUG.map((x,i)=>`<button class="psc" data-pa="sug" data-i="${i}"><span>${x.t}</span><small>${x.freq==='d'?'Every day':x.u==='h'?x.per+' h a week':x.per+' times a week'}</small></button>`).join('')}</div></div>`}
-function prSugAdd(i){const x=PR_SUG[i];if(!x)return;const n={id:'p'+newId(),t:x.t,kind:'main',freq:x.freq,per:x.per,gym:false,c:prNextCol(null),start:today()};if(x.u)n.u=x.u;PR.list.push(n);PR.sugOff=true;prsave();vib(8);renderPr();gToast('Habit added')}
+/* v3.15.4: blocken på Habits-sidan glider till sina nya platser när något läggs till (i stället för att hoppa) */
+function prFlip(fn){const key=()=>{const m=new Map(),n={};document.querySelectorAll('#pr .pwrap>*').forEach(el=>{const b=el.id||el.classList[0]||el.tagName;n[b]=(n[b]||0)+1;m.set(b+n[b],el)});return m};
+  const a=new Map();if(!RM())key().forEach((el,k)=>a.set(k,el.getBoundingClientRect().top));fn();if(RM())return;
+  key().forEach((el,k)=>{if(!a.has(k)||!el.animate)return;const dy=a.get(k)-el.getBoundingClientRect().top;if(Math.abs(dy)>.5)el.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:glideMs(dy),easing:GLIDE})})}
+/* v3.15.4: förslagen tonas bort där de står medan resten glider på plats (i stället för att försvinna på en bildruta) */
+function prSugOut(then){const el=document.querySelector('#pr .psug');if(!el||RM()||!el.animate){then();return}
+  let g=null;prFlip(()=>{g=ghost(el);then()});g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.97)'}],{duration:240,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>g.remove()}
+function prSugAdd(i){const x=PR_SUG[i];if(!x)return;const n={id:'p'+newId(),t:x.t,kind:'main',freq:x.freq,per:x.per,gym:false,c:prNextCol(null),start:today()};if(x.u)n.u=x.u;PR.list.push(n);PR.sugOff=true;prsave();vib(8);prSugOut(()=>{renderPr();const r=document.querySelector(`#pgin .prr[data-pid="${n.id}"]`);if(r&&r.animate&&!RM())r.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:320,easing:GLIDE})});gToast('Habit added')}
 function prFresh(){return{v:1,list:[{id:'pgym',t:'Gym',kind:'main',freq:'w',per:4,gym:true,start:today()}],asked:{}}}
 function loadPR(o){if(o&&o.PR)PR=Object.assign(prFresh(),o.PR);PRD=(o&&o.PRD)||{}}
 async function flushPR(){
@@ -343,14 +350,14 @@ function prToggle(id,day){
 /* Tryck på en ruta: rutorna i samma kolumn, i de andra raderna, svarar som en våg uppåt och nedåt. Bara transform (ingen färg, ingen opacity). */
 function prWave(pid,k){if(RM())return;const rows=[...document.querySelectorAll('#pr .prr')],r0=rows.findIndex(r=>r.dataset.pid===pid);if(r0<0)return;
   rows.forEach((row,i)=>{const d=Math.abs(i-r0);if(!d)return;const c=row.querySelector(`:scope>i.pc[data-k="${k}"]`);if(!c)return;
-    const a=Math.max(.06,.24-d*.03);
-    c.animate([{transform:'none'},{transform:`scale(${1+a})`,offset:.3},{transform:'none'}],{duration:480,delay:(d-1)*50,easing:'cubic-bezier(.25,.6,.3,1)'})})}
+    const a=Math.max(.08,.3-d*.035);
+    c.animate([{transform:'none'},{transform:`scale(${1+a})`,offset:.3},{transform:'none'}],{duration:680,delay:(d-1)*70,easing:'cubic-bezier(.23,1,.32,1)'})})}
 /* Avbockningens känsla (v3.10.1, utan vibration): rutan växer fram, en ljusring i habitens gradient växer ut och tonas,
    strålar skjuts ut från mitten och en vit bock ritas och tonas bort. Bara transform och opacity, ett lager ovanpå. */
 function habitBurst(cell,g,check,big){
   if(!cell||RM()||!cell.animate)return;
   const r=cell.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,s=r.width,grad=`linear-gradient(135deg,rgb(${g[0]}),rgb(${g[1]}))`;
-  cell.animate([{transform:'scale(.5)'},{transform:'scale(1.12)',offset:.55},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  cell.animate([{transform:'scale(.5)'},{transform:'scale(1.12)',offset:.55},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.23,1,.32,1)'});
   const L=document.createElement('div');L.className='hbur';L.style.cssText=`left:${cx}px;top:${cy}px`;
   const ring=document.createElement('i');ring.className='hbr';ring.style.cssText=`width:${s}px;height:${s}px;margin:${-s/2}px 0 0 ${-s/2}px;background:${grad}`;L.appendChild(ring);
   const n=big?12:8,col=i=>{const a=g[0].split(',').map(Number),b=g[1].split(',').map(Number),t=i/(n-1);return `rgb(${a.map((v,j)=>Math.round(v+(b[j]-v)*t)).join(',')})`};
@@ -359,11 +366,11 @@ function habitBurst(cell,g,check,big){
     ck.style.cssText=`width:${s*.62}px;height:${s*.62}px;margin:${-s*.31}px 0 0 ${-s*.31}px`;
     ck.innerHTML='<path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';L.appendChild(ck)}
   document.body.appendChild(L);
-  const E='cubic-bezier(.2,.8,.2,1)',sc=big?2.4:1.9;
+  const E='cubic-bezier(.23,1,.32,1)',sc=big?2.4:1.9;
   ring.animate([{transform:'scale(1)',opacity:.55},{transform:`scale(${sc})`,opacity:0}],{duration:big?700:560,easing:E,fill:'forwards'});
   const r0=s*.62,r1=s*(big?1.45:1.15);
   rays.forEach((ry,i)=>{const a=i*360/n+(big?0:22.5);ry.animate([{transform:`rotate(${a}deg) translateY(${-r0}px) scaleY(1)`,opacity:1},{transform:`rotate(${a}deg) translateY(${-r1}px) scaleY(.25)`,opacity:0}],{duration:big?620:480,delay:40,easing:E,fill:'both'})});
-  if(ck){const pa=ck.firstChild;pa.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:260,delay:90,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'});
+  if(ck){const pa=ck.firstChild;pa.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:260,delay:90,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
     ck.animate([{opacity:1},{opacity:1,offset:.6},{opacity:0}],{duration:900,easing:'ease',fill:'forwards'})}
   setTimeout(()=>L.remove(),big?1000:920);
 }
@@ -401,7 +408,7 @@ function prEdit(id){
     items().forEach((c,k)=>anim(c,[{opacity:0,transform:'translate3d(0,18px,0)'},{opacity:1,transform:'none'}],{duration:380,delay:FADE+k*STG,easing:EZ,fill:'backwards'}));
   };
   const morphOut=()=>{const it=items().reverse();
-    it.forEach((c,k)=>anim(c,[{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(0,18px,0)'}],{duration:220,delay:k*OUT,easing:'cubic-bezier(.55,0,1,.45)',fill:'forwards'}));
+    it.forEach((c,k)=>anim(c,[{opacity:1,transform:'none'},{opacity:0,transform:'translate3d(0,18px,0)'}],{duration:220,delay:k*OUT,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
     return (it.length-1)*OUT+220;
   };
   /* Färg i (0–14): rad i%5, kolumn i/5 (0 = dagens kolumn, 1 = igår, 2 = i förrgår) */
@@ -422,7 +429,7 @@ function prEdit(id){
   const fit=()=>{pr.style.minHeight=Math.max(col.y+5*col.pitch,ped.offsetTop+ped.offsetHeight)+24+'px'};
   /* In: dagens rutor försvinner med raderna och färgvalen ploppar upp en i taget */
   /* Plopp: 0,7 s – växer snabbt till lite större, sätter sig sedan mjukt i originalstorlek. Samma startfördröjning som innan. */
-  const POP=[{transform:'scale(.3)',opacity:0,easing:'cubic-bezier(.2,.8,.3,1)'},{transform:'scale(1.12)',opacity:1,offset:.38,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1}];
+  const POP=[{transform:'scale(.3)',opacity:0,easing:'cubic-bezier(.23,1,.32,1)'},{transform:'scale(1.12)',opacity:1,offset:.38,easing:'cubic-bezier(.65,0,.35,1)'},{transform:'none',opacity:1}];
   sq.forEach((b,i)=>anim(b,POP,{duration:700,delay:90+rowOf(i)*55+colOf(i)*45,easing:'linear',fill:'backwards'}));
   const mx=()=>f.m==='h'?80:f.m==='n'?(f.gym?7:30):1;
   const sync=()=>{ped.querySelectorAll('.seg2 button').forEach(b=>b.classList.toggle('on',f.m===b.dataset.v));
@@ -432,7 +439,7 @@ function prEdit(id){
   sync();
   morphIn();
   const pick=b=>{f.c=b.dataset.c;sq.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});vib(6);
-    anim(b,[{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})};
+    anim(b,[{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'})};
   /* Ut: vald ruta landar i habitens egen ruta, övriga byter tillbaka till sina rader. Extra rutor krymper bort. */
   const close=(toId,cb)=>{
     if(!prEd)return;prEd=null;document.removeEventListener('keydown',esck);
@@ -522,7 +529,7 @@ function prInit(){
     else if(a==='now'){ui.pwk=0;renderPr()}
     else if(a==='add')prSheet();
     else if(a==='sug')prSugAdd(+b.dataset.i);
-    else if(a==='sugoff'){PR.sugOff=true;prsave();renderPr()}
+    else if(a==='sugoff'){PR.sugOff=true;prsave();prSugOut(renderPr)}
     else if(a==='cell'){if(Date.now()-gridDrag<350)return;const p=PR.list.find(x=>x.id===b.dataset.pid),k=b.dataset.k;if(!p||!canEditDay(k))return;const on=!isChk(p,k);setChk(p,k,on);if(on)vib(8);renderPr()}
     else if(a==='hv'){ui.phv=b.dataset.v;renderPr()}
     else if(a==='hprev')prShift(-1,0);

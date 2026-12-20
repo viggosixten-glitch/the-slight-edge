@@ -85,6 +85,10 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
   - Kör aldrig två animationer på samma egenskap samtidigt.
   - Inga filter-animationer.
   - Respektera minskade rörelser.
+  - **Listor (v3.15.4):** ändringar på Din edge går via `flipRender(pre)`. Allt i `#app` glider då på plats (`translate`), nya block tonas in. Det som ska bort lyfts ut med `ghost()` i `pre` (mätt före omritningen) och animeras bort med transform/opacity medan resten glider. Rita aldrig om listan med bara `render()` när något läggs till eller tas bort.
+  - **Kurvor (v3.15.4):** utanför gymmet bara ut `.23,1,.32,1`, fjäder `.32,.72,0,1`, mjuk in-ut `.65,0,.35,1` och lämnar `.4,0,1,1`. Gymmets morphkurvor rörs inte.
+  - **Suddigt till skarpt (v3.15.6):** animera aldrig `filter`. Lägg en kopia med fast `filter:blur()` och tona den med opacity (som gymfigurens fyllning i `gFillIn`).
+  - **En sak åt gången:** efter rensning bara Ångra, inget kvitto eller konfetti samtidigt.
 - **Missa aldrig två gånger.** En missad dag straffas inte. Två missar i rad markeras.
 - **Sidbyte sker bara via pillren**, aldrig med swipe. Byter man sida stängs det som ligger ovanpå (vyer, ark, vågen).
 
@@ -118,7 +122,7 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
 - **Håll in:** en vit linje ritas runt elementet. Hel linje betyder att åtgärden sker.
 - **Ångra:** en tillfällig Ångra-knapp visas vid radering, och man sveper för att ta bort i listor.
 - **Klassnamn som redan används:** `.pl`, `.prow`, `.pempty`, `.sk`, `.qa`, `.hbur/.hbr/.hbs/.hbc`, prefixet `wk` (walkthrough) och `.pl-d`. Kolla med grep innan du inför nya klassnamn.
-- `vib()` gör ingenting på iPhone i webbappar. Riktig haptik kommer med Capacitor.
+- `vib()` gör ingenting på iPhone i webbappar. I iOS-appen går den till Capacitors Haptics (v3.15.4): <=5 urvalsklick, 6–9 lätt, 10+ mellan, lista = lyckat.
 
 ### Tangentbord
 - **Tvinga aldrig scroll.** Appen flyttar bara ett fält som faktiskt är dolt, och då minimalt.
@@ -216,7 +220,9 @@ Målet är **"stupidly simple"**.
   - Inzoomat efter hur många pelare som finns.
   - Ett tunt vitt plus med en enkel krona uppe till höger.
   - Pelarna står mitt på skärmen och glider upp underifrån när man går in, 1:an först.
-- **Premium-look (v3.15.2):** grå ytor är genomskinliga (`--s2` är rgba). Allt svart i gym (figur, ikoner, posefigurer) är `--figf` (genomskinlig grå), så former i gym får inte överlappa varandra (då syns linjer igenom): rita delarna kant i kant i stället. Figurens vita linjer tunnas med masken `zthin`. Kopior av figuren måste gå genom `figUniq`. Skivstången: skivor utan mellanrum, bred krage som sitter ihop med stången. Gröna ringen har ett grönt sken. Habits-raderna har 5 px mellanrum både vertikalt och horisontellt. `--s2` är `rgba(255,255,255,.085)`: använd alltid `var(--s2)` för grått, aldrig en hårdkodad grå färg. Hover/val i gym är halvgenomskinligt blått. Private/Business-väljaren animeras med `segSlide` (pillret ligger i väljaren, `swapCard` flyttar med den gamla väljaren). Hover/val i gym: Gym-pillrets gradient (`#ghg`, #2563EB till #22D3EE, 82 %) på allt, tonas in/ut på 0,4 s via `fill-opacity` på `.zf` (ikonerna får `.zfc`-kopior bakom linjerna från `figHov`). Vita linjer ändras aldrig vid hover. Grå ytor är frostat glas (Bullen bad om det 18 dec, med referensbild). Habits-vågen bara vid avcheckning.
+- **Arbetssätt vid buggar (Bullen gillar det, 18 dec):** filma eller ta bildrutor av felet, beskriv det konkret med bild och bekräfta med Bullen innan du fixar. Ställ frågor när något är oklart.
+- **Morpharna (`lbShapes`, `puShapes`):** startläget ska se ut exakt som ikonen på Gym-startsidan, och inga former får ligga omlott (allt är genomskinligt). Kronans hover är guld, allt annat har den blå gradienten.
+- **Premium-look (v3.15.2):** grå ytor är genomskinliga (`--s2` är rgba). Allt svart i gym (figur, ikoner, posefigurer) är `--figf` (genomskinlig grå, sedan v3.15.5 bara 3 % vit, mycket mer genomskinlig än `--s2`), så former i gym får inte överlappa varandra (då syns linjer igenom): rita delarna kant i kant i stället. Figurens vita linjer tunnas med masken `zthin`. Kopior av figuren måste gå genom `figUniq`. Skivstången: skivor utan mellanrum, bred krage som sitter ihop med stången. Gröna ringen har ett grönt sken. Habits-raderna har 5 px mellanrum både vertikalt och horisontellt. `--s2` är `rgba(255,255,255,.085)`: använd alltid `var(--s2)` för grått, aldrig en hårdkodad grå färg. Hover/val i gym är halvgenomskinligt blått. Private/Business-väljaren animeras med `segSlide` (pillret ligger i väljaren, `swapCard` flyttar med den gamla väljaren). Hover/val i gym: Gym-pillrets gradient (`#ghg`, #2563EB till #22D3EE, 82 %) på allt, fyller från formens mitt på 0,7 s via `clip-path:circle()` på `.zf` (ikonerna får `.zfc`-kopior bakom linjerna från `figHov`). Klippet tar även bort träffytan, så `.zf` har `pointer-events:none` och trycket tas av en osynlig oklippt kopia `.zh` (skapas i `figHov`). Klipp aldrig något som ska gå att trycka på. Vita linjer ändras aldrig vid hover. Grå ytor är frostat glas (Bullen bad om det 18 dec, med referensbild). Habits-vågen bara vid avcheckning.
 - **Stängerna på Gym-startsidan** (ikonerna Pull-ups och Marklyft) har ingen synlig ände: de fortsätter ut ur bild till höger (`#gym svg.fig{overflow:visible;clip-path:inset(0 -100vw 0 0)}`, klipps av `#pages`). Gör aldrig stängerna kortare och lägg ingen sidoscroll på sidan.
 - **Stången i Pull-ups och Marklyft** ska alltid vara konstant och full (aldrig tonas eller korsas) hela vägen in och ut ur bild. Byte mellan riktiga stången och morfen (`mlFrame`) är ett hårt byte, ingen tonad korsning.
 - **Pull-ups** (heter så, inte "One arm pull-up"):
@@ -253,3 +259,4 @@ Målet är **"stupidly simple"**.
 ## Nästa fokus
 - **App Store-lansering** med Capacitor, native-lager och TestFlight. Planerat native: haptik, Apple Health (Gym-habiten bockas av automatiskt), widget på hemskärmen och notiser. Apples riktlinje 4.2 kräver att appen skiljer sig från webben.
 - **Ny appikon**, delningskort i 9:16 och paywall-design.
+- **Sömlösa morphar (v3.15.3):** sista bilden får aldrig rätta till något. Fjädrar släpps först nära 0 (≤0,02 px). En kopia som ersätts av originalet ska se exakt likadan ut (samma fyllning, samma `--fw`, ingen WAAPI-opacitet på SVG-grupper: den ritas suddigt, driv toningen i JS). Byte mellan morph och riktig vy: den övre tonar över den stillastående undre, aldrig hårt byte och aldrig båda halvgenomskinliga. Testa med slowmotion-filmning (skala tiden 6x) och jämför bildrutorna runt slutet.

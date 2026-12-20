@@ -128,7 +128,7 @@ function renderPb(){
 const pbV=()=>document.querySelector('#pbg .pbw.big');
 function pbRefresh(){const o=pbV();if(!o)return;const w=pbOpen&&pbW(pbOpen);if(!w&&!pbEd)return;const i=o.querySelector('.pbin');if(i)i.innerHTML=pbEd?pbEdHtml():pbOpenHtml(w)}
 const PBEZ='cubic-bezier(.32,.72,0,1)',PBR=39,PBD=620;
-const PBPOP=[{transform:'scale(.3)',opacity:0,easing:'cubic-bezier(.2,.8,.3,1)'},{transform:'scale(1.12)',opacity:1,offset:.38,easing:'cubic-bezier(.45,0,.25,1)'},{transform:'none',opacity:1}];
+const PBPOP=[{transform:'scale(.3)',opacity:0,easing:'cubic-bezier(.23,1,.32,1)'},{transform:'scale(1.12)',opacity:1,offset:.38,easing:'cubic-bezier(.65,0,.35,1)'},{transform:'none',opacity:1}];
 /* Namnet glider mellan liten och stor widget och växer proportionerligt på vägen */
 const pbHost=()=>{const pb=document.getElementById('pb'),r=pb.getBoundingClientRect();let h=pb.querySelector(':scope>.pblay');if(!h){h=document.createElement('div');h.className='pblay';pb.appendChild(h)}return{h,x:r.left,y:r.top}};
 function pbNameFly(a,b,txt,fs,dur){
@@ -143,7 +143,7 @@ function pbIcX(ic,cur,A,tA,B,tB,toBlur,dur){
   const sh=ic.cloneNode(true);sh.classList.add('pbsharp');ic.after(sh);
   const op=parseFloat(getComputedStyle(ic).opacity)||.42,full=ic.classList.contains('pbfull');
   const tf=(R,t)=>`translateY(-50%) translate3d(${R.left+R.width/2-cur.left-cur.width/2-t[0]}px,${R.top+R.height/2-cur.top-cur.height/2-t[1]}px,0) scale(${R.width/cur.width})`;
-  const IN=[{opacity:0},{opacity:op}],OUT=[{opacity:op},{opacity:0}],fo={duration:dur*.7,easing:'cubic-bezier(.2,.75,.25,1)',fill:'forwards'};
+  const IN=[{opacity:0},{opacity:op}],OUT=[{opacity:op},{opacity:0}],fo={duration:dur*.7,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'};
   const an=[ic.animate(toBlur?IN:OUT,fo),sh.animate(toBlur?OUT:IN,fo)];
   if(!full){const T=[{transform:tf(A,tA)},{transform:tf(B,tB)}];an.push(ic.animate(T,{duration:dur,easing:PBEZ,fill:'forwards'}),sh.animate(T,{duration:dur,easing:PBEZ,fill:'forwards'}))}
   if(toBlur)setTimeout(()=>{sh.remove();an.forEach(a=>a.cancel())},dur+20);
@@ -238,7 +238,7 @@ function pbAddCommit(quiet){
 function pbRuleEdit(rid){
   pbSwClose(true);if(document.querySelector('#pbg .pbw.big .pbnew'))pbAddCommit(true);pbREd=rid;pbRefresh();
   const row=document.querySelector('#pbg .pbw.big .pbru.ed');if(!row)return;
-  if(row.animate&&!RM())row.animate([{transform:'scale(.97)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(row.animate&&!RM())row.animate([{transform:'scale(.97)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.23,1,.32,1)'});
   const t=row.querySelector('.pbti');try{t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length)}catch(e){}
 }
 function pbRuleCommit(quiet){
@@ -416,11 +416,11 @@ function pbBind(o){
     const c=e.target.closest('[data-pbc]');
     if(c&&pbEd){e.stopPropagation();const card=pbV();pbEd.c=c.dataset.pbc;const x=pbCol(pbEd.c);['--m0','--m1','--m2','--m3'].forEach((k,i)=>card.style.setProperty(k,x[i+1]));
       o.querySelectorAll('[data-pbc]').forEach(b=>{b.classList.toggle('on',b===c);b.setAttribute('aria-pressed',b===c)});vib(6);
-      if(c.animate&&!RM())c.animate([{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});return}
+      if(c.animate&&!RM())c.animate([{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'});return}
     const ib=e.target.closest('[data-pbi]');
     if(ib&&pbEd){e.stopPropagation();const card=pbV();pbEd.ic=ib.dataset.pbi;o.querySelectorAll('[data-pbi]').forEach(x=>{x.classList.toggle('on',x===ib);x.setAttribute('aria-pressed',x===ib)});vib(6);
       const h0=card.querySelector(':scope>.pbic');if(h0){h0.insertAdjacentHTML('afterend',pbIcon(pbEd.ic));h0.remove()}const h=card.querySelector(':scope>.pbic');if(h){if(h.animate&&!RM())h.animate([{opacity:0,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'})}
-      if(ib.animate&&!RM())ib.animate([{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});return}
+      if(ib.animate&&!RM())ib.animate([{transform:'scale(.86)'},{transform:'scale(1.08)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.23,1,.32,1)'});return}
     const b=e.target.closest('[data-pbx]');
     if(!b){if(e.detail===0){const rc=e.target.closest('.pbru:not(.ed) .pbrc');if(rc)pbVote(rc.parentNode)}return}
     e.stopPropagation();const a=b.dataset.pbx;
@@ -483,7 +483,7 @@ function goPage(i){
   if(ui.page!==i){if(document.getElementById('cfv'))cfClose();if(ui.bwc)bwClose();if(document.getElementById('gv'))closeCat();if(document.querySelector('.gchoice'))closeChoice(true);document.querySelectorAll('.bso,.cm').forEach(x=>x.remove())}
   if(i!==1&&typeof prEd!=='undefined'&&prEd)prEd.close(prEd.id);
   if(i!==0){if(pbEd)pbEdClose('fast');else if(pbOpen)pbClose(true)}
-  if(!ui.boot)pgFlash();ui.page=i;document.documentElement.classList.toggle('gymmode',i===3);document.documentElement.classList.toggle('home',i===2);updGymHead();if(i===3){requestAnimationFrame(gymFit);gymDraw()}else if(i===2)requestAnimationFrame(()=>{jWmFit();hbigPos()});
+  if(!ui.boot)pgFlash();if(i!==3&&typeof gFillStop==='function')gFillStop();ui.page=i;document.documentElement.classList.toggle('gymmode',i===3);document.documentElement.classList.toggle('home',i===2);updGymHead();if(i===3){requestAnimationFrame(gymFit);gymDraw()}else if(i===2)requestAnimationFrame(()=>{jWmFit();hbigPos()});
   if(i===2){const gb=document.querySelector('.gymb');if(gb){const tmp=document.createElement('div');tmp.innerHTML=gymBtn();gb.replaceWith(tmp.firstElementChild)}}
   if(i===1){ui.pchAnim=true;renderPr()}
   const to=-i*pagesW(),panes=PANES.map(id=>document.getElementById(id)),hide=()=>panes.forEach((p,j)=>{if(j!==i){p.classList.add('off');p.inert=true}});
@@ -496,7 +496,8 @@ function goPage(i){
   if(RM()){hdHold&=~2;setTrack(to);pg.vel=0;hide();panes[i].animate([{opacity:0},{opacity:1}],{duration:200});return}
   const w=2*Math.PI/.42,C1=pg.pos-to,C2=pg.vel+w*C1;let t0=0;
   const f=now=>{if(!t0)t0=now;const t=(now-t0)/1000,ex=Math.exp(-w*t),x=to+(C1+C2*t)*ex,v=(C2-w*(C1+C2*t))*ex;pg.vel=v;
-    if(Math.abs(x-to)<.4&&Math.abs(v)<8){hdHold&=~2;setTrack(to);pg.vel=0;pg.raf=0;hide();return}
+    /* Fjädern får gå ända in (v3.15.3): tidigare släpptes den 0,4 px från målet, och sista hoppet syntes som ett ryck */
+    if(Math.abs(x-to)<.02&&Math.abs(v)<1){hdHold&=~2;setTrack(to);pg.vel=0;pg.raf=0;hide();return}
     setTrack(x);pg.raf=requestAnimationFrame(f)};
   pg.raf=requestAnimationFrame(f);
 }
@@ -647,17 +648,20 @@ const PRE_T0=performance.now();
 function wake(){
   const p=document.getElementById('pages');if(!p||!p.animate||RM())return;
   /* Bara opacitet och skala (v3.10): körs på grafikkretsen, så inget hackar även om appen jobbar samtidigt */
-  p.animate([{opacity:0,transform:'scale(1.03)'},{opacity:1,transform:'none'}],{duration:900,easing:'cubic-bezier(.22,.8,.24,1)'});
+  p.animate([{opacity:0,transform:'scale(1.03)'},{opacity:1,transform:'none'}],{duration:900,easing:'cubic-bezier(.23,1,.32,1)'});
 }
 function preEnd(noFly){const el=document.getElementById('pl');if(!el)return;wake();
   /* Hjältens startrörelser (bilden som sätter sig, citatet som stiger) spelas om nu när appen syns, eftersom appen byggdes tidigare bakom preloadern */
   document.querySelectorAll('#app .hero.boot').forEach(h=>{h.classList.remove('boot');void h.offsetWidth;h.classList.add('boot')});
   const br=document.querySelector('#brand [data-bt="2"]'),w=el.querySelector('.pl-w'),ps=el.querySelector('.pl-s');
   if(noFly!==true&&br&&w&&ps&&ps.animate&&!RM()&&document.documentElement.classList.contains('home')){const a=w.getBoundingClientRect(),b=br.getBoundingClientRect();
-    if(b.height>0&&a.height>0){const sc=b.height/a.height,dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
+    if(b.height>0&&a.height>0){
+      /* Skala efter bokstävernas storlek, inte radhöjden (v3.15.3): radhöjderna skiljer sig, och flygande Edge landade 10 % för stort */
+      const G=(e,r)=>{const c=getComputedStyle(e);return r.height*parseFloat(c.fontSize)/(parseFloat(c.lineHeight)||parseFloat(c.fontSize))};
+      const sc=G(br,b)/G(w,a),ab=(w.querySelector('b')||w).getBoundingClientRect(),dx=(b.left+b.width/2)-(ab.left+ab.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
       br.style.opacity='0';ps.style.animation='none';ps.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${sc})`}],{duration:400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
       el.style.transition='background-color .34s ease';requestAnimationFrame(()=>{el.style.backgroundColor='rgba(8,8,11,0)'});el.style.pointerEvents='none';
-      setTimeout(()=>{br.style.opacity='1';el.remove();pagerIntro()},420);return}}
+      setTimeout(()=>{br.style.opacity='1';el.remove()},420);return}}
   el.classList.add('out');setTimeout(()=>el.remove(),320);setTimeout(pagerIntro,220)}
 /* ---------- Dagräknaren (v3.9) ----------
    Dagens första öppning (ny dag kl 04:00): vita Edge morphar till "Day N-1", som rullar till "Day N" som en vägmätare

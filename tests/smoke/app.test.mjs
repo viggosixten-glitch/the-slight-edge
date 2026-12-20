@@ -236,3 +236,54 @@ test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, 
   assert.equal(await p.evaluate(()=>{const r=document.querySelector('#pr .prr[data-pid="h1"]');return getComputedStyle(r,'::before').opacity}),'0','ingen grön rad');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
+
+test('v3.15.3: varje muskelgrupp går att trycka på (hover-klippet får inte ta träffytan)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.waitForFunction(()=>!document.getElementById('pl'),null,{timeout:8000});
+  await p.evaluate(()=>goPage(3));await p.waitForTimeout(1500);
+  const miss=await p.evaluate(()=>[...document.querySelectorAll('#gym svg.fig [data-part]')].filter(e=>{const R=e.getBoundingClientRect();
+    for(let i=1;i<10;i++)for(let j=1;j<10;j++){const x=R.left+R.width*i/10,y=R.top+R.height*j/10;if(x<0||x>innerWidth)continue;const h=document.elementFromPoint(x,y);if(h&&h.closest('[data-part]')===e)return false}
+    return true}).map(e=>e.dataset.part));
+  assert.deepEqual(miss,[],'alla delar har en träffyta');
+  const pt=await p.evaluate(()=>{const R=document.querySelector('#gym [data-part="legs"] .zh').getBoundingClientRect();for(let i=1;i<20;i++)for(let j=1;j<20;j++){const x=R.left+R.width*i/20,y=R.top+R.height*j/20,h=document.elementFromPoint(x,y);if(h&&h.closest('[data-part="legs"]'))return [x,y]}});
+  await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(()=>ui.gv&&ui.gv.cat),'legs','ett tryck på benen öppnar Legs');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('v3.15.4: rensa klara glider (inget block hoppar), bara Ångra efteråt, haptik går via Capacitor när den finns',async()=>{
+  const d=user();d.rem.push({id:'r4',t:'Test 4'},{id:'r5',t:'Test 5'});d.doneLog={r3:d.plDay,r4:d.plDay,r5:d.plDay};
+  const a=await openApp(b,srv.url,{data:d});const p=a.page;
+  await p.waitForFunction(()=>!document.getElementById('pl'),null,{timeout:8000});await p.waitForTimeout(600);
+  await p.evaluate(()=>{const c=document.querySelector('#app .clearbtn');scrollTo(0,c.getBoundingClientRect().top+scrollY-500)});await p.waitForTimeout(300);
+  /* Spåra blocken under listan varje bildruta: inget får flytta sig mer än 40 px mellan två bildrutor */
+  await p.evaluate(()=>{window.__mx=0;window.__on=1;let last=null;(function f(){if(!__on)return;const els=['.tomh','#jcard','#cost'].map(s=>document.querySelector('#app '+s)).filter(Boolean);
+    const now=els.map(e=>e.getBoundingClientRect().top+scrollY);if(last&&last.length===now.length)now.forEach((v,i)=>{__mx=Math.max(__mx,Math.abs(v-last[i]))});last=now;requestAnimationFrame(f)})()});
+  await p.click('#app .clearbtn');await p.waitForTimeout(2200);
+  const mx=await p.evaluate(()=>{__on=0;return __mx});
+  assert.ok(mx<40,'största steg på en bildruta: '+mx.toFixed(1)+' px');
+  assert.equal(await p.evaluate(()=>document.querySelectorAll('#app .swipe[data-id]').length),2,'de klara raderna är borta');
+  assert.equal(await p.evaluate(()=>document.querySelectorAll('.rcpt').length),0,'inget kvittokort');
+  assert.ok(await p.evaluate(()=>!!document.querySelector('#bubw .bub[data-key=undo]')),'Ångra syns');
+  /* Haptik: med en Capacitor-liknande miljö går vib() till Haptics i stället för navigator.vibrate */
+  const calls=await p.evaluate(()=>{const c=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{Haptics:{selectionStart:()=>c.push('start'),selectionChanged:()=>c.push('sel'),impact:o=>c.push(o.style),notification:o=>c.push(o.type)}}};HAPX=undefined;vib(4);vib(8);vib(12);vib([10,30,14]);delete window.Capacitor;HAPX=undefined;return c});
+  assert.deepEqual(calls,['start','sel','LIGHT','MEDIUM','SUCCESS']);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('v3.15.6: gymfigurens fyllning kommer in osynlig och suddig och blir skarp, suddiga kopian ligger exakt på figuren och tas bort',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.waitForFunction(()=>!document.getElementById('pl'),null,{timeout:8000});
+  await p.evaluate(()=>goPage(3));await p.waitForTimeout(2500);
+  const r=await p.evaluate(async()=>{gymDraw();await new Promise(ok=>requestAnimationFrame(()=>ok()));const f=document.querySelector('#gym svg.fig'),c=document.querySelector('#gym .figblur');if(!c)return null;
+    const A=f.querySelector('.zb').getBoundingClientRect(),B=c.querySelector('.zb').getBoundingClientRect();
+    return {op:getComputedStyle(f.querySelector('.zb')).opacity,blur:getComputedStyle(c).filter,lines:c.querySelectorAll('.zl,.floor').length,dx:Math.abs(A.x-B.x)+Math.abs(A.width-B.width)+Math.abs(A.y-B.y)}});
+  assert.ok(r,'suddig kopia finns');
+  assert.equal(r.op,'0','fyllningen börjar osynlig');
+  assert.match(r.blur,/blur/);assert.equal(r.lines,0,'kopian har ingen kontur');
+  assert.ok(r.dx<2,'kopian ligger på figuren');
+  await p.waitForTimeout(1700);
+  assert.equal(await p.evaluate(()=>document.querySelectorAll('#gym .figblur').length),0,'kopian tas bort');
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('#gym svg.fig .zb')).opacity),'1','fyllningen är skarp och synlig');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

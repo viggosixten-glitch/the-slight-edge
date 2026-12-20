@@ -8,6 +8,38 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.15.6
+- To-do: raderna sätter sig ihop ännu mjukare när något bockas av, tas bort eller rensas. Glidet är längre (560–900 ms i stället för 380–680) och blocken startar 40 ms efter varandra uppifrån och ner, så listan sätter sig som en mjuk våg.
+- Gym: den genomskinliga fyllningen syns inte längre direkt när figuren kommer in. Den kommer in osynlig och suddig och tonar in till skarp medan konturen ritas (`gFillIn`). En suddig kopia av bara fyllningen ligger bakom figuren med ett fast CSS-filter och tonas fram och bort; bara opacitet animeras (inga filter-animationer).
+
+## v3.15.5
+- Gym: figurens fyllning är mycket mer genomskinlig (`--figf` 3 % vit i stället för 8,5 %). Gäller allt som delar fyllningen: figuren, posefigurerna, vågen, kronan och stängerna på gymstarten (marklyft och pull-ups) och deras kopior i morpharna.
+
+## v3.15.4
+- Allt glider, inget hoppar: när to-do-listan ändras glider även allt under den (Clear-knappen, Tomorrow, Your journey, kostnadskortet) på plats. Förut hoppade det på en bildruta: 310 px vid rensning av 3, 132 px för Tomorrow, 82 px vid borttagning, 64 px när Clear-knappen kom/försvann. `flipRender()` gäller nu alla block i `#app` och animerar CSS-egenskapen `translate` (krockar inte med blockens egna `transform`). Längre sträcka = lite längre tid (380–680 ms).
+- Lugn rensning: raderna bockas en i taget, lyfts sedan ut (`ghost()`, fast lager) och glider åt höger medan allt under glider upp på deras plats samtidigt. Ingen tom lucka. Samma sak vid borttagning (svep vänster) och när Tomorrow stängs.
+- Efter rensning syns bara Ångra-bubblan (inget kvittokort och ingen konfetti).
+- Haptik på iPhone: `vib()` använder Capacitors Haptics i iOS-appen (urvalsklick, lätt/mellan stöt, lyckat-signal), annars `navigator.vibrate` som förut. Nytt beroende `@capacitor/haptics`, kräver `npm install` + `npm run ios` på Macen.
+- "Clear N done" rullar siffran mjukt.
+- Ett rörelsespråk: 31 olika easing-kurvor blev 5 utanför gymmet: ut `.23,1,.32,1`, fjäder `.32,.72,0,1`, mjuk in-ut `.65,0,.35,1`, lämnar `.4,0,1,1` och en studs (Edge-ringen). Gymmets morphar är orörda (sömlöst finjusterade, spegelvända par).
+- Habits: "Start with one"-förslagen tonas bort och resten glider. Kvittokortet tonas bort när man trycker på det.
+- Redan visade block gör inte sin intoning igen när listan ritas om.
+
+## v3.15.3
+- Habits: vågen är tydligare (större) och lite långsammare.
+- Hjältebilden på Din edge har ingen vit tonad kant.
+- Gym-introt ritar konturen genom samma tunn-mask som linjerna (inga gamla tjocka linjer).
+- Hover i gym fyller från formens mitt och ut på 0,7 s och drar ihop sig mot mitten när den släpps (clip-path circle på `.zf`).
+- Gym: kronans hover är samma guld som konturen.
+- Morphen till Deadlift: stångändarna sitter kant i kant mot skivorna på båda sidor och mittstången ligger hel mellan kragarna hela vägen (krymper inte, inget glapp).
+- Morphen till Pull-ups: inga delar ligger omlott i startläget (fästet slutar vid blocket, stången går från block till block), så inga linjer syns genom de genomskinliga formerna.
+- Ekonomin: Private/Business-texten byter bara mellan grå och svart när pillret glider (ingen konstig färg på vägen).
+- Gym: muskelgrupperna går att trycka på igen. Hover-klippet tog även träffytan; nu tar en osynlig oklippt kopia (`.zh`) trycket. Nytt test.
+- Sidbyten: fjädern går ända in (släpps vid 0,02 px i stället för 0,4 px), så sista bilden hoppar inte.
+- Loadern: flygande Edge skalas efter bokstavsstorleken (landade 10 % för stort) och toppens Edge tonas inte in igen efteråt (blinkade och hoppade upp 10 px).
+- Muskelgruppernas morph: posen har sin grå fyllning med sig, toningen drivs i JS (WAAPI-toning på SVG-gruppen ritades suddigt), konturen är borta före bytet och kopian får figurens `--fw`.
+- Marklyft/Pull-ups: den skuggade stången tonar in ovanpå den stillastående morfen de sista 10 % (och ut de första 10 % baklänges) i stället för ett hårt byte.
+
 ## v3.15.2
 - Premiumkänsla: grå ytor (`--s2`: knappar, kort, flikar, chips, rutor, to-do-raderna) är lite genomskinliga och får färg av sidans moln.
 - Gym: allt svart i figuren och ikonerna (våg, stänger, krona, posefigurerna) är grått och genomskinligt (`--figf`). Figurens vita linjer är tunnare (krymps med en mask, oberoende av skärmens upplösning), konturer 1,5 px. Kronan har tjockare linje. Golvet går inte bakom vågen.

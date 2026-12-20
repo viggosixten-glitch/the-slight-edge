@@ -23,7 +23,7 @@ const obRow=()=>obQ(`#app .swipe[data-id="${OB&&OB.g.nid}"]:not(.tom)>.habit`)||
 const obCell=()=>OB&&OB.g.pid?obQ(`#pgin .prr[data-pid="${OB.g.pid}"] .pc[data-k="${today()}"]`):null;
 const obAni=(el,k,o)=>{if(!el||RM()||!el.animate)return null;try{return el.animate(k,o)}catch(e){return null}};
 const obUp=(el,d=0,y=14)=>obAni(el,[{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}],{duration:560,delay:d,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'});
-const obDraw=(p,dur,d)=>{if(!p)return;p.style.strokeDasharray='1';if(RM()){p.style.strokeDashoffset=0;return}obAni(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,delay:d,easing:'cubic-bezier(.45,0,.3,1)',fill:'backwards'})};
+const obDraw=(p,dur,d)=>{if(!p)return;p.style.strokeDasharray='1';if(RM()){p.style.strokeDashoffset=0;return}obAni(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,delay:d,easing:'cubic-bezier(.65,0,.35,1)',fill:'backwards'})};
 const obLater=(fn,ms)=>{const id=OB&&OB.id;const t=setTimeout(()=>{if(OB&&OB.id===id)fn()},RM()?0:ms);if(OB)OB.timers.push(t)};
 const obArc=(cx,cy,r,a0,a1)=>{const p=a=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)],[x0,y0]=p(a0),[x1,y1]=p(a1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${Math.abs(a1-a0)>180?1:0} ${a1>a0?1:0} ${x1.toFixed(2)} ${y1.toFixed(2)}`};
@@ -297,8 +297,8 @@ function obCurtain(st){
   obUp(cu.querySelector('b'),240,26);
   const id=OB.id,up=()=>{if(!OB||OB.id!==id){cu.remove();return}
     const fin=()=>{cu.remove();if(OB&&OB.id===id){OB.cur=0;o.classList.remove('cur');OB.lk=''}};
-    const a=obAni(cu,[{transform:'none'},{transform:'translateY(-100%)'}],{duration:760,easing:'cubic-bezier(.7,0,.25,1)',fill:'forwards'});
-    obAni(cu.querySelector('b'),[{transform:'none',opacity:1},{transform:'translateY(-22vh)',opacity:0}],{duration:600,easing:'cubic-bezier(.7,0,.25,1)',fill:'forwards'});
+    const a=obAni(cu,[{transform:'none'},{transform:'translateY(-100%)'}],{duration:760,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+    obAni(cu.querySelector('b'),[{transform:'none',opacity:1},{transform:'translateY(-22vh)',opacity:0}],{duration:600,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
     if(a)a.onfinish=fin;else fin()};
   OB.timers.push(setTimeout(up,1500));
 }

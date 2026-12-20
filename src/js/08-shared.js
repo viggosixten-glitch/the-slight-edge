@@ -1,5 +1,14 @@
 /* ================= GEMENSAMT: fjädrar och bladark ================= */
-const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+/* Haptik (v3.15.4): iPhone har ingen navigator.vibrate (varken Safari eller iOS-appens webbvy).
+   I iOS-appen används Capacitors Haptics (Apples Taptic Engine), på Android/webben vibrate som förut.
+   Styrka: <=5 = litet urvalsklick, 6–9 = lätt stöt, 10+ = mellan, mönster (lista) = lyckat-signal. */
+let HAPX;function hapx(){if(HAPX!==undefined)return HAPX;HAPX=null;
+  try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()){HAPX=(C.Plugins&&C.Plugins.Haptics)||(C.registerPlugin?C.registerPlugin('Haptics'):null);
+    if(HAPX&&HAPX.selectionStart){const p=HAPX.selectionStart();if(p&&p.catch)p.catch(()=>{})}}}catch(e){HAPX=null}
+  return HAPX}
+const vib=n=>{try{const H=hapx();
+  if(H){const p=Array.isArray(n)?H.notification({type:'SUCCESS'}):n<=5?H.selectionChanged():H.impact({style:n>=10?'MEDIUM':'LIGHT'});if(p&&p.catch)p.catch(()=>{});return}
+  navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 /* Håll in: en vit linje ritas runt det man håller i. Hel linje = åtgärden sker. Används i hela appen. */
 function holdRing(el,ms,pad=4){
   const r=el.getBoundingClientRect(),cs=getComputedStyle(el),W=r.width+pad*2,H=r.height+pad*2,sw=2.5,o=pad-sw/2;

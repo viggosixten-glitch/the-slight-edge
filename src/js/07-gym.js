@@ -141,8 +141,10 @@ function poseMorph(k,dir,D,done){
   /* Linjetjocklek i skärmpixlar: grundfiguren ~10 enheter, poserna ~6 */
   const wA=10*Math.hypot(mA.a,mA.b),wB=6*Math.hypot(mB.a,mB.b);
   const ov=document.createElement('div');ov.className='pmo';
-  ov.innerHTML=`<svg class="fig" viewBox="0 0 ${innerWidth} ${innerHeight}" style="width:${innerWidth}px;height:${innerHeight}px"><path class="pmc" fill="none" stroke="#F5F4F7" stroke-linejoin="round" stroke-linecap="round"/><g class="pma" transform="${mx(mA)}"></g><g class="pmb" transform="${mx(mB)}"><path fill="#F5F4F7" fill-rule="evenodd" d="${POSE_FIG[k].d}"/></g></svg>`;
+  ov.innerHTML=`<svg class="fig" viewBox="0 0 ${innerWidth} ${innerHeight}" style="width:${innerWidth}px;height:${innerHeight}px"><path class="pmc" fill="none" stroke="#F5F4F7" stroke-linejoin="round" stroke-linecap="round"/><g class="pma" transform="${mx(mA)}"></g><g class="pmb" transform="${mx(mB)}"><path fill="var(--figf)" d="${poseSil(k)}"/><path fill="#F5F4F7" fill-rule="evenodd" d="${POSE_FIG[k].d}"/></g></svg>`;
   const ga=ov.querySelector('.pma'),gb=ov.querySelector('.pmb'),pc=ov.querySelector('.pmc');
+  /* Kopian ska se exakt ut som originalet (v3.15.3): samma linjebredd (--fw sätts per figur av figLW), och posen har sin grå fyllning med sig, annars poppar den in i sista bilden */
+  {const fw=fg.ownerSVGElement&&fg.ownerSVGElement.style.getPropertyValue('--fw');if(fw)ga.style.setProperty('--fw',fw)}
   /* Kopia av figuren (med den blåfyllda zonen på väg in) som tonar bort */
   [...figUniq(fg.cloneNode(true)).childNodes].forEach(n=>ga.appendChild(n));if(dir<0)ga.querySelectorAll('.on,.hov').forEach(x=>x.classList.remove('on','hov'));
   const cap=ps.parentNode.querySelector('.gpcap');
@@ -152,14 +154,18 @@ function poseMorph(k,dir,D,done){
   const cl=v=>Math.max(0,Math.min(1,v)),t0=performance.now();
   const frame=(p,u)=>{let d='';for(let i=0;i<A.length;i++){const x=A[i][0]+(B[i][0]-A[i][0])*p,y=A[i][1]+(B[i][1]-A[i][1])*p;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
     pc.setAttribute('d',d+'Z');pc.setAttribute('stroke-width',(wA+(wB-wA)*p).toFixed(2));
-    pc.style.opacity=cl(u/.1);dep.style.opacity=cl(1-u/.18);if(dir<0&&cap)cap.style.opacity=dep.style.opacity};
+    if(!pc.__fade)pc.style.opacity=cl(u/.1);dep.style.opacity=cl(1-u/.18);if(dir<0&&cap)cap.style.opacity=dep.style.opacity};
   frame(dir>0?0:1,0);
   let over=false;const end=()=>{if(over)return;over=true;ui.pmStop=null;if(dir>0){ps.style.visibility='';if(cap){cap.getAnimations().forEach(a=>a.cancel());cap.style.opacity=''}}else fg.style.visibility='';ov.remove();done&&done()};
   ui.pmStop=end;
   const land=()=>{landed=true;const LD=dir>0?300:260,ez='cubic-bezier(.4,0,.2,1)';
-    arr.animate([{opacity:0},{opacity:1}],{duration:LD,easing:ez,fill:'forwards'});
     if(dir>0&&cap)cap.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:LD,easing:ez,fill:'forwards'});
-    pc.animate([{opacity:1},{opacity:0}],{duration:LD,easing:'ease-in',fill:'forwards'}).onfinish=()=>{faded=true;if(slid)end()}};
+    /* Toningen drivs i JS (v3.15.3): en WAAPI-toning på SVG-gruppen ritades suddigt, och linjerna skärptes synligt i bytet till den riktiga figuren.
+       Konturen är helt borta innan bytet (annars försvann en svag tjock kontur i sista bilden). */
+    pc.__fade=1;const eA=pbEase(.4,0,.2,1),tl=performance.now();
+    const fa=now=>{if(over)return;const q=Math.min(1,Math.max(0,(now-tl)/LD));arr.style.opacity=eA(q).toFixed(3);pc.style.opacity=(1-eA(Math.min(1,q*1.3))).toFixed(3);
+      if(q<1){requestAnimationFrame(fa);return}faded=true;if(slid)end()};
+    requestAnimationFrame(fa)};
   /* Inre linjerna börjar tona in när konturen nästan är framme (78 %) – mjukt, utan pop */
   let landed=false,slid=false,faded=false;
   const step=now=>{if(over)return;const u=Math.min(1,(now-t0)/D),p=dir>0?EZ_PM(u):1-EZ_PM(u);frame(p,u);
@@ -215,6 +221,10 @@ function figSVG(){
 /* Hover på ikonerna (våg, stänger, krona): kopior av formerna läggs BAKOM dem och tonas in med gradienten.
    En fyllning med gradient kan inte tonas, men opaciteten kan. De vita linjerna ligger kvar ovanpå, orörda. */
 function figHov(svg){if(!svg)return;
+  /* Träffytor (v3.15.3): .zf klipps med en cirkel för hover-fyllningen, och klippet tar även bort träffytan.
+     Därför får varje egen .zf en osynlig oklippt kopia (.zh) som tar emot trycket. */
+  svg.querySelectorAll('[data-part] .zf').forEach(z=>{if(z.closest('.zfc')||(z.previousElementSibling&&z.previousElementSibling.classList.contains('zh')))return;
+    const h=z.cloneNode(false);h.removeAttribute('pathLength');h.removeAttribute('style');h.setAttribute('class','zh');z.parentNode.insertBefore(h,z)});
   svg.querySelectorAll('[data-part]').forEach(part=>{if(part.querySelector('.zf'))return;const by=new Map();
     part.querySelectorAll('.p').forEach(x=>{if(x.style.fill)return;const k=x.parentNode;if(!by.has(k))by.set(k,[]);by.get(k).push(x)});
     by.forEach((xs,par)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','zfc');
@@ -226,6 +236,7 @@ let gDrawT=null,gDrawN=0;
 function gymDraw(){if(RM())return;const f=document.querySelector('#gym svg.fig');if(!f)return;
   clearTimeout(gDrawT);cancelAnimationFrame(f._dr||0);cancelAnimationFrame(f._dr2||0);f.querySelectorAll('.zdr,.zdrc').forEach(x=>x.remove());{const zl=f.querySelector('.zl');if(zl)zl.removeAttribute('mask')}
   f.classList.remove('drawin');void f.getBoundingClientRect();f.classList.add('drawin');
+  gFillIn(f);
   const end=()=>{f.classList.remove('drawin');f.querySelectorAll('.zdr,.zdrc').forEach(x=>x.remove());const zl=f.querySelector('.zl');if(zl)zl.removeAttribute('mask')};
   /* Konturen: två kopior av siluetten, var och en med ett streck som växer åt båda hållen från en fot.
      De möts vid grenen och vid huvudet. Klipps till insidan så att linjen blir exakt lika tjock som bilden. */
@@ -234,7 +245,8 @@ function gymDraw(){if(RM())return;const f=document.querySelector('#gym svg.fig')
     const L=z.getTotalLength(),g=z.parentNode,sc=z.getScreenCTM().a||1,d=z.getAttribute('d'),ns='http://www.w3.org/2000/svg',id='zdc'+(++gDrawN);
     let sR=L*.78,yb=-1e9;for(let i=0;i<=60;i++){const t=L*(.6+.3*i/60),q=z.getPointAtLength(t);if(q.y>yb){yb=q.y;sR=t}}
     const cp=document.createElementNS(ns,'clipPath');cp.id=id;cp.setAttribute('class','zdrc');const cu=document.createElementNS(ns,'path');cu.setAttribute('d',d);cp.appendChild(cu);g.appendChild(cp);
-    const mk=()=>{const e=document.createElementNS(ns,'path');e.setAttribute('class','zdr');e.setAttribute('d',d);e.setAttribute('clip-path',`url(#${id})`);e.style.strokeWidth=(5/sc).toFixed(2);e.style.strokeDasharray=`0 ${L}`;g.appendChild(e);return e};
+    const zg=(f.querySelector('.zl')||z).parentNode; /* gruppen med tunn-masken, så att konturen ritas lika tunn som linjerna */
+    const mk=()=>{const e=document.createElementNS(ns,'path');e.setAttribute('class','zdr');e.setAttribute('d',d);e.setAttribute('clip-path',`url(#${id})`);e.style.strokeWidth=(5/sc).toFixed(2);e.style.strokeDasharray=`0 ${L}`;zg.appendChild(e);return e};
     const A=mk(),B=mk(),D=40,T=1000,t0=performance.now(),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
     const step=now=>{const k=Math.max(0,Math.min(1,(now-t0-D)/T)),h=io(k)*sR/2;
       A.style.strokeDasharray=B.style.strokeDasharray=`${2*h} ${L-2*h}`;A.style.strokeDashoffset=h;B.style.strokeDashoffset=h-sR;
@@ -253,6 +265,24 @@ function gymDraw(){if(RM())return;const f=document.querySelector('#gym svg.fig')
     }
   }
   gDrawT=setTimeout(end,1200)}
+/* v3.15.6: den genomskinliga fyllningen kommer in suddig och osynlig och tonar in till skarp.
+   En suddig kopia av bara fyllningen (ingen kontur) ligger bakom figuren med ett fast CSS-filter; bara opaciteten animeras
+   (inga filter-animationer). Den tonas fram och bort medan den skarpa fyllningen tonas in, så det ser ut som att fyllningen blir skarp. */
+function gFillStop(){document.querySelectorAll('#gym .figblur').forEach(x=>x.remove());const f=document.querySelector('#gym svg.fig');if(f)f.querySelectorAll('.zb,.solid,.neckfill,.p,.deco').forEach(x=>x.getAnimations().forEach(a=>{if(a.effect&&a.effect.getKeyframes().some(k=>'fillOpacity' in k||('opacity' in k&&a.effect.getTiming().duration===760)))a.finish()}))}
+function gFillIn(f){const st=f.parentNode;st.querySelectorAll('.figblur').forEach(x=>x.remove());
+  const fills=f.querySelectorAll('.zb,.solid,.neckfill,.p.ns');
+  const P=f.querySelectorAll('[data-part] .p:not(.ns):not(.ln),.deco.solid');
+  const c=figUniq(f.cloneNode(true));c.setAttribute('class','figblur');/* inte klassen fig: koden letar efter '#gym svg.fig' och får aldrig hitta kopian */c.removeAttribute('role');c.removeAttribute('aria-label');c.setAttribute('aria-hidden','true');
+  c.querySelectorAll('.zl,.zf,.zh,.hit,.deco:not(.solid),.floor,.zdr,.zdrc,.scr,.kgt,text,.p.ln').forEach(x=>x.remove());
+  c.querySelectorAll('[mask]').forEach(x=>x.removeAttribute('mask'));
+  /* Samma ruta som figuren (även när höjden är begränsad), i fjärdedels storlek och uppskalad 4x */
+  c.style.cssText+=`;left:${f.offsetLeft}px;top:${f.offsetTop}px;width:${f.clientWidth/4}px;height:${f.clientHeight/4}px`;
+  st.insertBefore(c,f);
+  const E='cubic-bezier(.65,0,.35,1)';
+  const hz=c.animate([{opacity:0},{opacity:1,offset:.42},{opacity:0}],{duration:1150,delay:200,easing:'linear',fill:'both'});hz.onfinish=()=>c.remove();
+  fills.forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:760,delay:560,easing:E,fill:'backwards'}));
+  P.forEach(x=>x.animate([{fillOpacity:0},{fillOpacity:1}],{duration:760,delay:560,easing:E,fill:'backwards'}));
+}
 function gymHeadHTML(){
   const t=today(),ss=G.sess||{},days=[...Array(7)].map((_,i)=>addDays(t,i-6)),n=days.filter(k=>ss[k]).length;
   const wl=k=>'SMTWTFS'[parseKey(k).getDay()];
@@ -473,18 +503,23 @@ function lbShapes(plates){
     else{s=[IP[3][0],IP[3][1],0,IP[3][3]];e=real[i][0];c=real[i][1]}
     add(s,e,c);add(mir(s),mir(e),c)}
   /* Stången är en enda linje bakom skivorna (sleeve + axel), kragen är ett bredare stopp innanför första skivan */
-  add([116,57,0,6],[115,57,110,6],'#62636A',{rx:[3,3],z:-.5,ns:1});add([31,56,30,8],[6,56,100,8],'#6E6F76',{rx:[3,4],z:0});add([295,56,14,8],[236,56,98,8],'#6E6F76',{rx:[3,4],z:0});
-  add([224,49,11,22],[225,49,11,22],'#8E8D98',{rx:[3,3],z:.5});
-  /* Kragen och stången är en form i ikonen (ingen linje emellan). Stångdelen dras in i kragen under morfen. */
-  SH.push({ps:[[105,49],[116,49],[116,56],[230,56],[230,64],[116,64],[116,71],[105,71]],pe:[[104,49],[115,49],[115,56],[115,56],[115,64],[115,64],[115,71],[104,71]],c:'#8E8D98',z:.5});
+  /* Stångändarna sitter kant i kant mot de yttersta skivorna, på båda sidor */
+  add([31,56,30,8],[6,56,100,8],'#6E6F76',{rx:[3,4],z:0});add([279,56,30,8],[236,56,98,8],'#6E6F76',{rx:[3,4],z:0});
+  /* Kragarna och mittstången är EN form (ingen linje emellan) som ligger hel mellan kragarna hela morfen och tonas bort mot slutet.
+     Under den tonas den riktiga stångens delar fram på sina platser (ingen kontur), så att inget krymper eller glappar. */
+  SH.push({ps:[[105,49],[116,49],[116,56],[224,56],[224,49],[235,49],[235,71],[224,71],[224,64],[116,64],[116,71],[105,71]],
+    pe:[[104,49],[115,49],[115,57],[225,57],[225,49],[236,49],[236,71],[225,71],[225,63],[115,63],[115,71],[104,71]],c:'#8E8D98',z:.6,out:1});
+  add([115,57,110,6],[115,57,110,6],'#62636A',{rx:[3,3],z:-.5,ns:1,inn:1});
+  add([104,49,11,22],[104,49,11,22],'#8E8D98',{rx:[3,3],z:.5,ns:1,inn:1});add([225,49,11,22],[225,49,11,22],'#8E8D98',{rx:[3,3],z:.5,ns:1,inn:1});
   return SH.sort((a,b)=>a.z-b.z);
 }
 const hexMix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
 function lbDraw(svg,SH,p){
+  const fo=o=>(o.inn?p:o.out?.085*(1-p):.085+.915*p).toFixed(3),fc=o=>o.inn?o.c:hexMix('#FFFFFF',o.c,Math.min(1,p*3));
   svg.innerHTML=SH.map(o=>{
     if(o.ps){const d=o.ps.map((q,i)=>(i?'L':'M')+(q[0]+(o.pe[i][0]-q[0])*p).toFixed(2)+' '+(q[1]+(o.pe[i][1]-q[1])*p).toFixed(2)).join('')+'Z';
-      return `<path d="${d}" fill="${hexMix('#FFFFFF',o.c,Math.min(1,p*3))}" fill-opacity="${(.085+.915*p).toFixed(3)}" stroke="#F5F4F7" stroke-width="2.3" stroke-linejoin="round" stroke-opacity="${(1-p).toFixed(3)}"/>`}const r=o.s.map((v,i)=>v+(o.e[i]-v)*p),rx=o.rx[0]+(o.rx[1]-o.rx[0])*p;
-    return `<rect x="${r[0].toFixed(2)}" y="${r[1].toFixed(2)}" width="${Math.max(0,r[2]).toFixed(2)}" height="${Math.max(0,r[3]).toFixed(2)}" rx="${rx.toFixed(2)}" fill="${hexMix('#FFFFFF',o.c,Math.min(1,p*3))}" fill-opacity="${(.085+.915*p).toFixed(3)}" stroke="#F5F4F7" stroke-width="2.3" stroke-opacity="${o.ns?0:(1-p).toFixed(3)}"/>`}).join('')}
+      return `<path d="${d}" fill="${fc(o)}" fill-opacity="${fo(o)}" stroke="#F5F4F7" stroke-width="2.3" stroke-linejoin="round" stroke-opacity="${(1-p).toFixed(3)}"/>`}const r=o.s.map((v,i)=>v+(o.e[i]-v)*p),rx=o.rx[0]+(o.rx[1]-o.rx[0])*p;
+    return `<rect x="${r[0].toFixed(2)}" y="${r[1].toFixed(2)}" width="${Math.max(0,r[2]).toFixed(2)}" height="${Math.max(0,r[3]).toFixed(2)}" rx="${rx.toFixed(2)}" fill="${fc(o)}" fill-opacity="${fo(o)}" stroke="#F5F4F7" stroke-width="2.3" stroke-opacity="${o.ns?0:(1-p).toFixed(3)}"/>`}).join('')}
 function mlCam(o){
   const pu=!!o.querySelector('.mlx.pu');
   const C=camLayer(49);if(!C)return null;const bar=o.querySelector(pu?'.pub':'.bbl');if(!bar){camEnd(C);return null}
@@ -503,11 +538,14 @@ function mlCam(o){
 /* t = 0 är figuren, t = 1 är marklyftsvyn. Samma funktion spelas framåt och baklänges. */
 function mlFrame(C,t){
   /* Tillbaka (C.rev): stången lämnar toppen direkt och är framme vid figuren efter 60 %, så att den aldrig ligger kvar under pillret */
-  const p1=C.rev?1-EZ_IO(Math.min(1,(1-t)/.6)):EZ_CAM(Math.min(1,t/.6)),p2=EZ_IO(clampV((t-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
+  /* Sista/första 10 % står morfen still medan den tonar mot den riktiga stången (v3.15.3) */
+  const H=.1,tm=C.rev?Math.min(1,t/(1-H)):t;
+  const p1=C.rev?1-EZ_IO(Math.min(1,(1-tm)/.6)):EZ_CAM(Math.min(1,tm/.6)),p2=EZ_IO(clampV((tm-.4)/.5,0,1)),sc=C.sc+(1-C.sc)*p1;
   C.sv.style.transform=`translate(${C.t0[0]*(1-p1)}px,${C.t0[1]*(1-p1)}px) scale(${sc})`;
   lbDraw(C.sv,C.SH,p2);
-  /* Hårt byte utan tonande övergång (en tonad korsning gör stången genomskinlig): morfen är hela vägen, den riktiga stången ersätter den först när den står stilla på plats */
-  const f=!C.rev&&t>=1?1:0;C.sv.style.opacity=String(1-f);C.bar.style.opacity=String(f);
+  /* Bytet (v3.15.3): den riktiga stången ligger ovanpå och tonar in över den helt synliga, stillastående morfen (ut, baklänges).
+     Ingen av dem är någonsin genomskinlig mot bakgrunden, och den riktiga stångens skuggning kommer mjukt i stället för att poppa in i sista bilden. */
+  const q=clampV((t-(1-H))/H,0,1);C.bar.style.opacity=q.toFixed(3);C.sv.style.opacity=t>=1?'0':'1';
 }
 function mlRun(C,dir,D,done){
   const t0=performance.now();
@@ -1081,12 +1119,13 @@ function puStep(k){
 function puShapes(){
   const SH=[],mir=r=>[340-r[0]-r[2],r[1],r[2],r[3]],mp=p=>p.map(([x,y])=>[340-x,y]);
   const R=(s,e,c,rx,o)=>{SH.push(Object.assign({s,e,c,rx},o||{}));if(!(o&&o.nomir))SH.push(Object.assign({s:mir(s),e:mir(e),c,rx},o||{}))};
-  R([12,19,13,42],[10,16,14,50],'#3A3A42',[3.5,4]);
+  /* Startläget = ikonen: fästet slutar vid blocket, foten börjar under blocket, stången går från block till block. Inget ligger omlott. */
+  R([12,19,13,16],[10,16,14,50],'#3A3A42',[3.5,4]);
   R([16.3,24.3,4.4,4.4],[14.4,21.4,5.2,5.2],'#8E8D98',[2.2,2.6]);
   R([18.5,58,0,0],[14.4,55.4,5.2,5.2],'#8E8D98',[0,2.6],{ns:1});
-  const F={ps:[[7,47],[25,47],[25,61],[19,61]],pe:[[20,49],[42,49],[42,49.6],[20,49.6]],c:'#45464D'};SH.push(F,{ps:mp(F.ps),pe:mp(F.pe),c:F.c});
+  const F={ps:[[7,48],[25,48],[25,61],[19,61]],pe:[[20,49],[42,49],[42,49.6],[20,49.6]],c:'#45464D'};SH.push(F,{ps:mp(F.ps),pe:mp(F.pe),c:F.c});
   R([5,35,20,13],[20,34,22,15],'#55565D',[3,3]);
-  R([23,37.5,294,8],[40,37,260,9],'#8A8B92',[3.5,4.5],{nomir:1});
+  R([25,37.5,290,8],[40,37,260,9],'#8A8B92',[3.5,4.5],{nomir:1});
   return SH;
 }
 
@@ -1316,7 +1355,7 @@ function bindGv(o){
       ui.gform=null;gsave();gvRender();return}
     if(a==='fdel'){const i=G.ex.findIndex(y=>y.id===ui.gform.id);if(i<0)return;const it=G.ex[i];G.ex.splice(i,1);ui.gform=null;gsave();gvRender();
       showUndo('Exercise deleted',()=>{G.ex.splice(Math.min(i,G.ex.length),0,it);gsave();gvRender()});return}
-    if(a==='step'){const k=b.dataset.k;if(G.ladder[k])delete G.ladder[k];else{G.ladder[k]=today();if(navigator.vibrate)navigator.vibrate(8)}gsave();gvRender();
+    if(a==='step'){const k=b.dataset.k;if(G.ladder[k])delete G.ladder[k];else{G.ladder[k]=today();vib(8)}gsave();gvRender();
       if(G.ladder[k]){const nb=o.querySelector(`[data-k="${k}"] .ck`);sparks(nb,['#10D95B','#3E7BFF','#F5F4F7'],k==='oap'?30:14)}return}
     if(a==='addpb'){ui.gform={k:'pb',id:null};gvRender();const i=o.querySelector('[data-f=kg]');if(i)i.focus();return}
     if(a==='editpb'){ui.gform={k:'pb',id:b.dataset.id};gvRender();return}

@@ -48,11 +48,12 @@ function renderNow(){
   });
 
   const doneN=S.rem.filter(x=>S.doneLog[x.id]).length;
-  if(doneN)h+=`<button class="clearbtn" data-act="cleardone"><span class="cbi">${CHECK}</span><span>Clear ${doneN} done</span></button>`;
+  if(doneN)h+=`<button class="clearbtn" data-act="cleardone"><span class="cbi">${CHECK}</span><span>Clear <span data-roll="clr" data-v="${doneN}">${doneN}</span> done</span></button>`;
+  else if(typeof ROLL!=='undefined')delete ROLL.clr;
   {const tom=S.tom||[],tn=tom.length,op=!!(ui.tomOpen&&tn),an=ui.tomAnim&&op;
     h+=`<div class="tomh${op?' open':''}${an?' anim':''}"><button class="tomt" data-act="tomtog" aria-expanded="${op}"><span>Tomorrow</span></button><button class="tomp" data-act="addtom" aria-label="Add for tomorrow">${ico('plus',16)}</button>${tn?`<button class="tomt tomn" data-act="tomtog" aria-label="${op?'Collapse':'Show'} tomorrow"><span class="tc">${tn}</span><i class="tch">${CHEV}</i></button>`:''}</div>`;
     if(op)tom.forEach((x,i)=>{const fr=(ui.fresh||[]).includes(x.id);
-      h+=`<div class="swipe tom${an?' tin':fr?' rise':''}" data-id="${x.id}"${an?` style="animation-delay:${40+i*45}ms"`:''}><button class="del" data-act="deltom" tabindex="-1"><span class="dt">Delete</span></button><button class="habit" data-act="tomedit" data-id="${x.id}"><span class="dot"></span><span class="mid"><span class="txt" style="display:block;font-size:17px">${esc(x.t)}</span></span></button></div>`});
+      h+=`<div class="swipe tom${an?' tin':fr?' rise':''}" data-id="${x.id}"${an?` style="animation-delay:${130+i*55}ms"`:''}><button class="del" data-act="deltom" tabindex="-1"><span class="dt">Delete</span></button><button class="habit" data-act="tomedit" data-id="${x.id}"><span class="dot"></span><span class="mid"><span class="txt" style="display:block;font-size:17px">${esc(x.t)}</span></span></button></div>`});
     ui.tomAnim=false}
   h+=`
   ${journeyCard()}
@@ -239,7 +240,7 @@ function finishQ(){
       const cx=dx/2-70,cy=Math.min(0,dy)-40,kf=[{transform:'translate(0px,0px) scale(1)',offset:0},{transform:'translate(0px,0px) scale(1.08)',offset:.16}];
       for(let i=1;i<=10;i++){const t=i/10,u=1-t,x=2*u*t*cx+t*t*dx,y=2*u*t*cy+t*t*dy,sc=1.08+(s1-1.08)*Math.pow(t,.7);
         kf.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})`,offset:.16+.84*t})}
-      fl.animate(kf,{duration:760,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=()=>fl.remove();
+      fl.animate(kf,{duration:760,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=()=>fl.remove();
       fl.querySelector('path').animate([{opacity:1},{opacity:0,offset:.45},{opacity:0}],{duration:760,fill:'forwards'});
       ui.ringFly=1;landAt=1050+700;
     }else c.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.08)',opacity:1,offset:.25},{transform:'scale(.35)',opacity:0}],{duration:560,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
@@ -294,7 +295,7 @@ function flyBubble(fr,id,text){
       for(let i=0;i<=N;i++){const t=i/N,u=1-t,x=2*u*t*cx+t*t*x1,y=2*u*t*cy+t*t*y1;
         kf.push({transform:`translate(${x}px,${y}px) scale(${1+(peak-1)*Math.sin(Math.PI*t)}) rotate(${rot*Math.sin(Math.PI*t)}deg)`,opacity:1,offset:t*.9})}
       kf.push({transform:`translate(${x1}px,${y1}px) scale(1.25)`,opacity:0,offset:1});
-      b.animate(kf,{duration:dur,easing:'cubic-bezier(.45,0,.3,1)',fill:'forwards'}).onfinish=reveal;return}
+      b.animate(kf,{duration:dur,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=reveal;return}
     flyLand(tg,dur,cx,cy,x1,y1,peak,rot);
   },M);
   /* Flygtur + landning i en enda rörelse, styrd bildruta för bildruta.
@@ -324,7 +325,7 @@ function flyBubble(fr,id,text){
       if(!L.isConnected)return;
       if(t0===null)t0=now;
       const el=now-t0,t=Math.min(1,el/FD),e=ease(t),u=1-e,p=es(Math.max(0,Math.min(1,(el-FD)/SP)));
-      if(p>0&&!buzz){buzz=true;if(navigator.vibrate)navigator.vibrate(6)}
+      if(p>0&&!buzz){buzz=true;vib(6)}
       /* Ritas sidan om under tiden byts raden ut – följ den nya och håll den dold tills bubblan är klar */
       if(!tg.isConnected){const n=document.querySelector(`.swipe[data-id="${id}"]`);if(n){tg=n;tg.classList.add('arriving')}}
       const rr=tg.isConnected?box(tg):r;if(rr.left!==r.left||rr.top!==r.top){r=rr;L.style.left=(r.left-PAD)+'px';L.style.top=r.top+'px'}
@@ -342,16 +343,43 @@ function flyBubble(fr,id,text){
     requestAnimationFrame(step);
   }
 }
-function flipRender(){
-  const first={};document.querySelectorAll('.swipe[data-id]').forEach(el=>first[el.dataset.id]=el.getBoundingClientRect().top);
+/* v3.15.4: allt i listan OCH allt under den glider på plats när något läggs till eller tas bort.
+   Förut gled bara to-do-raderna; Clear-knappen, Tomorrow, Your journey och kostnadskortet hoppade på en bildruta.
+   Nycklar: rader efter id, övriga block efter id/klass + ordning. Rörelsen går på CSS-egenskapen translate
+   (inte transform), så den krockar inte med blockens egna animationer. */
+const GLIDE='cubic-bezier(.65,0,.35,1)',GLIDE_MS=480;
+/* Längre sträcka = lite längre tid, så att stora flyttar inte rusar (560–900 ms, v3.15.6: mjukare) */
+const glideMs=dy=>Math.round(Math.min(900,Math.max(560,520+Math.abs(dy)*1.2)));
+function flipMap(){const m=new Map(),n={};document.querySelectorAll('#app>*').forEach(el=>{let k;
+  if(el.classList.contains('swipe')&&el.dataset.id)k='r:'+el.dataset.id;else{const b=el.id?'#'+el.id:'.'+(el.classList[0]||el.tagName);n[b]=(n[b]||0)+1;k=b+n[b]}m.set(k,el)});return m}
+/* pre: körs efter mätningen men före omritningen, t.ex. för att lyfta ut rader som ska glida bort (ghost) */
+function flipRender(pre){
+  const before=flipMap(),first=new Map();
+  if(!RM())before.forEach((el,k)=>{const r=el.getBoundingClientRect();first.set(k,{r,op:+getComputedStyle(el).opacity,rv:el.classList.contains('rv')})});
+  if(pre)pre();
   const sy=scrollY;render();if(scrollY!==sy)scrollTo(0,sy);
   if(RM())return;
-  document.querySelectorAll('.swipe[data-id]').forEach(el=>{const f=first[el.dataset.id];if(f===undefined||el.classList.contains('arriving'))return;
-    const dy=f-el.getBoundingClientRect().top;if(Math.abs(dy)<1)return;
-    el.style.transform=`translateY(${dy}px)`;el.style.transition='none';void el.offsetHeight;
-    el.style.transition='transform .42s cubic-bezier(.2,.8,.2,1)';el.style.transform='';
-    setTimeout(()=>{el.style.transition=''},450)});
+  const after=flipMap();
+  let mv=0;/* v3.15.6: blocken startar lite efter varandra uppifrån och ner, så listan sätter sig ihop som en mjuk våg */
+  after.forEach((el,k)=>{const f=first.get(k);
+    if(!f){/* Nytt block (t.ex. Clear-knappen): tonas in medan resten glider undan */
+      if(el.classList.contains('swipe')||el.classList.contains('rise')||el.classList.contains('tin')||!el.animate)return;
+      el.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:320,delay:90,easing:GLIDE,fill:'backwards'});return}
+    /* Redan visat block ska inte göra sin intoning igen när det ritas om */
+    if(!f.rv)el.dataset.rvd='1';
+    if(el.classList.contains('arriving')||!el.animate)return;
+    const dy=f.r.top-el.getBoundingClientRect().top;if(Math.abs(dy)<.5)return;
+    el.animate([{translate:`0 ${dy}px`},{translate:'0 0'}],{duration:glideMs(dy),delay:Math.min(mv++,6)*40,easing:GLIDE,fill:'backwards'});
+  });
+  /* Block som försvann och fortfarande syntes (t.ex. Clear-knappen när sista bocken tas bort): tonas ut där de stod */
+  before.forEach((el,k)=>{if(after.has(k)||el.parentElement===document.body)return;const f=first.get(k);if(!f||f.op<.05||el.classList.contains('swipe')||f.r.height>300||!el.animate)return;
+    const g=ghost(el,f.r);g.animate([{opacity:f.op,transform:'none'},{opacity:0,transform:'scale(.97)'}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>g.remove()});
 }
+/* Lyfter ut ett block ur flödet till ett fast lager där det står, så att det kan animeras bort (bara transform/opacity)
+   medan sidan redan ritats om och allt under glider på plats samtidigt */
+function ghost(el,r){r=r||el.getBoundingClientRect();
+  el.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;pointer-events:none;z-index:3`;
+  document.body.appendChild(el);return el}
 
 
 function swapCard(old,build,toRight,fs='.full',ms='.mini'){
