@@ -450,11 +450,14 @@ button{transition:transform 160ms var(--ease-out),background-color 180ms ease,co
 .fig .zl{fill:#F5F4F7;fill-rule:evenodd;pointer-events:none}
 .fig .zb{fill:var(--figf);pointer-events:none}
 /* Posen överst i muskelgruppens kategori, och lagret som morphen ritas i */
-.gpose{display:flex;flex-direction:column;align-items:center;gap:8px;height:min(42vh,360px);margin:2px 0 8px;pointer-events:none}
-.gpose svg{flex:1;min-height:0;height:100%;width:auto;overflow:visible}
+.gpose{display:flex;flex-direction:column;align-items:center;gap:8px;height:min(44vh,376px);margin:2px 0 8px;pointer-events:none}
+.gpw{flex:1;min-height:0;align-self:stretch;margin:0 -14px;--fm:linear-gradient(180deg,transparent 0,#000 var(--f0),#000 var(--f1),transparent 100%);-webkit-mask-image:var(--fm);mask-image:var(--fm)}
+.gpose svg{display:block;width:100%;height:100%;overflow:visible}
 .gpcap{font-size:calc(13*var(--fs));font-weight:600;color:var(--mu)}
-.gpose path{fill:#F5F4F7;fill-rule:evenodd}
+.gpl{fill:#F5F4F7;fill-rule:evenodd}
+.pzm{fill:#fff;fill-rule:evenodd;stroke:#000;stroke-width:var(--pe,0);stroke-linejoin:round}
 .pmo{position:fixed;left:0;top:0;width:100%;height:100%;z-index:56;pointer-events:none}
+.pmm{position:absolute;inset:0}
 .pmo svg{position:absolute;left:0;top:0;overflow:visible}
 .fig [data-part]{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .fig [data-part]:focus-visible .p{stroke:#8FB3FF;stroke-width:3.2}
@@ -632,7 +635,7 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .exrd.mu{color:var(--mu);padding-top:0}
 .gsug{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 4px}
 .gsug button{background:var(--s2);border-radius:999px;padding:10px 15px;font-weight:600;font-size:calc(15*var(--fs))}
-.gpose.sm{height:min(27vh,230px)}
+.gpose.sm{height:min(33vh,282px)}
 /* Stil C (v3.13): muskelgrupperna har svart botten med blått ljus uppifrån, blåtonade kort och blå Add-knapp */
 /* Korten är osynliga på svart och lyses upp av lampans ljus: styrkan --la räknas ut efter var kortet sitter i ljuset,
    och ljuset på kortet tonar ut mot sidorna som själva ljuskäglan. Tänds med lampan och släcks direkt med den. */
@@ -1628,10 +1631,10 @@ html.wkon .pager{z-index:2}
 .mlx .mldots{margin-top:14px}
 /* Siluetten under posens linjer: inget ljus inuti figuren */
 .gpose{position:relative}
-.gpose path.gpsil{fill:var(--figf);fill-rule:nonzero}
-.gpst{position:absolute;top:50%;width:27%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:fade .4s ease .5s both}
-.gpst.l{left:0}.gpst.r{right:0}
-.gpst b{font-family:var(--round);font-weight:700;font-size:calc(38*var(--fs));line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--tx)}
+.gpsil{fill:var(--figf);fill-rule:nonzero}
+.gpst{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;animation:fade .4s ease .5s both}
+.gpst>div{display:flex;align-items:center;justify-content:center;gap:10px}
+.gpst b{font-family:var(--round);font-weight:700;font-size:calc(34*var(--fs));line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--tx)}
 .gpst small{font-size:calc(12*var(--fs));font-weight:600;line-height:1.3;color:var(--mu)}
 /* Ett-tryck-seten i stängda övningar */
 .qsets{display:grid;gap:6px;padding:0 14px 14px;margin-top:-4px}

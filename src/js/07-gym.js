@@ -64,9 +64,17 @@ const poseSil=k=>{const a=POSE_FIG[k].c.split(' ');let d='';for(let i=0;i<a.leng
 const GDAY={chest:'Chest days',back:'Back days',legs:'Leg days',armar:'Arm days',core:'Core days'};
 function catDays(k){const ids=new Set(G.ex.filter(e=>e.cat===k).map(e=>e.id));return Object.keys(L).filter(d=>{const x=L[d];for(const id in x)if(ids.has(id)&&(x[id].r||[]).some(v=>v!=null))return true;return false}).sort()}
 function poseStats(k){const ds=catDays(k),t=today(),from=addDays(t,-27),n=ds.filter(d=>d>=from).length,last=ds[ds.length-1],since=last?diffDays(last,t):null;
-  return `<div class="gpst l"><b>${dec(Math.round(n/4*10)/10,1)}</b><small>${GDAY[k]||'Sessions'}<br>a week</small></div>
-  <div class="gpst r"><b>${since==null?'–':since}</b><small>${since==null?'No session<br>yet':since===0?'Trained<br>today':since===1?'Day since<br>last':'Days since<br>last'}</small></div>`}
-const poseHTML=k=>{const p=POSE_FIG[k];return `<div class="gpose${G.ex.some(e=>e.cat===k)?' sm':''}" aria-hidden="true"><span class="gpcap">${POSE_CAP[k]}</span><svg viewBox="${p.vb.join(' ')}"><path class="gpsil" d="${poseSil(k)}"/><path d="${p.d}"/></svg>${poseStats(k)}</div>`};
+  return `<div class="gpst"><div><b>${dec(Math.round(n/4*10)/10,1)}</b><small>${GDAY[k]||'Sessions'}<br>a week</small></div><div><b>${since==null?'–':since}</b><small>${since==null?'No session<br>yet':since===0?'Trained<br>today':since===1?'Day since<br>last':'Days since<br>last'}</small></div></div>`}
+/* Inzoomningen (v3.16): posen visas inzoomad på muskelgruppen man valt. Rutan [x, y, bredd, höjd] är i posens egna enheter och ryms alltid hel;
+   det som ligger utanför fortsätter ut till skärmkanten och tonas bort upptill och nedtill av masken på .gpw (PZ_FADE, andel av höjden). */
+const POSE_ZOOM={chest:[103,150,330,290],back:[12,165,512,290],legs:[85,450,370,350],armar:[2,68,520,280],core:[98,250,360,300]};
+const PZ_FADE={chest:[.16,.26],back:[.1,.26],legs:[.16,.2],armar:[0,.26],core:[.18,.24]};
+/* Linjerna är ritade ~6 enheter breda för hela figuren. Inzoomade tunnas de med en mask (som huvudfigurens zthin) så att de är lika tunna på skärmen som förut. */
+const PZ_LW=6,PZ_PX=2.7;
+const poseBody=(k,id)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="600" height="1040"><path class="pzm" d="${POSE_FIG[k].d}"/></mask><path class="gpsil" d="${poseSil(k)}"/><g mask="url(#${id})"><path class="gpl" d="${POSE_FIG[k].d}"/></g>`;
+const poseThin=sc=>Math.max(0,Math.min(2.8,PZ_LW-PZ_PX/sc));
+function poseFit(){const v=document.querySelector('#gv .gpose svg'),m=v&&v.getScreenCTM();if(m)v.style.setProperty('--pe',poseThin(Math.hypot(m.a,m.b)).toFixed(2))}
+const poseHTML=k=>`<div class="gpose${G.ex.some(e=>e.cat===k)?' sm':''}" data-k="${k}" aria-hidden="true"><span class="gpcap">${POSE_CAP[k]}</span><div class="gpw" style="--f0:${PZ_FADE[k][0]*100}%;--f1:${100-PZ_FADE[k][1]*100}%"><svg viewBox="${POSE_ZOOM[k].join(' ')}" preserveAspectRatio="xMidY${k==='armar'?'Min':'Mid'} meet">${poseBody(k,'pzthin')}</svg></div>${poseStats(k)}</div>`;
 /* Lampan (v3.13): Gyms blå pillret blir en tunn linje mitt i toppen som lyser nedåt, med samma avtagande ljus som flikarna i Your journey */
 const lampHTML=()=>`<i class="glight" aria-hidden="true"></i><i class="glamp" aria-hidden="true"></i>`;
 const LAMP_CATS=k=>POSE_ON(k)||k==='marklyft'||k==='onearm';
@@ -139,21 +147,28 @@ function poseMorph(k,dir,D,done){
   const map=(m,p)=>[m.a*p[0]+m.c*p[1]+m.e,m.b*p[0]+m.d*p[1]+m.f],mx=m=>`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`;
   const A=posePts(POSE_FIG.base).map(p=>map(mA,p)),B=posePts(POSE_FIG[k].c).map(p=>map(mB,p));
   /* Linjetjocklek i skärmpixlar: grundfiguren ~10 enheter, poserna ~6 */
-  const wA=10*Math.hypot(mA.a,mA.b),wB=6*Math.hypot(mB.a,mB.b);
+  const wA=10*Math.hypot(mA.a,mA.b),sB=Math.hypot(mB.a,mB.b),wB=(PZ_LW-poseThin(sB))*sB;
   const ov=document.createElement('div');ov.className='pmo';
-  ov.innerHTML=`<svg class="fig" viewBox="0 0 ${innerWidth} ${innerHeight}" style="width:${innerWidth}px;height:${innerHeight}px"><path class="pmc" fill="none" stroke="#F5F4F7" stroke-linejoin="round" stroke-linecap="round"/><g class="pma" transform="${mx(mA)}"></g><g class="pmb" transform="${mx(mB)}"><path fill="var(--figf)" d="${poseSil(k)}"/><path fill="#F5F4F7" fill-rule="evenodd" d="${POSE_FIG[k].d}"/></g></svg>`;
+  /* Två lager: konturen och posen ligger i ett maskat lager, figuren från gymsidan i ett omaskat (den ska aldrig klippas) */
+  const sv=h=>`<svg class="fig" viewBox="0 0 ${innerWidth} ${innerHeight}" style="width:${innerWidth}px;height:${innerHeight}px">${h}</svg>`;
+  ov.innerHTML=`<div class="pmm">${sv(`<path class="pmc" fill="none" stroke="#F5F4F7" stroke-linejoin="round" stroke-linecap="round"/><g class="pmb" style="--pe:${poseThin(sB).toFixed(2)}" transform="${mx(mB)}">${poseBody(k,'pzthinM')}</g>`)}</div>${sv(`<g class="pma" transform="${mx(mA)}"></g>`)}`;
+  const mm=ov.firstChild;
+  /* Masken som tonar bort det utanför zoomen följer med: från hela figuren (inget klipps) till exakt samma kanter som posens ruta har.
+     Upptill börjar den strax ovanför figuren, så att huvudet aldrig ritas över titeln på vägen. */
+  const pw=ps.parentNode.getBoundingClientRect(),[f0,f1]=PZ_FADE[k],H=innerHeight,ay=Math.min(...A.map(q=>q[1])),M0=[ay*.35,ay*.8,H*1.05,H*1.3],M1=[pw.top,pw.top+pw.height*f0,pw.bottom-pw.height*f1,pw.bottom];
+  const mask=p=>{const m=M0.map((v,i)=>(v+(M1[i]-v)*p).toFixed(1)+'px'),g=`linear-gradient(180deg,transparent ${m[0]},#000 ${m[1]},#000 ${m[2]},transparent ${m[3]})`;mm.style.webkitMaskImage=g;mm.style.maskImage=g};
   const ga=ov.querySelector('.pma'),gb=ov.querySelector('.pmb'),pc=ov.querySelector('.pmc');
   /* Kopian ska se exakt ut som originalet (v3.15.3): samma linjebredd (--fw sätts per figur av figLW), och posen har sin grå fyllning med sig, annars poppar den in i sista bilden */
   {const fw=fg.ownerSVGElement&&fg.ownerSVGElement.style.getPropertyValue('--fw');if(fw)ga.style.setProperty('--fw',fw)}
   /* Kopia av figuren (med den blåfyllda zonen på väg in) som tonar bort */
   [...figUniq(fg.cloneNode(true)).childNodes].forEach(n=>ga.appendChild(n));if(dir<0)ga.querySelectorAll('.on,.hov').forEach(x=>x.classList.remove('on','hov'));
-  const cap=ps.parentNode.querySelector('.gpcap');
+  const cap=ps.closest('.gpose').querySelector('.gpcap');
   document.body.appendChild(ov);fg.style.visibility='hidden';ps.style.visibility='hidden';if(cap){cap.getAnimations().forEach(a=>a.cancel());cap.style.opacity=dir>0?'0':'1'}
   /* Den som lämnar tonar ut i början; den som kommer tonar in först när ytterlinjen är på plats */
   const dep=dir>0?ga:gb,arr=dir>0?gb:ga;arr.style.opacity='0';
   const cl=v=>Math.max(0,Math.min(1,v)),t0=performance.now();
   const frame=(p,u)=>{let d='';for(let i=0;i<A.length;i++){const x=A[i][0]+(B[i][0]-A[i][0])*p,y=A[i][1]+(B[i][1]-A[i][1])*p;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
-    pc.setAttribute('d',d+'Z');pc.setAttribute('stroke-width',(wA+(wB-wA)*p).toFixed(2));
+    mask(p);pc.setAttribute('d',d+'Z');pc.setAttribute('stroke-width',(wA+(wB-wA)*p).toFixed(2));
     if(!pc.__fade)pc.style.opacity=cl(u/.1);dep.style.opacity=cl(1-u/.18);if(dir<0&&cap)cap.style.opacity=dep.style.opacity};
   frame(dir>0?0:1,0);
   let over=false;const end=()=>{if(over)return;over=true;ui.pmStop=null;if(dir>0){ps.style.visibility='';if(cap){cap.getAnimations().forEach(a=>a.cancel());cap.style.opacity=''}}else fg.style.visibility='';ov.remove();done&&done()};
@@ -310,7 +325,7 @@ function gCommit(g){
   setTimeout(()=>{if(k==='chest')showChoice(g);else openCat(k,g)},RM()?0:170);
 }
 /* Konturer i figurer (v3.10): 2 px på skärmen oavsett hur stor figuren ritas (--fw i figurens egna enheter) */
-function figLW(){document.querySelectorAll('svg.fig').forEach(f=>{const vb=f.viewBox&&f.viewBox.baseVal;if(!vb||!vb.width)return;const w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;f.style.setProperty('--fw',(1.5/Math.min(w/vb.width,h/vb.height)).toFixed(3))})}
+function figLW(){document.querySelectorAll('svg.fig').forEach(f=>{const vb=f.viewBox&&f.viewBox.baseVal;if(!vb||!vb.width)return;const w=f.clientWidth,h=f.clientHeight;if(!w||!h)return;f.style.setProperty('--fw',(1.5/Math.min(w/vb.width,h/vb.height)).toFixed(3))});poseFit()}
 /* Mät var figuren börjar så att den alltid får plats på skärmen */
 function gymFit(){const st=document.querySelector('#gym .stage');if(!st){figLW();return}const t=st.getBoundingClientRect().top+scrollY;if(t>0)document.documentElement.style.setProperty('--gtop',Math.round(t)+'px');figLW()}
 addEventListener('resize',()=>{if(ui.page===3)gymFit()});
@@ -647,7 +662,7 @@ function gvRender(){
     body+=exListHTML(cat)}
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="Back">${CHEV}</button>${cat==='pb'?`<button class="pbadd" data-g="addpb" aria-label="Add PR">${CROWN_PLUS}</button>`:''}</div>${body}</div>`;
-  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gTitleFit(o);exLight(o);if(cat==='pb')pedMount(o);
+  o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gTitleFit(o);poseFit();exLight(o);if(cat==='pb')pedMount(o);
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
 /* Progress: i marklyft och pull-up (som inte scrollar) öppnar ett kraftigt svep uppåt ett ark med kurvan.

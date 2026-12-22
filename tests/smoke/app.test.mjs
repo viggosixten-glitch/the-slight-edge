@@ -108,6 +108,22 @@ test('gym: ett loggat set markerar dagen, minikurvan finns och ingen progress-se
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
+test('gym: posen är inzoomad på vald muskelgrupp och statistiken ligger under den (v3.16)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.evaluate(()=>goPage(3));await p.waitForTimeout(600);
+  for(const k of ['chest','back','legs','armar','core']){
+    await p.evaluate(k=>openCat(k,document.querySelector(`#gym [data-part="${k==='back'?'chest':k}"]`)),k);await p.waitForTimeout(1200);
+    const r=await p.evaluate(k=>{const v=document.querySelector('#gv .gpose svg'),m=v.getScreenCTM(),w=v.parentNode.getBoundingClientRect(),[x,y,bw,bh]=POSE_ZOOM[k],st=document.querySelector('#gv .gpst').getBoundingClientRect();
+      return {zoom:POSE_FIG[k].vb[3]*m.d/w.height,l:x*m.a+m.e,r:(x+bw)*m.a+m.e,t:y*m.d+m.f-w.top,b:w.bottom-(y+bh)*m.d-m.f,under:st.top>=w.bottom,vis:getComputedStyle(v).visibility,left:document.querySelectorAll('.pmo').length,W:innerWidth}},k);
+    assert.ok(r.zoom>1.5,k+' inzoomad: '+r.zoom);
+    assert.ok(r.l>=-1&&r.r<=r.W+1&&r.t>=-1&&r.b>=-1,k+' ryms: '+JSON.stringify(r));
+    assert.ok(r.under,k+' statistik under posen');assert.equal(r.vis,'visible');assert.equal(r.left,0);
+    await p.evaluate(()=>closeCat());await p.waitForTimeout(1000);
+    assert.equal(await p.$('#gv'),null);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('#gym svg.fig .lnb')).visibility),'visible');
+  }
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
 test('gym: tom muskelgrupp visar förslag som lägger till en övning (v3.13)',async()=>{
   const a=await openApp(b,srv.url,{data:user()});const p=a.page;
   await p.evaluate(()=>{G.ex=[];renderGym();goPage(3)});await p.waitForTimeout(600);

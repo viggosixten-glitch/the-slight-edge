@@ -8,6 +8,11 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.16
+- Gym: muskelgrupperna visar posen inzoomad på muskeln man valt (`POSE_ZOOM`): bröst, rygg, armar och axlar, mage eller lår. Figuren växer in i zoomen i samma morph som förut och tillbaka igen. Resten av kroppen tonas bort upptill och nedtill med en mask på `.gpw`, och samma mask följer med i morphen (`poseMorph`).
+- Linjerna i posen tunnas med en mask (`poseThin`) så att de inte blir tjocka av zoomen.
+- Statistiken (dagar i veckan, dagar sedan sist) ligger på en rad under posen i stället för bredvid, eftersom den inzoomade figuren fyller bredden.
+
 ## v3.15.6
 - To-do: raderna sätter sig ihop ännu mjukare när något bockas av, tas bort eller rensas. Glidet är längre (560–900 ms i stället för 380–680) och blocken startar 40 ms efter varandra uppifrån och ner, så listan sätter sig som en mjuk våg.
 - Gym: den genomskinliga fyllningen syns inte längre direkt när figuren kommer in. Den kommer in osynlig och suddig och tonar in till skarp medan konturen ritas (`gFillIn`). En suddig kopia av bara fyllningen ligger bakom figuren med ett fast CSS-filter och tonas fram och bort; bara opacitet animeras (inga filter-animationer).

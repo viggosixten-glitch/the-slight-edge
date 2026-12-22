@@ -199,6 +199,7 @@ Målet är **"stupidly simple"**.
 - **Muskelgrupperna (stil C):**
   - Svart botten med en blå lampa uppifrån.
   - Gym-pillret morphar till lampans blå linje: först centrerat till rätt bredd, sedan tunnare och upp samtidigt. Baklänges när man går tillbaka.
+  - **Posen är inzoomad på vald muskelgrupp (v3.16, Bullen bad om det):** rutan per muskel står i `POSE_ZOOM` och toningen i `PZ_FADE`. Hela figuren ska inte visas där. Statistiken ligger på en rad under posen, aldrig ovanpå figuren.
   - Lampans linje blinkar aldrig. Bara ljuset tänds, och det rör sig inte nedåt.
   - Ljuskäglan har raka kanter och klipps vid skärmkanten.
   - Linjen ligger lika långt under titeln på alla sidor.
