@@ -16,9 +16,12 @@ const IMGK='lifedesigner:img';
 /* Bilderna ligger i IndexedDB (inte localStorage, vars ca 5 MB annars fylls av bilderna så att resten av datan inte kan sparas).
    imgLoad() läser in dem i minnet före första render och flyttar över gamla bilder från localStorage. */
 let IMGS=[],imgIDB=false,IDB=null;
-const idbOpen=()=>IDB||(IDB=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('idb'));const r=indexedDB.open('edge',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
-async function kvGet(k){const db=await idbOpen();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function kvSet(k,v){const db=await idbOpen();return new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error||new Error('idb'))})}
+const idbOpen=()=>IDB||(IDB=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('idb'));const r=indexedDB.open('edge',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{const db=r.result;db.onclose=()=>{IDB=null};db.onversionchange=()=>{db.close();IDB=null};res(db)};r.onerror=()=>rej(r.error)}));
+/* iOS stänger databasen när appen legat i bakgrunden (t.ex. medan man väljer bild). Då öppnas den på nytt och försöket görs om en gång (v3.26). */
+async function idbTry(f){for(let i=0;;i++){try{return await f(await idbOpen())}catch(e){if(i||(e&&e.name==='QuotaExceededError'))throw e;const p=IDB;IDB=null;if(p)p.then(db=>db.close()).catch(()=>{})}}}
+const kvGet=k=>idbTry(db=>new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const kvSet=(k,v)=>idbTry(db=>new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>rej(tx.error||new Error('idb'))}));
 async function imgLoad(){let ls=[];try{const a=JSON.parse(localStorage.getItem(IMGK)||'[]');if(Array.isArray(a))ls=a}catch(e){}
   try{const v=await kvGet(IMGK);let L=Array.isArray(v)?v:[];
     if(ls.length){const ids=new Set(L.map(x=>x.id));L=[...L,...ls.filter(x=>!ids.has(x.id))];await kvSet(IMGK,L);try{localStorage.removeItem(IMGK)}catch(e){}}
@@ -34,38 +37,44 @@ function heroPick(){const L=imgList();if(!L.length){HIDX=null;return null}
 function heroGlow(){const p=heroPick();return p&&p.c?p.c:'62,62,80'}
 function heroSrc(){const p=heroPick();return p?p.d:''}
 function heroURL(){return heroSrc()}
-/* Bild → JPEG max 1200 px (~150 kB) + medelfärg till skenet */
-function imgShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{try{const M=1200,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
-    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
-    const t=document.createElement('canvas');t.width=t.height=8;const tx=t.getContext('2d');tx.drawImage(c,0,0,8,8);const px=tx.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<px.length;i+=4){r+=px[i];g+=px[i+1];b+=px[i+2]}
-    const n=px.length/4;URL.revokeObjectURL(u);res({id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:c.toDataURL('image/jpeg',.74),c:[r,g,b].map(v=>Math.round(v/n)).join(',')})}catch(e){rej(e)}};
-  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bild'))};im.src=u})}
-async function imgAdd(files){const L=imgList();let added=0,full=false;
-  for(const f of [...files].slice(0,12)){if(L.length>=12){full=true;break}
-    try{const it=await imgShrink(f);const next=[...L,it];await imgSave(next);L.push(it);added++;if(!HIDX||!L.some(x=>x.id===HIDX))HIDX=it.id}
-    catch(e){full=true;break}}
-  if(added){HIDX=L[L.length-1].id;render();vib(10);toast(added>1?`${added} photos added`:'Photo added')}
-  if(full)toast(L.length>=12?'Max 12 photos':'No room for more photos');return added}
-function imgPick(after){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);
-  i.onchange=async()=>{const n=i.files&&i.files.length?await imgAdd(i.files):0;i.remove();after&&after(n)};i.click()}
+/* Bild → JPEG max 2000 px (~450 kB, v3.26: skarp på 3x-skärm, utan IndexedDB 1200 px) + medelfärg till skenet */
+const imgRead=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res([im,u]);im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bild'))};im.src=u});
+async function imgShrink(file,max){
+  let im,u=null;try{[im,u]=await imgRead(file)}catch(e){if(!window.createImageBitmap)throw e;im=await createImageBitmap(file)}
+  try{const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height,M=max||(imgIDB?2000:1200);if(!W||!H)throw new Error('bild');
+    const cv=(m,cap)=>{const k=Math.min(1,m/Math[cap](W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
+    const c=cv(M,'max'),th=cv(300,'min'),t=document.createElement('canvas');t.width=t.height=8;const tx=t.getContext('2d');tx.drawImage(th,0,0,8,8);const px=tx.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<px.length;i+=4){r+=px[i];g+=px[i+1];b+=px[i+2]}
+    const n=px.length/4;return{id:'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:c.toDataURL('image/jpeg',M>1200?.82:.74),t:th.toDataURL('image/jpeg',.72),c:[r,g,b].map(v=>Math.round(v/n)).join(',')}}
+  finally{if(u)URL.revokeObjectURL(u);else if(im.close)im.close()}}
+/* En bild som inte går att läsa hoppas över, de andra läggs till ändå. Ryms bilden inte provas en mindre. Går det inte att spara alls visas bilden ändå, och det sägs rakt ut. */
+async function imgAdd(files){if(!imgIDB)await imgLoad();const L=imgList();let added=0,bad=0,full=false,lost=false;
+  for(const f of [...files]){if(L.length>=12){full=true;break}
+    let it;try{it=await imgShrink(f)}catch(e){bad++;logErr('img-read',e);continue}
+    try{await imgSave([...L,it])}
+    catch(e){logErr('img-save',e);try{it=await imgShrink(f,1200);await imgSave([...L,it])}catch(e2){lost=true;IMGS=[...L,it]}}
+    L.push(it);added++}
+  if(added){HIDX=L[L.length-1].id;render();vib(10)}
+  const m=lost?$t('The photo is shown now but could not be saved on this phone'):full?$t('Max 12 photos'):bad?$t('Could not read that photo'):added>1?$t('{0} photos added',added):added?$t('Photo added'):'';if(m)toast(m);
+  return added}
+function imgPick(after){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(i);
+  i.oncancel=()=>i.remove();i.onchange=async()=>{const n=i.files&&i.files.length?await imgAdd(i.files):0;i.remove();after&&after(n)};i.click()}
 function imgSheet(){
   const L=imgList();if(!L.length){imgPick();return}
-  sheet(`<h3>Your photos</h3><p>What drives you. One photo is shown per day. Photos stay on this phone and are included in backups.</p>
-    <div class="imgg">${L.map(x=>`<div class="imgt" data-id="${esc(x.id)}"><img src="${x.d}" alt=""><button data-x="rm" aria-label="Remove photo">${ico('x',14)}</button></div>`).join('')}</div>
-    <div class="acts"><button class="btn" data-x="no">Done</button><button class="btn fill" data-x="add" style="background:var(--tx)" ${L.length>=12?'disabled':''}>Add photo</button></div>`,
+  sheet(`<h3>${$t('Your photos')}</h3><p>${$t('What drives you. One photo is shown per day. Photos stay on this phone and are included in backups.')}</p>
+    <div class="imgg">${L.map(x=>`<div class="imgt" data-id="${esc(x.id)}"><img src="${x.t||x.d}" alt="" decoding="async"><button data-x="rm" aria-label="${$t('Remove photo')}">${ico('x',14)}</button></div>`).join('')}</div>
+    <div class="acts"><button class="btn" data-x="no">${$t('Done')}</button><button class="btn fill" data-x="add" style="background:var(--tx)" ${L.length>=12?'disabled':''}>${L.length>=12?$t('Max 12 photos'):$t('Add photo')}</button></div>`,
   o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();
     o.querySelector('[data-x=add]').onclick=()=>{o.remove();imgPick()};
     o.querySelectorAll('[data-x=rm]').forEach(b=>b.onclick=async()=>{const t=b.closest('.imgt'),id=t.dataset.id,all=imgList(),it=all.find(x=>x.id===id),ix=all.indexOf(it);
       try{await imgSave(all.filter(x=>x.id!==id))}catch(e){saveFail();return}t.remove();if(HIDX===id)HIDX=null;render();
-      showUndo('Photo removed',async()=>{const a=imgList();a.splice(Math.min(ix,a.length),0,it);try{await imgSave(a)}catch(e){saveFail();return}HIDX=it.id;render()})})});
+      showUndo($t('Photo removed'),async()=>{const a=imgList();a.splice(Math.min(ix,a.length),0,it);try{await imgSave(a)}catch(e){saveFail();return}HIDX=it.id;render()})})});
 }
 
 /* Ögonblicksbild av Påminnelser – uppdateras av Claude i chatten */
 const REM={lists:[{items:[]}]};
 
 
-const Q=[
+const Q=$l([
 ["Easy to do. Easy not to do.","The Slight Edge principle"],
 ["Every day you stand on one of two curves. Choose the one going up.","The Slight Edge principle"],
 ["You don't see the result of one day. You see the result of 365.","The Slight Edge principle"],
@@ -167,7 +176,7 @@ const Q=[
 ["Rome wasn't built in a day.","Proverb"],
 ["Most people overestimate what they can do in one year and underestimate what they can do in ten years.","Attributed to Bill Gates"],
 ["Patience is bitter, but its fruit is sweet.","Attributed to Jean-Jacques Rousseau"]
-];
+]);
 
 /* Inbakad data – uppdateras av Claude vid varje bygge */
 const BAKED={};
@@ -180,23 +189,23 @@ const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(
 const diffDays=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
 /* Ny dag kl 04:00 på väggklockan. Förr drogs 4 timmar av, vilket gav dagbyte 05:00 natten sommartid börjar och 03:00 natten den slutar */
 const today=()=>{const n=new Date(),k=keyOf(n);return n.getHours()<4?addDays(k,-1):k};
-const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=$l(['January','February','March','April','May','June','July','August','September','October','November','December']);
+const DOW=$l(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']);
 const monthName=mk=>MON[+mk.slice(5,7)-1];
-const ordn=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd','th','th','th','th','th','th'][n%10]);
+const ordn=n=>LANG==='sv'?n+(/^[12]$/.test(n%10)&&n%100!==11&&n%100!==12?':a':':e'):n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd','th','th','th','th','th','th'][n%10]);
 /* Valuta: väljs i Inställningar. Symbol före eller efter, och tusentalsavgränsare som i valutans land. */
-const CUR={SEK:['kr',0,'sv-SE','Swedish krona'],NOK:['kr',0,'nb-NO','Norwegian krone'],DKK:['kr',0,'da-DK','Danish krone'],EUR:['€',1,'en-IE','Euro'],GBP:['£',1,'en-GB','British pound'],CHF:['CHF',1,'de-CH','Swiss franc'],PLN:['zł',0,'pl-PL','Polish złoty'],USD:['$',1,'en-US','US dollar']};
+const CUR={SEK:['kr',0,'sv-SE',$t('Swedish krona')],NOK:['kr',0,'nb-NO',$t('Norwegian krone')],DKK:['kr',0,'da-DK',$t('Danish krone')],EUR:['€',1,'en-IE',$t('Euro')],GBP:['£',1,'en-GB',$t('British pound')],CHF:['CHF',1,'de-CH',$t('Swiss franc')],PLN:['zł',0,'pl-PL',$t('Polish złoty')],USD:['$',1,'en-US',$t('US dollar')]};
 const curOf=()=>CUR[(S&&S.cur)||'SEK']||CUR.SEK,CS=()=>curOf()[0];
 function curGuess(){const l=(navigator.language||'').toLowerCase();return /^sv/.test(l)?'SEK':/^(nb|nn|no)/.test(l)?'NOK':/^da/.test(l)?'DKK':/^en-gb/.test(l)?'GBP':/^(de-ch|fr-ch|it-ch)/.test(l)?'CHF':/^pl/.test(l)?'PLN':/^en(-us)?$/.test(l)?'USD':'EUR'}
 const kr=n=>{const c=curOf(),v=Math.round(n||0),a=Math.abs(v).toLocaleString(c[2]).replace(/\s/g,'\u00a0'),m=v<0?'−':'';return c[1]?m+c[0]+a:m+a+'\u00a0'+c[0]};
-const dec=(n,d=1)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const dec=(n,d=1)=>n.toLocaleString(LANG==='sv'?'sv-SE':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- lagring ---------- */
-const KEY='lifedesigner:v1',APP_V='3.16';
+const KEY='lifedesigner:v1',APP_V='3.26';
 let S=null, ui={range:'30',tab:0,cost:'priv',chart:'edge',tl:{},anim:'',canim:'',page:2,pday:'t',phv:'w',pwk:0,pmo:0,prr:'30',openEx:{}}, storageOK=false, undoT=null, lastDel=null, noClick=0;
-function fresh(){const t=today();return{v:DATA_V,start:t,north:'',target:addDays(t,365),goal:3,doneLog:{},fixed:[],bizFixed:[],invoices:[],days:{},salary:null,revenue:{},refl:{},salarySnooze:null}}
-const MAIN_KEYS=['start','startV','north','target','goal','goalHist','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur','plDay'];
+function fresh(){const t=today();return{v:DATA_V,start:t,r3:t,north:'',target:addDays(t,365),goal:3,doneLog:{},fixed:[],bizFixed:[],invoices:[],days:{},salary:null,revenue:{},refl:{},salarySnooze:null}}
+const MAIN_KEYS=['start','startV','north','target','goal','goalHist','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur','plDay','lang','r3','hp','qOff','why'];
 let loaded=false,saveT=null,saving=Promise.resolve();
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* ---------- Lagring (sedan v3.12) ----------
@@ -243,6 +252,7 @@ async function initStorage(){
   try{await store.init()}catch(e){logErr('init',e)}
   storageOK=store.ok?'local':false;
   const m=store.get('main');if(m){Object.assign(S,m);S.v=+m.v||1}else obNew();
+  if(langSync())await new Promise(()=>{});
   loadGym(store.get('gym'));loadPR(store.get('pr'));loadPB(store.get('pb'));
   if(!S.rem)S.rem=clone(REM.lists[0].items);
   if(!S.cur)S.cur=S.ob===0?curGuess():'SEK';
@@ -270,8 +280,8 @@ function widgetData(){return dcScope(()=>{const t=today(),c=curveNow();
     todo:(S.rem||[]).filter(r=>!S.doneLog[r.id]).slice(0,3).map(r=>r.t),updated:Date.now()}})}
 function widgetPush(){try{const w=widgetData();store.set('widget',w);if(window.EdgeNative&&EdgeNative.widget)EdgeNative.widget(w)}catch(e){logErr('widget',e)}}
 /* Misslyckad sparning visas (förr svaldes felet tyst och ändringen försvann vid nästa start) */
-let saveErrAt=0;const SERR="Your latest changes couldn't be saved. Storage is full. Export a backup in Settings.";
-function saveFail(){ui.saveErr=true;const n=Date.now();if(n-saveErrAt>20000){saveErrAt=n;toast("Couldn't save. Storage is full. Export a backup in Settings.")}const sg=document.querySelector('#app .sig');if(sg&&!document.querySelector('#app .warnbar.serr')){const w=document.createElement('div');w.className='warnbar serr';w.textContent=SERR;sg.before(w)}}
+let saveErrAt=0;const SERR=$t("Your latest changes couldn't be saved. Storage is full. Export a backup in Settings.");
+function saveFail(){ui.saveErr=true;const n=Date.now();if(n-saveErrAt>20000){saveErrAt=n;toast($t("Couldn't save. Storage is full. Export a backup in Settings."))}const sg=document.querySelector('#app .sig');if(sg&&!document.querySelector('#app .warnbar.serr')){const w=document.createElement('div');w.className='warnbar serr';w.textContent=SERR;sg.before(w)}}
 function saveOk(){if(ui.saveErr){ui.saveErr=false;const w=document.querySelector('#app .warnbar.serr');if(w)w.remove()}}
 /* Fellogg i telefonen (sedan v3.12): de 100 senaste felen, följer med backupen. Inget lämnar telefonen. */
 const ERRK='edge:log';
@@ -290,7 +300,11 @@ function checkData(){const t=today();let fix=[];
   if(!isKey(S.target))S.target=addDays(t,365);
   if(!(+S.goal>0))S.goal=3;
   if(!Array.isArray(S.rem))S.rem=[];
+  if(!isKey(S.r3)||S.r3<S.start)S.r3=S.r3?S.start:t;if(!S.hp||typeof S.hp!=='object')S.hp={};
   if(PR&&Array.isArray(PR.list))PR.list.forEach(p=>{if(!isKey(p.start)){p.start=S.start;fix.push('habit '+p.id)}});
+  /* Ditt why (v3.20) låg förut som svar i varje dags frågor: det senaste följer med */
+  if(typeof S.why!=='string'){const d=Object.keys(S.days).filter(k=>S.days[k].a&&(S.days[k].a.why||'').trim()).sort().pop();S.why=d?S.days[d].a.why.trim():''}
+  hbFreeze();
   if(fix.length){logErr('checkData',fix.slice(0,20).join(', '));if(loaded||store.ok){save();prsave()}}
   return fix}
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{saving=saving.then(flush)},600)}
@@ -302,10 +316,11 @@ onHide(()=>{if(saveT){clearTimeout(saveT);saveT=null;flush()}});
 const getDay=k=>S.days[k]||null;
 function day(k){if(!S.days[k])S.days[k]={h:[]};return S.days[k]}
 const QS=[
- {k:'top3',q:'3 things you will finish today',s:'They go straight to the top of your To-do list.',n:3,ph:['First','Second','Third'],h:'3 things'},
- {k:'why',q:'Why are you doing this?',s:'Your purpose is what pulls you forward when motivation runs out.',ph:'I do this because…',h:'Why'},
- {k:'disc',q:'What discipline will you do today that you would otherwise regret?',s:'Discipline weighs ounces, regret weighs tons.',ph:'Today I will…',h:'Discipline'},
- {k:'self',q:'How are you working on yourself today?',s:'Work harder on yourself than on your job.',ph:'Today I am improving…',h:'Growth'}
+ {k:'top3',q:$t('What’s the one thing today?'),h:$t('Today')},
+ /* Tredje morgonfrågan (v3.24): ditt why, varje dag. x = varför den ställs. Discipline och Growth frågas inte, men finns kvar för gamla svar. */
+ {k:'why',q:$t('Why are you doing this?'),x:$t('When you know why you do it, it gets easier to do.'),h:$t('Why')},
+ {k:'disc',q:$t('What will you do even if you don’t feel like it?'),h:$t('Discipline')},
+ {k:'self',q:$t('How are you working on yourself today?'),s:$t('Work harder on yourself than on your job.'),ph:$t('Today I am improving…'),h:$t('Growth')}
 ];
 const STOP=['och','att','med','för','till','den','det','ett','en','min','minuter','timmar','timme','tim','igar','igår','som','har','jag','var','gjorde','pa','på','av','nya','ny'];
 const toks=s=>s.toLowerCase().replace(/[^a-zå-ö0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^\d+$/.test(w)&&!STOP.includes(w));
@@ -325,18 +340,25 @@ function groups(){
 }
 const solvedMin=()=>groups().filter(x=>x.solved).reduce((s,x)=>s+x.min,0);
 const answered=k=>!!(S.days[k]&&S.days[k].q);
+/* Sviten (v3.19): minst en hel del av ringen, alltså frågorna, alla to-dos eller alla habits */
+const dayWon=k=>dayParts(k).some(x=>x>=1);
 function streakDays(){return dcScope(streakDaysNow)}
 function streakDaysNow(){
   let k=today(),n=0;
-  if(dayFactor(k)<=1)k=addDays(k,-1);
-  while(k>=S.start&&dayFactor(k)>1){n++;k=addDays(k,-1)}
+  if(!dayWon(k))k=addDays(k,-1);
+  while(k>=S.start&&dayWon(k)){n++;k=addDays(k,-1)}
   return n;
 }
 function bumpBest(){const s=streakDays();if(s>(S.bestStreak||0)){S.bestStreak=s;return true}return false}
 /* En tom dag ger −1 % (även bakåt i historiken). Idag räknas bara uppåt tills dagen är slut. */
 /* Dagsmålet som gällde dag k. S.goalHist = [{from,g}] sparas när målet ändras, så att gamla dagar inte räknas om */
 function goalOn(k){const h=S.goalHist;if(!h||!h.length)return S.goal;let g=h[0].g;for(const x of h){if(x.from<=k)g=x.g;else break}return g}
-function dayFactor(k){const q=answered(k),r=doneCount(k)>=goalOn(k);return q&&r?1.01:(q||r)?1.005:k>=today()?1:.99}
+/* Dagens andel (v3.18): frågor, to-dos och habits väger lika. To-dos och habits räknas bit för bit: 2 av 3 ger två tredjedelar av sin del.
+   Habits-delen är hel när HBGOAL habits är klara (v3.24). Utan klara habits kan ringen aldrig bli full. Gäller från S.r3, så att gamla dagar inte räknas om. */
+function dayParts(k){const q=answered(k)?1:0,n=k>=(S.r3||today()),c=doneCount(k)/goalOn(k),r=n?Math.min(1,c):c>=1?1:0,h=n?hbPart(k):null;return h==null?[q,r]:[q,r,h]}
+function dayFactor(k){const p=dayParts(k),s=p.reduce((a,b)=>a+b,0);return s>=p.length?1.01:s>0?1+.01*s/p.length:k>=today()?1:.99}
+/* Hela dagen klar (+1 %). 9 av 10 habits ger 1,0097, alltså nästan men inte helt */
+const isFull=f=>f>1.00999;
 /* Antal avbockade per dag. Inom dcScope byggs en karta datum → antal en gång (O(n)), annars gick render igenom hela doneLog för varje dag (O(n²), 2 s vid 3 år) */
 let DC=null,DCd=0;
 const doneCount=k=>DC?(DC[k]||0):Object.values(S.doneLog).filter(d=>d===k).length;

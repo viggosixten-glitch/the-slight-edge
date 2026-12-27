@@ -7,11 +7,11 @@ const sgn=n=>(n>0?'+':'')+kr(n);
 /* Minus som eget tecken (v3.10: vitt som beloppet, inte rött) */
 const sgnH=n=>n<0?'<i class="neg">−</i>'+kr(-n):sgn(n);
 const capF=s=>s[0].toUpperCase()+s.slice(1);
-const CF_P={p:'Payday',w:'Week',m:'Month',q:'3 mo'};
+const CF_P={p:$t('Payday'),w:$t('Week'),m:$t('Month'),q:$t('3 mo')};
 function cfRange(p,off){
   const t=today(),ty=+t.slice(0,4);
-  if(p==='p'){const r=payRange(off);return{from:r.from,to:r.to,lbl:dlabel(r.from)+' – '+dlabel(r.to),sub:'Payday to payday',net:'until payday'}}
-  if(p==='w'){const s=addDays(wkStart(t),off*7),e=addDays(s,6);return{from:s,to:e,lbl:'Week '+weekNo(s),sub:dlabel(s)+' – '+dlabel(e),net:'week '+weekNo(s)}}
+  if(p==='p'){const r=payRange(off);return{from:r.from,to:r.to,lbl:dlabel(r.from)+' – '+dlabel(r.to),sub:$t('Payday to payday'),net:$t('until payday')}}
+  if(p==='w'){const s=addDays(wkStart(t),off*7),e=addDays(s,6);return{from:s,to:e,lbl:$t('Week {0}',weekNo(s)),sub:dlabel(s)+' – '+dlabel(e),net:$t('week {0}',weekNo(s))}}
   const n=p==='q'?3:1;let m=+t.slice(5,7)-1+off*n,y=ty+Math.floor(m/12);m=((m%12)+12)%12;
   let m2=m+n-1,y2=y+Math.floor(m2/12);m2%=12;
   const from=y+'-'+pad(m+1)+'-01',to=y2+'-'+pad(m2+1)+'-'+pad(dimOf(y2,m2+1));
@@ -22,7 +22,7 @@ function cfEvents(side,from,to){
   const ev=[],biz=side==='biz',key=biz?'bizFixed':'fixed';let mk=from.slice(0,7);const end=to.slice(0,7);
   while(mk<=end){const n=dimOf(+mk.slice(0,4),+mk.slice(5,7));
     (S[key]||[]).forEach((f,i)=>{const dd=Math.min(n,Math.max(1,Math.round(+f.d||1)));ev.push({d:mk+'-'+pad(dd),n:f.n,a:-(+f.a||0),k:'fix',i,dd:+f.d||1})});
-    if(!biz){const h=(S.salaryHist||{})[mk],a=h!=null?+h:(S.salary?+S.salary.amount:0);if(a)ev.push({d:mk+'-'+pad(Math.min(n,PD())),n:'Salary',a,k:'sal',est:h==null,mk})}
+    if(!biz){const h=(S.salaryHist||{})[mk],a=h!=null?+h:(S.salary?+S.salary.amount:0);if(a)ev.push({d:mk+'-'+pad(Math.min(n,PD())),n:$t('Salary'),a,k:'sal',est:h==null,mk})}
     mk=addDays(mk+'-01',32).slice(0,7)}
   if(biz)(S.invoices||[]).forEach(v=>ev.push({d:v.d,n:v.n,a:+v.a||0,k:'inv',id:v.id}));
   return ev.filter(e=>e.d>=from&&e.d<=to).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.a-a.a);
@@ -78,15 +78,15 @@ function costCard(){
   cfMig();
   const biz=ui.cost==='biz',c=biz?'var(--biz)':'var(--priv)',hex=biz?'#1A8FE3':'#10D95B';
   const t=today(),r=biz?cfRange('m',0):payRange(),ev=cfEvents(ui.cost,r.from,r.to),v=cfSeries(ev,r.from,r.to),net=v[v.length-1],nx=ev.find(e=>e.d>=t),dl=biz?0:diffDays(t,r.next);
-  const seg=`<div class="seg2 cfseg" role="tablist"><button data-act="side" data-s="priv" class="${biz?'':'on'}" role="tab" aria-selected="${!biz}">Private</button><button data-act="side" data-s="biz" class="${biz?'on':''}" role="tab" aria-selected="${biz}">Business</button></div>`;
-  const full=`<div class="full ${ui.anim||''}" data-act="cfopen" role="button" tabindex="0" aria-label="Open cash flow, ${biz?'business':'private'}">
-    <div class="top"><div><div class="st">${biz?'Net '+MON[+t.slice(5,7)-1]:`Left until payday · ${dl} ${dl===1?'day':'days'}`}</div></div></div>
+  const seg=`<div class="seg2 cfseg" role="tablist"><button data-act="side" data-s="priv" class="${biz?'':'on'}" role="tab" aria-selected="${!biz}">${$t('Private')}</button><button data-act="side" data-s="biz" class="${biz?'on':''}" role="tab" aria-selected="${biz}">${$t('Business')}</button></div>`;
+  const full=`<div class="full ${ui.anim||''}" data-act="cfopen" role="button" tabindex="0" aria-label="${$t(biz?'Open cash flow, business':'Open cash flow, private')}">
+    <div class="top"><div><div class="st">${biz?$t('Net {0}',MON[+t.slice(5,7)-1]):$t(dl===1?'Left until payday · {0} day':'Left until payday · {0} days',dl)}</div></div></div>
     <div class="sum" data-roll="cf${ui.cost}" data-v="${sgn(net)}" style="color:var(--tx)">${sgnH(net)}</div>
-    <div class="cfnx">${nx?`${nx.d===t?'Today':dlabel(nx.d)}: <b>${esc(nx.n)} ${nx.a>0?'+':''}${kr(nx.a)}</b>`:biz?'Nothing more this month':'Nothing more until payday'}</div>
+    <div class="cfnx">${nx?`${nx.d===t?$t('Today'):dlabel(nx.d)}: <b>${esc(nx.n)} ${nx.a>0?'+':''}${kr(nx.a)}</b>`:biz?$t('Nothing more this month'):$t('Nothing more until payday')}</div>
     <div class="cfspark">${cfChart(v,r.from,{spark:true,col:hex,stairs:biz?t.slice(0,7):null})}</div>
   </div>`;
   ui.anim='';
-  return `<section class="cost cfw glow" id="cost" style="${biz?PAL.violet:PAL.aqua};--gh:150px;--ga:.92;--sc:${c}"><div class="h2 cfhd">Finances</div>${seg}${full}</section>`;
+  return `<section class="cost cfw glow" id="cost" style="${biz?PAL.violet:PAL.aqua};--gh:150px;--ga:.92;--sc:${c}"><div class="h2 cfhd">${$t('Finances')}</div>${seg}${full}</section>`;
 }
 
 /* Helskärm */
@@ -118,7 +118,7 @@ function cfOpen(){
   if(document.getElementById('cfv'))return;
   /* Öppnar alltid på månaden – samma vy som widgeten visar, så att linjen kan bli densamma */
   ui.cf={p:ui.cost==='biz'?'m':'p',off:0,side:ui.cost,draw:RM()||!document.querySelector('#cost .cfspark svg')};
-  const o=document.createElement('div');o.className='cfv';o.id='cfv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Cashflow');
+  const o=document.createElement('div');o.className='cfv';o.id='cfv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Cash flow');
   document.body.appendChild(o);document.body.style.overflow='hidden';
   cfRender();cfBind(o);
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
@@ -145,7 +145,7 @@ function cfClose(){
 }
 function cfRow(e,t){
   const dt=parseKey(e.d),past=e.d<t,isT=e.d===t;
-  const sub=e.k==='fix'?`Fixed · the ${ordn(e.dd)} every month`:e.k==='sal'?(e.est?'Forecast, latest salary':'Take-home'):'Invoice';
+  const sub=e.k==='fix'?$t('Fixed · the {0} every month',ordn(e.dd)):e.k==='sal'?(e.est?$t('Forecast, latest salary'):$t('Take-home')):$t('Invoice');
   const act=e.k==='inv'?`data-c="inv" data-id="${e.id}"`:e.k==='fix'?'data-c="fix"':(e.mk<=t.slice(0,7)?`data-c="sal" data-m="${e.mk}"`:'data-c="salx"');
   return `<button class="cfr${past?' past':''}${isT?' today':''}" ${act}><span class="cfd"><b>${dt.getDate()}</b><small>${MON[dt.getMonth()].slice(0,3)}</small></span>
     <span class="cfm"><b>${esc(e.n)}</b><small>${sub}</small></span><span class="cfa" style="color:${e.a>0?(e.k==='inv'?'var(--biz)':'var(--priv)'):'var(--tx)'}">${e.a>0?'+':'−'}${kr(Math.abs(e.a))}</span></button>`;
@@ -157,30 +157,30 @@ function cfRender(){
   const inn=ev.filter(e=>e.a>0).reduce((s,e)=>s+e.a,0),out=-ev.filter(e=>e.a<0).reduce((s,e)=>s+e.a,0);
   const left=-ev.filter(e=>e.a<0&&e.d>=t).reduce((s,e)=>s+e.a,0),fixM=sumOf(S[biz?'bizFixed':'fixed']);
   const up=ev.filter(e=>e.d>=t),done=ev.filter(e=>e.d<t).reverse(),est=ev.some(e=>e.est);
-  cf.netLbl=cf.p==='p'?'Left until payday':`Net ${r.net}`;cf.net=net;
+  cf.netLbl=cf.p==='p'?$t('Left until payday'):$t('Net {0}',r.net);cf.net=net;
   o.classList.toggle('biz',biz);o.classList.toggle('priv',!biz);
   o.innerHTML=`<div class="cfin">
-    <div class="gvh"><div><h2>Cash flow</h2><small>${biz?'Business account':'Personal finances'}</small></div><button class="gback" data-c="close">${CHEV}Back</button></div>
-    <div class="seg2 cfsd" role="tablist"><button data-c="side" data-s="priv" class="${biz?'':'on'}" role="tab" aria-selected="${!biz}">Private</button><button data-c="side" data-s="biz" class="${biz?'on':''}" role="tab" aria-selected="${biz}">Business</button></div>
+    <div class="gvh"><div><h2>Cash flow</h2><small>${biz?$t('Business account'):$t('Personal finances')}</small></div><button class="gback" data-c="close">${CHEV}${$t('Back')}</button></div>
+    <div class="seg2 cfsd" role="tablist"><button data-c="side" data-s="priv" class="${biz?'':'on'}" role="tab" aria-selected="${!biz}">${$t('Private')}</button><button data-c="side" data-s="biz" class="${biz?'on':''}" role="tab" aria-selected="${biz}">${$t('Business')}</button></div>
     <section class="cfc">
       <div class="cfhd"><div class="cfl" id="cfl">${cf.netLbl}</div><div class="cfbig" id="cfbig">${sgnH(net)}</div></div>
       <div class="cfch" id="cfch"></div>
-      <div class="cfnav"><button data-c="prev" aria-label="Previous period">${CHEV}</button><div class="cfp"><b>${r.lbl}</b><small>${r.sub}</small></div><button data-c="next" aria-label="Next period" style="transform:scaleX(-1)">${CHEV}</button></div>
+      <div class="cfnav"><button data-c="prev" aria-label="${$t('Previous period')}">${CHEV}</button><div class="cfp"><b>${r.lbl}</b><small>${r.sub}</small></div><button data-c="next" aria-label="${$t('Next period')}" style="transform:scaleX(-1)">${CHEV}</button></div>
       <div class="seg2" role="tablist">${(biz?['w','m','q']:['p','w','m','q']).map(p=>`<button data-c="per" data-p="${p}" class="${cf.p===p?'on':''}" role="tab" aria-selected="${cf.p===p}">${CF_P[p]}</button>`).join('')}</div>
     </section>
     ${biz?stairCard():''}
     <div class="cfg">
-      ${biz?`<button class="cfs wide" data-c="rev"><span style="color:var(--biz)">Revenue ${monthName(t.slice(0,7))}</span><b>${kr(revOf(t.slice(0,7)))}</b><small>Tap to add</small></button>`
-        :`<button class="cfs wide" data-c="salnow"><span style="color:var(--priv)">Latest salary</span><b>${S.salary?kr(S.salary.amount):'Add'}</b><small>${S.salary?'Take-home, '+monthName(S.salary.month):'Take-home'}</small></button>`}
-      <div class="cfs"><span>Income</span><b style="color:${biz?'var(--biz)':'var(--priv)'}">${inn?'+':''}${kr(inn)}</b><small>${biz?'Invoices':est?'Salary as forecast':'Take-home'}</small></div>
-      <div class="cfs"><span>Costs</span><b>${out?'−':''}${kr(out)}</b><small>Fixed, whole period</small></div>
-      <div class="cfs"><span>Still to be paid</span><b>${kr(left)}</b><small>${r.to<t?'Period is over':'From today'}</small></div>
-      <div class="cfs"><span>Fixed per month</span><b>${kr(fixM)}</b><small>${(S[biz?'bizFixed':'fixed']||[]).length} items</small></div>
+      ${biz?`<button class="cfs wide" data-c="rev"><span style="color:var(--biz)">${$t('Revenue {0}',monthName(t.slice(0,7)))}</span><b>${kr(revOf(t.slice(0,7)))}</b><small>${$t('Tap to add')}</small></button>`
+        :`<button class="cfs wide" data-c="salnow"><span style="color:var(--priv)">${$t('Latest salary')}</span><b>${S.salary?kr(S.salary.amount):$t('Add')}</b><small>${S.salary?$t('Take-home, {0}',monthName(S.salary.month)):$t('Take-home')}</small></button>`}
+      <div class="cfs"><span>${$t('Income')}</span><b style="color:${biz?'var(--biz)':'var(--priv)'}">${inn?'+':''}${kr(inn)}</b><small>${biz?$t('Invoices'):est?$t('Salary as forecast'):$t('Take-home')}</small></div>
+      <div class="cfs"><span>${$t('Costs')}</span><b>${out?'−':''}${kr(out)}</b><small>${$t('Fixed, whole period')}</small></div>
+      <div class="cfs"><span>${$t('Still to be paid')}</span><b>${kr(left)}</b><small>${r.to<t?$t('Period is over'):$t('From today')}</small></div>
+      <div class="cfs"><span>${$t('Fixed per month')}</span><b>${kr(fixM)}</b><small>${(S[biz?'bizFixed':'fixed']||[]).length} ${$t('items')}</small></div>
     </div>
-    <div class="cfh"><h3>Upcoming</h3><small>${up.length?up.length:''}</small></div>
-    ${up.length?up.map(e=>cfRow(e,t)).join(''):`<div class="cfe">${r.to<t?'This period has passed.':'Nothing left this period.'}</div>`}
-    ${done.length?`<div class="cfh"><h3>Earlier</h3><small>${done.length}</small></div>${done.map(e=>cfRow(e,t)).join('')}`:''}
-    <div class="cfact">${biz?`<button class="btn" data-c="addinv">New invoice</button>`:''}<button class="btn" data-c="fix">Fixed costs</button></div>
+    <div class="cfh"><h3>${$t('Upcoming')}</h3><small>${up.length?up.length:''}</small></div>
+    ${up.length?up.map(e=>cfRow(e,t)).join(''):`<div class="cfe">${r.to<t?$t('This period has passed.'):$t('Nothing left this period.')}</div>`}
+    ${done.length?`<div class="cfh"><h3>${$t('Earlier')}</h3><small>${done.length}</small></div>${done.map(e=>cfRow(e,t)).join('')}`:''}
+    <div class="cfact">${biz?`<button class="btn" data-c="addinv">${$t('New invoice')}</button>`:''}<button class="btn" data-c="fix">${$t('Fixed costs')}</button></div>
   </div>`;
   const ch=o.querySelector('#cfch'),W=Math.max(240,Math.round(ch.clientWidth)),H=Math.round(clampV(innerHeight*.34,200,340));
   ch.innerHTML=cfChart(v,r.from,{W,H,...CF_BIG,col,ev,p:cf.p,draw:cf.draw,stairs:biz?stairMonth(r.from,r.to):null});
@@ -194,7 +194,7 @@ function cfShow(j){
   g.querySelector('line').setAttribute('x1',x);g.querySelector('line').setAttribute('x2',x);
   const c=g.querySelector('circle');c.setAttribute('cx',x);c.setAttribute('cy',y);
   const k=addDays(s.from,j),d=parseKey(k);
-  l.textContent=(k===today()?'Today, ':'')+DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+  l.textContent=(k===today()?$t('Today')+', ':'')+DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
   big.innerHTML=sgnH(s.v[j]);
 }
 function cfBind(o){
@@ -210,7 +210,7 @@ function cfBind(o){
     else if(c==='salnow')salarySheet(null,false);
     else if(c==='inv')invSheet(b.dataset.id);
     else if(c==='sal')salarySheet(b.dataset.m,false);
-    else if(c==='salx')toast(`Your salary is added when it arrives, on the ${ordn(PD())}`);
+    else if(c==='salx')toast($t('Your salary is added when it arrives, on the {0}',ordn(PD())));
   });
   let on=null;
   const at=e=>{const s=ui.cfS,ch=o.querySelector('#cfch');if(!s||!ch)return;const r=ch.getBoundingClientRect(),x=(e.clientX-r.left)*(s.W/r.width);
@@ -222,33 +222,33 @@ function cfBind(o){
 }
 function invSheet(id){
   const v=id?(S.invoices||[]).find(x=>x.id===id):null;
-  sheet(`<h3>${v?'Invoice':'New invoice'}</h3><p>The day the money lands in the business account.</p>
-    <div class="fld"><span>Client or name</span><input id="ivn" value="${v?esc(v.n):''}" placeholder="e.g. Acme Inc" autocomplete="off" enterkeyhint="next"></div>
-    <div class="fld"><span>Amount</span><input id="iva" inputmode="numeric" value="${v?v.a:''}" placeholder="${CS()}" enterkeyhint="next"></div>
-    <div class="fld"><span>Date</span><input id="ivd" type="date" value="${v?v.d:today()}"></div>
-    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:var(--biz)">${v?'Save':'Add'}</button></div>
-    ${v?'<button class="danger" data-x="del">Delete invoice</button>':''}`,
+  sheet(`<h3>${v?$t('Invoice'):$t('New invoice')}</h3><p>${$t('The day the money lands in the business account.')}</p>
+    <div class="fld"><span>${$t('Client or name')}</span><input id="ivn" value="${v?esc(v.n):''}" placeholder="${$t('e.g. Acme Inc')}" autocomplete="off" enterkeyhint="next"></div>
+    <div class="fld"><span>${$t('Amount')}</span><input id="iva" inputmode="numeric" value="${v?v.a:''}" placeholder="${CS()}" enterkeyhint="next"></div>
+    <div class="fld"><span>${$t('Date')}</span><input id="ivd" type="date" value="${v?v.d:today()}"></div>
+    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--biz)">${v?$t('Save'):$t('Add')}</button></div>
+    ${v?'<button class="danger" data-x="del">'+$t('Delete invoice')+'</button>':''}`,
   o=>{
     const a=o.querySelector('#iva');
     o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{const n=o.querySelector('#ivn').value.trim()||'Faktura',am=num(a.value),d=o.querySelector('#ivd').value;
-      if(!am||!/^\d{4}-\d\d-\d\d$/.test(d)){toast(!am?'Enter an amount':'Pick a date');return}
+    o.querySelector('[data-x=ok]').onclick=()=>{const n=o.querySelector('#ivn').value.trim()||$t('Invoice'),am=num(a.value),d=o.querySelector('#ivd').value;
+      if(!am||!/^\d{4}-\d\d-\d\d$/.test(d)){toast(!am?$t('Enter an amount'):$t('Pick a date'));return}
       S.invoices=S.invoices||[];
       if(v)Object.assign(v,{n,a:am,d});else S.invoices.push({id:newId(),n,a:am,d});
-      save();o.remove();if(ui.cf)ui.cf.draw=true;render();toast(v?'Invoice updated':'Invoice added')};
+      save();o.remove();if(ui.cf)ui.cf.draw=true;render();toast(v?$t('Invoice updated'):$t('Invoice added'))};
     if(v)o.querySelector('[data-x=del]').onclick=()=>{const i=S.invoices.indexOf(v);S.invoices.splice(i,1);save();o.remove();render();
-      showUndo('Invoice deleted',()=>{S.invoices.splice(Math.min(i,S.invoices.length),0,v);save();render()})};
+      showUndo($t('Invoice deleted'),()=>{S.invoices.splice(Math.min(i,S.invoices.length),0,v);save();render()})};
     if(!v)o.querySelector('#ivn').focus();
   });
 }
 function costSheet(side){
   const biz=(side||ui.cost)==='biz',key=biz?'bizFixed':'fixed',color=biz?'var(--biz)':'var(--priv)';
   let rows=S[key].length?S[key].map(f=>({...f})):[{n:'',a:'',d:''}];
-  const draw=o=>{o.querySelector('#fl').innerHTML=rows.map((f,i)=>`<div class="fx fx3"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${biz?'e.g. Shopify':'e.g. Rent'}" aria-label="Name"><input data-fa="${i}" inputmode="numeric" value="${f.a}" placeholder="${CS()}" aria-label="Amount"><input data-fd="${i}" inputmode="numeric" value="${f.d||''}" placeholder="Day" aria-label="Day of month"><button data-rm="${i}" aria-label="Remove row">${ico('x',18)}</button></div>`).join('')};
-  sheet(`<h3>Fixed costs, ${biz?'business':'private'}</h3><p>Name, amount and the day of the month it is paid. If a month is shorter, the last day counts.</p>
+  const draw=o=>{o.querySelector('#fl').innerHTML=rows.map((f,i)=>`<div class="fx fx3"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${biz?$t('e.g. Shopify'):$t('e.g. Rent')}" aria-label="${$t('Name')}"><input data-fa="${i}" inputmode="numeric" value="${f.a}" placeholder="${CS()}" aria-label="${$t('Amount')}"><input data-fd="${i}" inputmode="numeric" value="${f.d||''}" placeholder="${$t('Day')}" aria-label="${$t('Day of month')}"><button data-rm="${i}" aria-label="${$t('Remove row')}">${ico('x',18)}</button></div>`).join('')};
+  sheet(`<h3>${$t(biz?'Fixed costs, business':'Fixed costs, private')}</h3><p>${$t('Name, amount and the day of the month it is paid. If a month is shorter, the last day counts.')}</p>
     <div id="fl" class="fld"></div>
-    <div class="acts"><button class="btn" data-x="add">Add row</button></div>
-    <div class="acts"><button class="btn" data-x="no">Cancel</button><button class="btn fill" data-x="ok" style="background:${color}">Save costs</button></div>`,
+    <div class="acts"><button class="btn" data-x="add">${$t('Add row')}</button></div>
+    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:${color}">${$t('Save costs')}</button></div>`,
   o=>{
     draw(o);
     o.addEventListener('input',e=>{const el=e.target;if(el.dataset.fn!==undefined)rows[+el.dataset.fn].n=el.value;if(el.dataset.fa!==undefined)rows[+el.dataset.fa].a=el.value;if(el.dataset.fd!==undefined)rows[+el.dataset.fd].d=el.value});

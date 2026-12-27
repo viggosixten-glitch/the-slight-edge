@@ -17,17 +17,117 @@ test('ny användare: introt startar och går att stega igenom utan fel',async()=
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
-test('dagens frågor: alla fyra besvaras och dagen räknas som besvarad',async()=>{
-  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
-  await p.evaluate(()=>openQ());await p.waitForSelector('#qo .qstage input');
-  for(const [i,v] of ['Ett','Två','Tre'].entries())await p.fill(`#qo .qstage input[data-i="${i}"]`,v);
-  for(let s=0;s<4;s++){
-    if(s>0){await p.waitForSelector('#qo .qstage textarea');await p.locator('#qo .qstage textarea').last().fill('Svar '+s)}
-    await p.waitForFunction(()=>!document.querySelector('#qo .qnext').disabled);
-    await p.click('#qo .qnext');await p.waitForTimeout(500);
-  }
-  assert.equal(await p.evaluate(()=>answered(today())),true);
-  assert.deepEqual(await p.evaluate(()=>day(today()).a.top3),['Ett','Två','Tre']);
+test('dagens frågor: tomt fält utan förslag, dra solen till när, klart. Två till går att hoppa över. Går att välja ur To-do, backa och stänga, och why visas i bilden (v3.26)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;delete u.why;u.days=u.days||{};const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.days[y]={h:[],q:true};u.days[y].a={top3:['x','',''],why:'Mitt varför',disc:'',self:''};
+  const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  assert.equal(await p.evaluate(()=>S.why),'Mitt varför','förra dagens why följer med');
+  assert.match(await p.textContent('.hero .hwhy'),/Mitt varför/);
+  /* Ringen och glaset växer ihop: glasets kant ligger alltid under ringens linje, och bilden bakom byts aldrig ut */
+  const gap=await p.evaluate(()=>new Promise(R=>{openQ();const L=[];const f=()=>{const r=document.querySelector('.qring path'),g=document.querySelector('#qo .qbg');if(!r)return R(L);
+    const a=r.getBoundingClientRect(),b=g.getBoundingClientRect();L.push(Math.max(...['left','top','right','bottom'].map(k=>Math.abs(a[k]-b[k]))));requestAnimationFrame(f)};f()}));
+  assert.ok(gap.length>5&&Math.max(...gap)<=3,`glasets kant under ringen, som mest ${Math.max(...gap)} px från ytterkanten`);
+  await p.waitForSelector('#qo .qstage input');
+  /* Stäng: öppnas inte av sig själv igen idag */
+  await p.click('#qo [data-q=off]');await p.waitForTimeout(700);
+  assert.equal(await p.$('#qo'),null);assert.equal(await p.evaluate(()=>S.qOff===today()&&!answered(today())),true);
+  await p.click('#app [data-act=openq]');await p.waitForSelector('#qo .qstage input');
+  assert.equal(await p.locator('#qo [data-qr]').count(),0,'inga förslag på första skärmen');
+  assert.equal(await p.locator('#qo .qnext').isVisible(),false,'Next syns först när man skrivit');
+  await p.fill('#qo input[data-i="0"]','Ett');assert.equal(await p.locator('#qo .qls').isVisible(),false);
+  await p.click('#qo .qnext');await p.waitForFunction(()=>/When/.test(document.querySelector('#qo h2').textContent));
+  assert.equal(await p.textContent('#qo .qth'),'Ett');
+  await p.click('#qo .qbk');await p.waitForSelector('#qo input');assert.equal(await p.inputValue('#qo input'),'Ett');
+  await p.fill('#qo input','');
+  await p.click('#qo .qls');await p.waitForSelector('#qo [data-qr]');await p.click('#qo .qbk');await p.waitForSelector('#qo input');await p.click('#qo .qls');await p.waitForSelector('#qo [data-qr]');
+  const t=await p.textContent('#qo [data-qr]:nth-child(2)'),n=await p.evaluate(()=>S.rem.length);
+  await p.click('#qo [data-qr]:nth-child(2)');await p.waitForSelector('#qo .qth');
+  /* When? är en sol: dra den till kvällen. Himlen följer med och texten byter. */
+  await p.waitForTimeout(700);await p.evaluate(()=>scrollTo(0,0));const bx=await p.locator('#qo .spad').boundingBox();
+  await p.mouse.move(bx.x+bx.width*.6,bx.y+60);await p.mouse.down();await p.mouse.move(bx.x+bx.width*.97,bx.y+90,{steps:6});await p.mouse.up();
+  await p.waitForFunction(()=>document.querySelector('#qo .snm').textContent==='Evening'&&+document.querySelector('.qsky .sky .sk5').style.opacity>.9,null,{timeout:5000});
+  await p.click('#qo .qnext');
+  /* Två till efter solen: tomma fält, inget krävs. Tomt = Skip, något skrivet = Next */
+  await p.waitForFunction(()=>/Two more things/.test(document.querySelector('#qo h2').textContent));
+  assert.equal(await p.locator('#qo input').count(),2);assert.equal(await p.textContent('#qo .qnext'),'Skip');
+  await p.click('#qo .qnext');await p.waitForFunction(()=>/Why are you doing this/.test(document.querySelector('#qo h2').textContent),null,{timeout:4000});
+  await p.waitForTimeout(500);await p.click('#qo .qbk');await p.waitForFunction(()=>document.querySelectorAll('#qo input').length===2);
+  await p.locator('#qo input').nth(1).fill('Extra');assert.equal(await p.textContent('#qo .qnext'),'Next');
+  await p.waitForTimeout(500);await p.click('#qo .qnext');
+  /* Sista frågan: why, med en rad om varför den ställs. Förra svaret går att återanvända. */
+  await p.waitForFunction(()=>/Why are you doing this/.test(document.querySelector('#qo h2').textContent));assert.match(await p.textContent('#qo .qwx'),/easier to do/);assert.equal(await p.inputValue('#qo input'),'');
+  assert.equal(await p.locator('#qo [data-q=same]').isVisible(),true);assert.equal(await p.locator('#qo .qnext').isVisible(),false);
+  await p.fill('#qo input','Nytt varför');await p.click('#qo .qnext');
+  /* Ramen går tillbaka till den lilla regnbågsringen: glaset ligger kvar och checken ritas på det */
+  await p.waitForSelector('#qo .qdone.go .qck');assert.equal(await p.evaluate(()=>{const g=document.querySelector('#qo .qbg');return g.offsetWidth>100&&g.offsetWidth<200&&/blur/.test(getComputedStyle(g).backdropFilter)&&!document.querySelector('.qck circle')}),true,'frostad cirkel');
+  await p.waitForFunction(()=>!document.querySelector('#qo'),null,{timeout:8000});assert.match(await p.textContent('.hero .hwhy'),/Nytt varför/);
+  const r=await p.evaluate(()=>({q:answered(today()),t:S.rem[0].t,w:S.rem[0].w,n:S.rem.length,why:day(today()).a.why,row:document.querySelector('#app .swipe .due.when').textContent}));
+  assert.equal(await p.evaluate(()=>document.querySelectorAll('.samb,.qsky,.qring,#app .hero.tall').length),0,'himlen och ringen städas bort');
+  assert.deepEqual(r,{q:true,t,w:'Evening',n:n+1,why:'Nytt varför',row:'Evening'});
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('habits: tryck bockar av, men för att ta bort måste man hålla in rutan, på alla sorter (v3.26)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();const t=today();PR.sugOff=true;PR.list=[{id:'hd',t:'Read',kind:'main',freq:'d',per:1,gym:false,c:'edgeviolet',start:addDays(t,-20)},{id:'hw',t:'Run',kind:'main',freq:'w',per:3,gym:false,c:'mint',start:addDays(t,-20)},{id:'hg',t:'Gym',kind:'main',freq:'w',per:4,gym:true,c:'cyan',start:addDays(t,-20)}];PRD={};G.sess={};renderPr();goPage(1)});await p.waitForTimeout(1600);
+  for(const id of ['hd','hw','hg']){
+    const n=()=>p.evaluate(id=>cnt(PR.list.find(x=>x.id===id),today()),id),cell=async()=>{const x=await p.evaluate(id=>{const r=document.querySelector(`#pr .prr[data-pid="${id}"] .pc[data-k="${today()}"]`).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},id);return x};
+    let c=await cell();await p.mouse.click(...c);await p.waitForTimeout(700);assert.equal(await n(),1,id+' avbockad');
+    if(id!=='hw'){c=await cell();await p.mouse.click(...c);await p.waitForTimeout(300);assert.equal(await n(),1,id+' ligger kvar efter ett tryck')}
+    c=await cell();await p.mouse.move(...c);await p.mouse.down();await p.waitForTimeout(550);await p.mouse.up();await p.waitForTimeout(300);assert.equal(await n(),0,id+' borttagen med håll in')}
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('habits: redigera en habit när exemplen syns: inget annat ligger kvar bakom, och allt är tillbaka efteråt (v3.26)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();PR.sugOff=false;PRD={};G.sess={};PR.list=[{id:'hg',t:'Gym',kind:'main',freq:'w',per:4,gym:true,c:'cyan',start:today()}];renderPr();goPage(1)});await p.waitForTimeout(900);
+  assert.equal(await p.locator('#pr .psug').count(),1,'exemplen syns');assert.equal(await p.locator('#pr .ehint').count(),1);
+  await p.evaluate(()=>prEdit('hg'));await p.waitForTimeout(2300);
+  /* Allt i #pr utom redigeringen är osynligt, och redigeringens delar håller sig inom sin egen bredd utan att nå färgerna */
+  const r=await p.evaluate(()=>{const f=document.querySelector('.prform'),b=f.getBoundingClientRect(),c=Math.min(...[...document.querySelectorAll('.pcs')].map(x=>x.getBoundingClientRect().left));
+    return{vis:[...document.querySelectorAll('#pr>*:not(.pov)')].map(x=>getComputedStyle(x).opacity),w:[...f.querySelectorAll('#prt,.seg2,#prw,#prex,.acts')].map(x=>Math.abs(x.getBoundingClientRect().width-b.width)<1),seg:[...f.querySelectorAll('.seg2 button')].every(x=>{const q=x.getBoundingClientRect(),g=x.parentElement.getBoundingClientRect();return x.scrollWidth<=x.clientWidth&&q.left>=g.left+1&&q.right<=g.right-1}),free:b.right<=c}});
+  assert.deepEqual(r,{vis:['0'],w:[true,true,true,true,true],seg:true,free:true});
+  await p.fill('#prt','Lift');await p.click('.prform [data-x=ok]');await p.waitForFunction(()=>!document.querySelector('.pov'),null,{timeout:6000});await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(()=>[getComputedStyle(document.querySelector('#pr>.pwrap')).opacity,document.querySelector('#pr .prn').textContent,document.querySelectorAll('#pr .psug').length]),['1','Lift',1]);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('edge: utan bild står "Add a photo" under pluset och krockar aldrig med why eller citatet (v3.26)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;await p.setViewportSize({width:375,height:667});
+  const r=await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();IMGS.length=0;HIDX=null;const bad=[];
+    for(const w of [null,'I want to be free and strong enough to take care of the people that I love the most']){if(w)S.why=w;else delete S.why;render();
+      const h=document.querySelector('.hero'),b=h.querySelector('.hbig'),q=h.querySelector('.hero-q'),t=h.querySelector('.hwhy');
+      for(const [x,y] of Q){q.firstElementChild.textContent='“'+x+'”';q.lastElementChild.textContent=y;hbigPos();const B=b.getBoundingClientRect(),T=t.getBoundingClientRect(),C=q.getBoundingClientRect();if(B.top<T.bottom-1||B.bottom>C.top+1)bad.push([x,Math.round(C.top-T.bottom),Math.round(B.height)])}}
+    return{txt:document.querySelector('.hbig').textContent,n:Q.length,bad}});
+  assert.equal(r.txt,'Add a photo');assert.ok(r.n>20);assert.deepEqual(r.bad,[]);
+  /* Ett tryck på texten öppnar bildväljaren direkt, och när bilden är vald försvinner pluset */
+  const png=Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=80;c.getContext('2d').fillRect(0,0,80,80);return c.toDataURL('image/png').split(',')[1]}),'base64');
+  const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:4000}),p.click('.hbig span')]);await fc.setFiles({name:'a.png',mimeType:'image/png',buffer:png});
+  await p.waitForSelector('.hero:not(.noimg)>img',{state:'attached',timeout:6000});assert.equal(await p.locator('.hbig').count(),0);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('edge: kortet ligger kvar bakom frågorna utan egen bild, och stora pluset finns bara när listan inte är tom (v3.26)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;u.rem=[];const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();render()});
+  assert.deepEqual(await p.evaluate(()=>[document.querySelectorAll('#remh .rbtn').length,document.querySelectorAll('.tdnil .gplus').length]),[0,1]);
+  const L=await p.evaluate(async()=>{const h=document.querySelector('.hero'),L=[];let on=1;const f=()=>{L.push(+getComputedStyle(h,'::after').opacity);if(on)requestAnimationFrame(f)};const w=t=>new Promise(R=>setTimeout(R,t));openQ();f();await w(1300);closeQ();await w(1300);on=0;return Math.min(...L)});
+  assert.equal(L,1,'kortet tonas aldrig bort');
+  await p.click('.tdnil');await p.waitForTimeout(500);assert.ok(await p.evaluate(()=>!!document.querySelector('.sheet input,.inl input,input:focus')),'raden öppnar ny to-do');
+  await p.evaluate(()=>{S.rem=[{id:'z',t:'A'}];S.doneLog={z:today()};render()});assert.equal(await p.locator('#remh .rbtn').count(),1,'pluset finns även när allt är avklarat');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('bilder: går att lägga till fler, även när databasen stängts och en bild är trasig. Bilden ligger still bakom frågorna (v3.26)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();render();
+    window.mk=c=>new Promise(R=>{const x=document.createElement('canvas');x.width=2400;x.height=3200;const g=x.getContext('2d');g.fillStyle=c;g.fillRect(0,0,2400,3200);x.toBlob(b=>R(new File([b],'a.jpg',{type:'image/jpeg'})),'image/jpeg')})});
+  const r=await p.evaluate(async()=>{const o=[];o.push(await imgAdd([await mk('red')]));(await IDB).close();o.push(await imgAdd([await mk('blue')]));o.push(await imgAdd([new File(['x'],'b.heic'),await mk('green')]));o.push(IMGS.length,(await kvGet(IMGK)).length);
+    const im=new Image();im.src=IMGS[0].d;await im.decode();o.push(im.naturalHeight);return o});
+  assert.deepEqual(r,[1,1,1,3,3,2000]);
+  /* Samma <img>, samma mått och samma läge i bilden genom hela vägen in, omritning och ut */
+  const q=await p.evaluate(async()=>{S.qOff=null;delete S.days[today()];render();const im=document.querySelector('.hero>img'),L=new Set();let on=1;const f=()=>{const e=document.querySelector('.hero>img');L.add([e===im,e.offsetTop,e.offsetHeight].join());if(on)requestAnimationFrame(f)};f();
+    const w=t=>new Promise(R=>setTimeout(R,t));openQ();await w(500);render();await w(900);const d=day(today());d.a.top3=['x','',''];d.a.when='Lunch';d.a.why='y';finishQ();await w(3200);on=0;return{L:[...L],q:!!document.getElementById('qo'),rest:document.querySelectorAll('.qfly,.qring').length}});
+  assert.equal(q.L.length,1,'bilden rörde sig: '+q.L.join(' | '));assert.match(q.L[0],/^true,0,/);assert.equal(q.q,false);assert.equal(q.rest,0);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
@@ -67,7 +167,8 @@ test('offlinestart: appen startar från service workern utan nät',async()=>{
   await p.waitForFunction(async()=>(await caches.keys()).length>0);
   await ctx.setOffline(true);await p.reload();
   await p.waitForFunction(()=>typeof loaded!=='undefined'&&loaded===true,null,{timeout:15000});
-  assert.ok(await p.evaluate(()=>document.querySelector('#app').children.length>0||!!document.querySelector('.ob,#ob')));
+  /* loaded blir sant strax före första ritningen */
+  await p.waitForFunction(()=>document.querySelector('#app').children.length>0||!!document.querySelector('.ob,#ob'),null,{timeout:5000});
   assert.deepEqual(errs,[]);await ctx.close();
 });
 
@@ -86,6 +187,16 @@ test('habits: ofyllda dagar är bara kontur i habitens färg, inget orange (v3.1
     return cells.map(c=>{const s=getComputedStyle(c);return {bg:s.backgroundImage+s.backgroundColor,mask:s.maskImage||s.webkitMaskImage||''}})});
   assert.ok(r.length>=3,'missade dagar finns');
   for(const c of r){assert.ok(!/255, 91, 74/.test(c.bg),'inget orange');assert.ok(/gradient/.test(c.mask),'kontur (mask)')}
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('habits: datumen överst står rakt över rutorna, även söndagarna (v3.26)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  const r=await p.evaluate(()=>{const t=today();PR.list.push({id:'hx',t:'Read',kind:'main',freq:'d',per:1,gym:false,c:'edgeviolet',start:addDays(t,-20)});renderPr();goPage(1);
+    const x=e=>{const r=e.getBoundingClientRect();return Math.round(r.left+r.width/2)};
+    return {h:[...document.querySelectorAll('.prh .wkd')].map(x),c:[...document.querySelectorAll('.prr[data-pid=hx] .pc')].map(x),sun:document.querySelectorAll('.prh .wkd.sun').length}});
+  assert.equal(r.h.length,9);assert.ok(r.sun>=1);assert.equal(r.c.length,9);
+  r.h.forEach((v,i)=>assert.ok(Math.abs(v-r.c[i])<=1,`kolumn ${i}: ${v} mot ${r.c[i]}`));
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
@@ -229,11 +340,13 @@ test('pull-ups: händer som dras speglat, tryck byter grepp, håll in vilar hand
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
-test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, PB glider upp',async()=>{
+test('v3.15: färgmoln per sida, habits-prickar väljer fokus, klar rad lyser grönt, PB glider upp',async()=>{
   const a=await openApp(b,srv.url,{data:user()});const p=a.page;
   await p.evaluate(()=>goPage(3));await p.waitForTimeout(700);
   assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.mesh i:nth-child(4)')).opacity),'1','gymmets blå moln syns');
   assert.equal(await p.evaluate(()=>{goPage(1);return 0}),0);await p.waitForTimeout(700);
+  /* Toningen är klar på 0,7 s i telefonen men inte alltid i molnet: vänta in den, högst 3 s */
+  await p.waitForFunction(()=>[...document.querySelectorAll('.mesh i')].every(i=>getComputedStyle(i).opacity==='0'),null,{timeout:3000}).catch(()=>{});
   assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mesh i')].map(i=>getComputedStyle(i).opacity).join()),'0,0,0,0','Habits har ingen bakgrund');
   await p.evaluate(()=>goPage(3));await p.waitForTimeout(500);
   await p.evaluate(()=>{const t=today();['Read','Run'].forEach((n,j)=>PR.list.push({id:'h'+j,t:n,kind:'main',freq:'d',per:1,gym:false,c:PCOL[j*4][0],start:addDays(t,-20)}));
@@ -248,8 +361,8 @@ test('v3.15: färgmoln per sida, habits-prickar väljer fokus, ingen grön rad, 
   assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#pr .prr .pc')].some(c=>c.getAnimations().length>0)),false,'inget blinkar');
   await p.evaluate(()=>prToggle('h1'));
   assert.ok(await p.evaluate(()=>{const k=today();return [...document.querySelectorAll(`#pr .prr:not([data-pid="h1"]) .pc[data-k="${k}"]`)].some(c=>c.getAnimations().length>0)}),'vågen går åt båda hållen i kolumnen');
-  await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(()=>{const r=document.querySelector('#pr .prr[data-pid="h1"]');return getComputedStyle(r,'::before').opacity}),'0','ingen grön rad');
+  await p.waitForTimeout(1100);
+  assert.deepEqual(await p.evaluate(()=>['h1','h0'].map(i=>getComputedStyle(document.querySelector(`#pr .prr[data-pid="${i}"]`),'::before').opacity)),['1','0'],'grönt ljus på den klara raden (v3.18)');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
@@ -301,5 +414,109 @@ test('v3.15.6: gymfigurens fyllning kommer in osynlig och suddig och blir skarp,
   await p.waitForTimeout(1700);
   assert.equal(await p.evaluate(()=>document.querySelectorAll('#gym .figblur').length),0,'kopian tas bort');
   assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('#gym svg.fig .zb')).opacity),'1','fyllningen är skarp och synlig');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+/* Byter språk som användaren gör: Settings → Language → språket. Appen startar om */
+async function pickLang(p,l){
+  await p.evaluate(()=>{const q=document.getElementById('qo');if(q)q.remove();settingsSheet()});await p.click('.smenu [data-sm="lang"]');
+  await p.waitForSelector(`[data-lang="${l}"]`);await p.waitForTimeout(500);
+  await Promise.all([p.waitForNavigation(),p.click(`[data-lang="${l}"]`)]);
+  await p.waitForFunction(()=>typeof loaded!=='undefined'&&loaded===true&&document.querySelector('#app .tth'));
+}
+test('språk: engelska som standard, svenska i hela appen, sidnamnen alltid engelska, egen text orörd (v3.17)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.waitForSelector('#app .tth');
+  assert.equal(await p.evaluate(()=>document.documentElement.lang),'en');
+  assert.match(await p.textContent('#app .tth'),/To-do/);
+  /* En egen regel och en ändrad förvald ruta ska överleva bytet */
+  await p.evaluate(()=>{PB.list.find(w=>w.id==='wfoc').n='Deep focus';PB.list.find(w=>w.id==='wcalm').r.push({id:'mine',i:'late',t:'Go to bed',u:2});pbsave()});
+  await p.evaluate(()=>langSheet());assert.equal(await p.locator('[data-lang] .flag svg').count(),2,'en flagga per språk');await p.click('.curl ~ .acts [data-x=no]');await p.waitForTimeout(400);
+  await pickLang(p,'sv');
+  const r=await p.evaluate(()=>({lang:document.documentElement.lang,s:S.lang,todo:document.querySelector('#app .tth').textContent,date:document.querySelector('#app .hero-top').textContent,
+    rem:S.rem.map(x=>x.t),pills:[...document.querySelectorAll('.pager button')].map(x=>x.getAttribute('aria-label')),
+    calm:PB.list.find(w=>w.id==='wcalm'),foc:PB.list.find(w=>w.id==='wfoc'),dec:dec(2.5),ord:[1,2,3,11,12,21,22].map(ordn)}));
+  assert.equal(r.lang,'sv');assert.equal(r.s,'sv');assert.match(r.todo,/Att göra/);assert.match(r.date,/dag \d+ [a-z]/);
+  assert.deepEqual(r.rem,['Test 1','Test 2','Test 3']);
+  assert.deepEqual(r.pills,['Playbook','Habits','My Edge','Gym']);
+  assert.equal(r.calm.n,'Lugn');assert.equal(r.calm.r[0].i,'stressad');assert.equal(r.calm.r[1].t,'Go to bed');
+  assert.equal(r.foc.n,'Deep focus','ändrad ruta översätts inte');
+  assert.equal(r.dec,'2,5');assert.deepEqual(r.ord,['1:a','2:a','3:e','11:e','12:e','21:a','22:a']);
+  await pickLang(p,'en');
+  assert.match(await p.textContent('#app .tth'),/To-do/);
+  assert.equal(await p.evaluate(()=>PB.list.find(w=>w.id==='wcalm').n),'Calm');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('språk: import byter inte språk, och valet överlever att localStorage rensas (v3.17)',async()=>{
+  const a=await openApp(b,srv.url,{data:user()});const p=a.page;
+  await p.waitForSelector('#app .tth');await pickLang(p,'sv');
+  await p.evaluate(async()=>{const d=clone(backupOf());d.lang='en';d.pb.list.find(w=>w.id==='wcalm').n='Calm';await applyBackup(d);await flush();await flushPB()});
+  assert.deepEqual(await p.evaluate(()=>[S.lang,LANG,PB.list.find(w=>w.id==='wcalm').n]),['sv','sv','Lugn']);
+  /* iOS kan rensa localStorage men behålla IndexedDB */
+  await p.evaluate(()=>{for(const k of Object.keys(localStorage))localStorage.removeItem(k)});
+  await p.reload();
+  await p.waitForFunction(()=>typeof loaded!=='undefined'&&loaded===true&&LANG==='sv',null,{timeout:15000});
+  assert.equal(await p.evaluate(()=>S.lang),'sv');
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('ringen: tre delar, habits räknas från Habits-sidan och ringen stängs när allt är klart (v3.18)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  await p.evaluate(()=>{S.qOff=today();const q=document.getElementById('qo');if(q)q.remove();render()});
+  assert.equal(await p.locator('#ring .rgap').count(),3,'ringen har alltid tre block, även utan habits');
+  await p.evaluate(()=>{['a','b','c'].forEach(i=>PR.list.push({id:i,t:i,kind:'main',freq:'d',per:4,gym:false,c:'mint',start:today()}));goPage(1)});await p.waitForTimeout(700);
+  await p.evaluate(()=>prToggle('a'));
+  await p.evaluate(()=>goPage(2));await p.waitForTimeout(1500);
+  assert.equal(await p.locator('#ring .rgap').count(),3,'tre block med tre gluggar');
+  assert.equal(await p.evaluate(()=>document.querySelector('#ring .rh').style.strokeDasharray.split(/[ ,]+/)[0].slice(0,5)),'0.333');
+  /* Tryck på en ring som inte är full: delarnas namn syns ett par sekunder */
+  await p.click('#ring .rback');await p.waitForFunction(()=>getComputedStyle(document.querySelector('#ring .rlab')).opacity==='1');
+  assert.deepEqual(await p.locator('#ring .rlab textPath').allTextContents(),['To-do list','Habits','Today’s questions']);
+  await p.waitForFunction(()=>getComputedStyle(document.querySelector('#ring .rlab')).opacity==='0',null,{timeout:6000});
+  assert.equal(await p.textContent('#ring .eff'),'+0.1%');
+  /* Allt klart utom habits: ringen får inte bli full (v3.24) */
+  assert.deepEqual(await p.evaluate(()=>[ringAll({q:1,r:1,h:0}),ringAll({q:1,r:1,h:2/3}),ringAll({q:1,r:1,h:1})]),[false,false,true]);
+  await p.evaluate(()=>{prToggle('b');prToggle('c');S.rem.forEach(r=>S.doneLog[r.id]=today());day(today()).q=true;render()});await p.waitForTimeout(900);
+  assert.equal(await p.evaluate(()=>dayFactor(today())),1.01);
+  assert.equal(await p.locator('#ring .rgap.on').count()===3||await p.locator('.pctmode').count()===1,true,'gluggarna fylls när allt är klart');
+  assert.equal(await p.evaluate(()=>document.querySelector('#ring .rfull')?.classList.contains('on')??!!document.querySelector('.pctmode')),true);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('playbook: läge → en sak att göra → "Did it help?", två chanser, egen regel, regel blir habit, timern överlever omstart (v3.19)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;const w=t=>p.waitForTimeout(t);
+  await p.waitForFunction(()=>!document.getElementById('pl'),null,{timeout:8000});
+  await p.evaluate(()=>{S.qOff=today();const q=document.getElementById('qo');if(q)q.remove();goPage(0)});await w(800);
+  await p.click('#pbg [data-wid=wcalm]');await w(900);
+  await p.click('#pbg .pbgo');await w(500);assert.ok(await p.$('.pbbr'),'andningen startar');
+  await p.click('[data-pbx=end]');await w(400);await p.click('[data-pbx=yes]');await w(500);
+  assert.equal(await p.evaluate(()=>pbW('wcalm').r[0].u),1);
+  await p.click('[data-pbx=habit]');await w(200);
+  assert.deepEqual(await p.evaluate(()=>{const h=PR.list.at(-1);return [h.t,h.freq,isChk(h,today())]}),['Breathe 5 min','d',true],'gjord idag = habiten är avbockad');
+  /* Två chanser: första "Not really" sänker regeln, andra tar bort den */
+  const chip=id=>`.pbch [data-rid=${id}]`,ord=()=>p.$$eval('.pbch button',x=>x.map(b=>b.dataset.rid)),o0=await ord();
+  for(const kvar of [true,false]){await p.click(chip('rcalm2'));await w(500);await p.click('#pbg .pbgo');await w(400);await p.click('[data-pbx=nope]');await w(500);
+    assert.equal(!!(await p.$(chip('rcalm2'))),kvar)}
+  await p.click(chip('rcalm3'));await w(500);await p.click('#pbg .pbgo');await w(400);await p.click('[data-pbx=yes]');await w(500);
+  assert.deepEqual(await ord(),o0.filter(x=>x!=='rcalm2'),'lägena byter aldrig plats');
+  /* Egen regel, ändra, ta bort och ångra */
+  await p.click('#pbg .pbplus');await w(500);await p.fill('#pbg .pbii','sen');await p.fill('#pbg .pbti','Ring och säg till');await p.keyboard.press('Enter');await w(500);
+  assert.equal(await p.textContent('#pbg .pbm p'),'Ring och säg till');assert.equal(await p.textContent('.pbch [aria-pressed=true]'),'sen');
+  await p.click('[data-pbx=edr]');await w(500);await p.fill('#pbg .pbti','Ring direkt');await p.click('[data-pbx=okr]');await w(500);assert.equal(await p.textContent('#pbg .pbm p'),'Ring direkt');
+  await p.click('[data-pbx=edr]');await w(500);await p.click('[data-pbx=delr]');await w(500);assert.equal(await p.evaluate(()=>pbW('wcalm').r.some(r=>r.i==='sen')),false);
+  /* Det som hjälpt samlas längst ner, och en rad öppnar rätt regel */
+  assert.deepEqual(await p.$$eval('#pbwk [data-rid]',x=>x.map(b=>b.dataset.rid)),['rcalm','rcalm3']);
+  await p.evaluate(()=>pbClose());await w(800);
+  /* Wind down skriver till Tomorrow */
+  await p.evaluate(()=>pbOpenW('wwd'));await w(800);await p.evaluate(()=>pbGo());await w(400);
+  await p.fill('.pbti2','Ring banken');await p.keyboard.press('Enter');await p.fill('.pbti2','Träna');await p.evaluate(()=>pbClose());await w(800);
+  assert.deepEqual(await p.evaluate(()=>S.tom.map(x=>x.t+(x.d===addDays(today(),1)))),['Ring bankentrue','Tränatrue'],'halvskrivet sparas när rutan stängs');
+  /* Fokustimern */
+  await p.evaluate(()=>pbOpenW('wfoc'));await w(800);await p.evaluate(()=>pbGo());await w(300);await p.evaluate(async()=>{pbClose();await flush();await flushPB()});
+  await p.reload();await p.waitForFunction(()=>typeof loaded!=='undefined'&&loaded===true);
+  assert.ok(await p.evaluate(()=>PB.run&&PB.run.e-Date.now()>24*60000),'tiden räknas från sluttiden');
+  assert.match(await p.evaluate(()=>{renderPb();return document.querySelector('#pbg .pbtl').textContent}),/^2[45]:\d\d$/);
+  await p.evaluate(()=>{PB.run.e=Date.now()-1000;goPage(0);pbOpenW('wfoc')});await w(900);assert.ok(await p.$('.pbask'),'klar tid ger frågan');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });

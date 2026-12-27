@@ -18,7 +18,6 @@ const obIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platfor
 /* I iOS-appen (NATIVE) är Edge redan installerad: ingen hemskärmsskärm */
 const obStand=()=>!!(NATIVE||navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
 const obBusy=()=>!!(obQ('.bso,.cm,.gchoice')||(typeof prEd!=='undefined'&&prEd));
-const obVotes=()=>((PB&&PB.list)||[]).reduce((s,w)=>s+(w.r||[]).reduce((a,r)=>a+(r.u||0),0),0);
 const obRow=()=>obQ(`#app .swipe[data-id="${OB&&OB.g.nid}"]:not(.tom)>.habit`)||obQ('#app .swipe:not(.tom)>.habit:not(.done)')||obQ('#app .swipe:not(.tom)>.habit');
 const obCell=()=>OB&&OB.g.pid?obQ(`#pgin .prr[data-pid="${OB.g.pid}"] .pc[data-k="${today()}"]`):null;
 const obAni=(el,k,o)=>{if(!el||RM()||!el.animate)return null;try{return el.animate(k,o)}catch(e){return null}};
@@ -49,16 +48,11 @@ document.addEventListener('pointerdown',e=>{if(OBT.size&&!(e.target.closest&&e.t
 
 /* ---------- Dagens frågor: varför, med siffra där forskningen har en ---------- */
 const OB_Q={
-  top3:{k:'Question 1 of 4 · why',t:'A plan makes it happen',stat:['32 %','71 %','finished a task without a plan, and with a plan for when and where'],
-    p:'Decide in advance what will get done today, and ideally when. Your three go straight into To-do.',src:'Gollwitzer & Brandstätter (1997), Journal of Personality and Social Psychology',ex:['Work out before lunch','Send the quote','Study chapter 4']},
-  why:{k:'Question 2 of 4 · why',t:'A why keeps you going',p:'A purpose makes the boring parts easier to stick with. Students with a clear why kept at a boring task longer and dropped out of school less often.',src:'Yeager et al. (2014), Journal of Personality and Social Psychology',ex:['To become who I want to be a year from now.']},
-  disc:{k:'Question 3 of 4 · why',t:'Think of the regret first',p:'The question is Jim Rohn\'s. Research backs the idea: the more regret people expect to feel if they skip something, the more often they do it.',src:'Brewer et al. (2016), meta-analysis of 81 studies, Health Psychology',ex:['The gym, even though I\'m tired.']},
-  self:{k:'Question 4 of 4 · why',t:'Specific beats do your best',p:'Also Jim Rohn. Decades of research show that a specific goal achieves more than "do your best". Answer with something you actually do today.',src:'Locke & Latham (2002), American Psychologist',ex:['Read 10 pages before bed.']}
+  top3:{k:$t('Question 1 of 2 · why'),t:$t('One thing first'),p:$t('Pick the one thing that makes the day worth it. Write it, or choose from To-do. It goes to the top of the list.'),ex:$t('Send the quote')},
+  when:{k:$t('Question 2 of 2 · why'),t:$t('A plan makes it happen'),stat:['32 %','71 %',$t('finished a task without a plan, and with a plan for when and where')],
+    p:$t('Decide when, and it gets done far more often.'),src:'Gollwitzer & Brandstätter (1997), Journal of Personality and Social Psychology'}
 };
-function obTypeEx(step){
-  const x=OB_Q[QS[step].k];if(!x)return;let d=450;
-  [...document.querySelectorAll('#qo .qstage input,#qo .qstage textarea')].forEach((el,i)=>{const ex=x.ex[i];if(!ex)return;obType(el,ex,d);d+=ex.length*42+350});
-}
+function obTypeEx(){const x=OB_Q[qQ().k];if(x&&x.ex)obType(document.querySelector('#qo .qstage input'),x.ex,450)}
 
 /* ---------- Stegen ----------
    fs: helskärm · cur: sidans rubrik i mitten som dras upp · sel: hål runt det man ska se eller trycka på
@@ -69,65 +63,66 @@ const obFixN=()=>(S.fixed||[]).length+(S.bizFixed||[]).length;
 const obRules=()=>((PB&&PB.list)||[]).reduce((s,w)=>s+(w.r||[]).length,0);
 const OB_STEPS=[
  {fs:'welcome'},{fs:'epik'},{fs:'curve'},{fs:'twice'},{fs:'pages'},
- {sec:'edge',cur:'My Edge',t:'This is where you take your edge',p:'Every day you answer the questions and check off your three things. Here you also see your journey and your finances.'},
- {sec:'edge',sel:'#app .hero',t:'What drives you',p:'Something you dream of is shown here, with today\'s quote. A trip, something you want, the person you want to become. Tap + to add your own photos. You change them later under Photos in Settings.',btn:1,
+ {sec:'edge',cur:'My Edge',t:$t('This is where you take your edge'),p:$t('Every day you answer the questions and check off your three things. Here you also see your journey and your finances.')},
+ {sec:'edge',sel:'#app .hero',t:$t('What drives you'),p:$t('Something you dream of is shown here, with today\'s quote. A trip, something you want, the person you want to become. Tap + to add your own photos. You change them later under Photos in Settings.'),btn:1,
    init:f=>{f.n=imgList().length},wait:f=>imgList().length>f.n},
- {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:'Today\'s questions',p:'',init:()=>{const q=obQ('#qo');if(!q||(typeof qs!=='undefined'&&qs&&qs.t!==today()))openQ()},wait:()=>!obQ('#qo')},
- {sec:'edge',sel:'#ring',t:()=>answered(today())?'Half of today\'s edge':'The ring',
-   p:()=>`Your answers ${answered(today())?'filled':'fill'} the left half of the ring: +0.5 %. Three things done fill the right half and give the full 1 %. Nothing at all: −1 %. Do the most important one first, and the day is won even if the rest falls apart.`,next:1},
- {sec:'edge',sel:()=>obQ('#app .swipe:not(.tom)>.habit:not(.done)'),t:'Check off',p:'Your three things are in To-do. Tap one when it\'s done.',skip:()=>!obQ('#app .swipe:not(.tom)>.habit:not(.done)'),init:f=>{f.d=doneCount(today())},wait:f=>doneCount(today())>f.d},
- {sec:'edge',sel:'#remh .rbtn',t:'Add',p:'Something new comes up during the day? Tap +.',init:f=>{f.n=S.rem.length},wait:f=>{if(S.rem.length>f.n){OB.g.nid=S.rem[0].id;return true}}},
- {sec:'edge',sel:obRow,t:'Hold to edit',p:'Keep your finger down until the white line has gone all the way around. That\'s how you edit things all over the app.',skip:()=>!obRow(),init:f=>{f.cm=0},watch:f=>{if(obQ('.cm'))f.cm=1},wait:f=>f.cm&&!obQ('.cm')},
- {sec:'edge',sel:()=>{const r=obRow();return r&&r.parentNode},t:'Swipe to delete',p:'Drag the row to the left and tap Delete.',skip:()=>!obRow(),init:f=>{f.n=S.rem.length},wait:f=>S.rem.length<f.n},
- {sec:'edge',sel:'.bubw .bub button',t:'Undo',p:'Changed your mind? Tap Undo before it disappears. It works everywhere you delete something.',pad:5,skip:()=>!obQ('.bubw .bub button'),wait:()=>!obQ('.bubw .bub button')},
- {sec:'edge',sel:'#app .tomh',t:'Tomorrow',p:'Write tomorrow\'s things in the evening with +. At 04:00 they move into the day\'s three. In a sleep study, people who wrote a to-do list before bed fell asleep about nine minutes faster.',src:'Scullin et al. (2018), Journal of Experimental Psychology: General',next:1},
- {sec:'edge',sel:'#jcard',t:'Your journey',p:'Your curve. The dashed line is 1 % a day. Red light under the curve marks missed days. Drag across the curve to see a day, tap to open it.',next:1},
- {sec:'edge',sel:'#cost .full',t:'Finances',p:'Salary and fixed costs in one line, so you see what\'s left. Tap to open.',wait:()=>!!obQ('#cfv:not([data-closing])')},
- {sec:'edge',sel:'#cfv [data-c="fix"]',t:'Fixed costs',p:'Rent, phone, gym. Add them once and they are deducted every month. Optional, but then the line is right.',skip:()=>!obQ('#cfv'),
-   init:f=>{f.n=obFixN()},watch:f=>{const r=obQ('.bso #fl .fx');if(r&&!f.ty){f.ty=1;const [a,b,c]=r.querySelectorAll('input');obType(a,'Rent',350);obType(b,'8500',800);obType(c,'27',1250)}if(!obQ('.bso #fl'))f.ty=0},
+ {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:$t('Today\'s questions'),p:'',init:()=>{const q=obQ('#qo');if(!q||(typeof qs!=='undefined'&&qs&&qs.t!==today()))openQ()},wait:()=>!obQ('#qo')},
+ {sec:'edge',sel:'#app .hwhy',block:1,t:$t('Your why'),p:$t('A purpose makes the boring parts easier to stick with. Students with a clear why kept at a boring task longer and dropped out of school less often.')+' '+$t('Tap here whenever you want to change it.'),src:'Yeager et al. (2014), Journal of Personality and Social Psychology',next:1,skip:()=>!obQ('#app .hwhy')},
+ {sec:'edge',sel:'#ring',t:$t('The ring'),
+   p:$t('Questions, to-dos and habits fill a third each. The habits part is full after three habits. All three give the full 1 %. Nothing at all: −1 %. Tap the ring to see what each part is.'),next:1},
+ {sec:'edge',sel:()=>obQ('#app .swipe:not(.tom)>.habit:not(.done)'),t:$t('Check off'),p:$t('What you chose is in To-do. Tap it when it\'s done.'),skip:()=>!obQ('#app .swipe:not(.tom)>.habit:not(.done)'),init:f=>{f.d=doneCount(today())},wait:f=>doneCount(today())>f.d},
+ {sec:'edge',sel:'#app [data-act=addrem]',t:$t('Add'),p:$t('Something new comes up during the day? Tap +.'),init:f=>{f.n=S.rem.length},wait:f=>{if(S.rem.length>f.n){OB.g.nid=S.rem[0].id;return true}}},
+ {sec:'edge',sel:obRow,t:$t('Hold to edit'),p:$t('Keep your finger down until the white line has gone all the way around. That\'s how you edit things all over the app.'),skip:()=>!obRow(),init:f=>{f.cm=0},watch:f=>{if(obQ('.cm'))f.cm=1},wait:f=>f.cm&&!obQ('.cm')},
+ {sec:'edge',sel:()=>{const r=obRow();return r&&r.parentNode},t:$t('Swipe to delete'),p:$t('Drag the row to the left and tap Delete.'),skip:()=>!obRow(),init:f=>{f.n=S.rem.length},wait:f=>S.rem.length<f.n},
+ {sec:'edge',sel:'.bubw .bub button',t:$t('Undo'),p:$t('Changed your mind? Tap Undo before it disappears. It works everywhere you delete something.'),pad:5,skip:()=>!obQ('.bubw .bub button'),wait:()=>!obQ('.bubw .bub button')},
+ {sec:'edge',sel:'#app .tomh',t:$t('Tomorrow'),p:$t('Write tomorrow\'s things in the evening with +. At 04:00 they move into the day\'s three. In a sleep study, people who wrote a to-do list before bed fell asleep about nine minutes faster.'),src:'Scullin et al. (2018), Journal of Experimental Psychology: General',next:1},
+ {sec:'edge',sel:'#jcard',t:$t('Your journey'),p:$t('Your curve. The dashed line is 1 % a day. Red light under the curve marks missed days. Drag across the curve to see a day, tap to open it.'),next:1},
+ {sec:'edge',sel:'#cost .full',t:$t('Finances'),p:$t('Salary and fixed costs in one line, so you see what\'s left. Tap to open.'),wait:()=>!!obQ('#cfv:not([data-closing])')},
+ {sec:'edge',sel:'#cfv [data-c="fix"]',t:$t('Fixed costs'),p:$t('Rent, phone, gym. Add them once and they are deducted every month. Optional, but then the line is right.'),skip:()=>!obQ('#cfv'),
+   init:f=>{f.n=obFixN()},watch:f=>{const r=obQ('.bso #fl .fx');if(r&&!f.ty){f.ty=1;const [a,b,c]=r.querySelectorAll('input');obType(a,$t('Rent'),350);obType(b,'8500',800);obType(c,'27',1250)}if(!obQ('.bso #fl'))f.ty=0},
    wait:f=>obFixN()>f.n&&!obQ('.bso')},
- {sec:'edge',sel:'#cfv .cfsd',t:'Do you run a business?',p:'Switch to Business here. Then you follow revenue, invoices and your business goals.',next:1,skip:()=>!obQ('#cfv .cfsd')},
- {sec:'edge',sel:'#cfv .gback',t:'Back',p:'Tap Back.',skip:()=>!obQ('#cfv'),wait:()=>!obQ('#cfv')},
- {sec:'edge',sel:'.pager [data-page="3"]',page:3,t:'Switch page',p:'The pills at the top switch pages. Tap the glowing blue one, Gym.',wait:()=>ui.page===3},
- {sec:'gym',cur:'Gym',t:'Your body is the menu',p:'You tap instead of typing. What you trained in the last seven days glows, the crown is your personal bests and the scale is your weight.'},
- {sec:'gym',sel:'#gym svg.fig',t:'Tap a muscle',p:'Any one. Each muscle group has its own exercises.',pad:4,wait:()=>!!obQ('#gv')||!!ui.bwc},
- {sec:'gym',sel:'#gv [data-g="addex"]',t:'Your exercises',p:'Add exercises here. You scroll to set weight and reps, and when the first set reaches 8 reps the app suggests a heavier weight.',next:1,skip:()=>!obQ('#gv [data-g="addex"]')},
- {sec:'gym',sel:'#gv .gback',t:'Back',p:'Tap Back.',skip:()=>!obQ('#gv'),wait:()=>!obQ('#gv')},
- {sec:'gym',sel:'#gym [data-part="vikt"]',t:'The scale',p:'Tap the scale to log your weight.',allow:'.cam',pause:()=>obBusy()||!!obQ('#gv')||(!!ui.bwc&&!!ui.bwc.closing),
-   sub:{when:()=>!!ui.bwc&&!ui.bwc.closing,sel:'.cam .bwzone',t:'Your weight',p:'Scroll to set your weight. Tap Done at the top left when you\'re finished.'},
+ {sec:'edge',sel:'#cfv .cfsd',t:$t('Do you run a business?'),p:$t('Switch to Business here. Then you follow revenue, invoices and your business goals.'),next:1,skip:()=>!obQ('#cfv .cfsd')},
+ {sec:'edge',sel:'#cfv .gback',t:$t('Back'),p:$t('Tap Back.'),skip:()=>!obQ('#cfv'),wait:()=>!obQ('#cfv')},
+ {sec:'edge',sel:'.pager [data-page="3"]',page:3,t:$t('Switch page'),p:$t('The pills at the top switch pages. Tap the glowing blue one, Gym.'),wait:()=>ui.page===3},
+ {sec:'gym',cur:'Gym',t:$t('Your body is the menu'),p:$t('You tap instead of typing. What you trained in the last seven days glows, the crown is your personal bests and the scale is your weight.')},
+ {sec:'gym',sel:'#gym svg.fig',t:$t('Tap a muscle'),p:$t('Any one. Each muscle group has its own exercises.'),pad:4,wait:()=>!!obQ('#gv')||!!ui.bwc},
+ {sec:'gym',sel:'#gv [data-g="addex"]',t:$t('Your exercises'),p:$t('Add exercises here. You scroll to set weight and reps, and when the first set reaches 8 reps the app suggests a heavier weight.'),next:1,skip:()=>!obQ('#gv [data-g="addex"]')},
+ {sec:'gym',sel:'#gv .gback',t:$t('Back'),p:$t('Tap Back.'),skip:()=>!obQ('#gv'),wait:()=>!obQ('#gv')},
+ {sec:'gym',sel:'#gym [data-part="vikt"]',t:$t('The scale'),p:$t('Tap the scale to log your weight.'),allow:'.cam',pause:()=>obBusy()||!!obQ('#gv')||(!!ui.bwc&&!!ui.bwc.closing),
+   sub:{when:()=>!!ui.bwc&&!ui.bwc.closing,sel:'.cam .bwzone',t:$t('Your weight'),p:$t('Scroll to set your weight. Tap Done at the top left when you\'re finished.')},
    watch:f=>{if(ui.bwc)f.op=1},wait:f=>!!f.op&&!ui.bwc&&(G.bw||{})[today()]!=null},
- {sec:'gym',sel:'.cam .camx,#gv .gback',t:'Saved',p:'Tap the button at the top left to go back.',skip:()=>!ui.bwc&&!obQ('#gv'),wait:()=>!ui.bwc&&!obQ('#gv')},
- {sec:'gym',sel:'#gym .gdt.td',block:1,pad:6,t:'Today\'s workout',p:'The dot furthest to the right at the top is today. Tap it when you\'ve trained: it turns blue, the workout is logged and Gym in Habits is filled in.',next:1,skip:()=>!obQ('#gym .gdt.td')},
- {sec:'gym',sel:'.pager [data-page="1"]',page:1,t:'Habits',p:'Tap the glowing purple pill.',wait:()=>ui.page===1},
- {sec:'pr',cur:'Habits',t:'One row per habit',p:'Every day, hours or times a week. The row turns green when the day\'s or the week\'s goal is done.'},
- {sec:'pr',sel:'#pgin .prr[data-pid="pgym"]',t:'Gym is already here',p:'It fills in by itself when you log a workout. The goal is 4 workouts a week, and you change it by holding the row.',next:1,skip:()=>!obQ('#pgin .prr[data-pid="pgym"]')},
- {sec:'pr',sel:'#pr .padd',t:'Your first habit',p:'Tap +.',pause:()=>!!obQ('.bso,.cm,.gchoice'),
-   sub:{when:()=>typeof prEd!=='undefined'&&!!prEd&&!!obQ('#pr .ped'),sel:'#pr .ped',t:'Four kinds of habits',
-     p:'<b>Every day:</b> one box per day. <b>Hours:</b> time toward a weekly goal. <b>Times:</b> number of times a week, like three runs. <b>Experiment:</b> try the habit for 14 days before you decide.',
-     enter:()=>obType(obQ('#prt'),'Read 10 pages',500)},
+ {sec:'gym',sel:'.cam .camx,#gv .gback',t:$t('Saved'),p:$t('Tap the button at the top left to go back.'),skip:()=>!ui.bwc&&!obQ('#gv'),wait:()=>!ui.bwc&&!obQ('#gv')},
+ {sec:'gym',sel:'#gym .gdt.td',block:1,pad:6,t:$t('Today\'s workout'),p:$t('The dot furthest to the right at the top is today. Tap it when you\'ve trained: it turns blue, the workout is logged and Gym in Habits is filled in.'),next:1,skip:()=>!obQ('#gym .gdt.td')},
+ {sec:'gym',sel:'.pager [data-page="1"]',page:1,t:'Habits',p:$t('Tap the glowing purple pill.'),wait:()=>ui.page===1},
+ {sec:'pr',cur:'Habits',t:$t('One row per habit'),p:$t('Every day, hours or times a week. The row turns green when the day\'s or the week\'s goal is done.')},
+ {sec:'pr',sel:'#pgin .prr[data-pid="pgym"]',t:$t('Gym is already here'),p:$t('It fills in by itself when you log a workout. The goal is 4 workouts a week, and you change it by holding the row.'),next:1,skip:()=>!obQ('#pgin .prr[data-pid="pgym"]')},
+ {sec:'pr',sel:'#pr .padd',t:$t('Your first habit'),p:$t('Tap +.'),pause:()=>!!obQ('.bso,.cm,.gchoice'),
+   sub:{when:()=>typeof prEd!=='undefined'&&!!prEd&&!!obQ('#pr .prform'),sel:'#pr .prform',t:$t('Four kinds of habits'),
+     p:$t('<b>Every day:</b> one box per day. <b>Hours:</b> time toward a weekly goal. <b>Times:</b> number of times a week, like three runs. <b>Experiment:</b> try the habit for 14 days before you decide.'),
+     enter:()=>obType(obQ('#prt'),$t('Read 10 pages'),500)},
    init:f=>{f.ids=PR.list.map(p=>p.id)},wait:f=>{const p=PR.list.find(x=>!f.ids.includes(x.id));if(p&&!prEd){OB.g.pid=p.id;return true}}},
- {sec:'pr',sel:obCell,t:'Check off today',p:'Tap today\'s box when it\'s done.',skip:()=>!obCell(),wait:()=>{const p=PR.list.find(x=>x.id===OB.g.pid);return !!p&&(isChk(p,today())||cnt(p,today())>0)}},
- {sec:'pr',sel:'.pager [data-page="0"]',page:0,t:'Playbook',p:'Tap the last glowing pill.',wait:()=>ui.page===0},
- {sec:'pb',cur:'Playbook',t:'Rules that get you there',p:'States you want to reach, like calm, focus and energy. Each widget collects rules: if this happens, do this.'},
- {sec:'pb',sel:'#pbg .pbw:not(.big)',t:'Open a widget',p:'Tap a state you want to reach.',wait:()=>!!pbOpen&&!!obQ('#pbg .pbw.big .pbrc')},
- {sec:'pb',sel:'#pbg .pbw.big .pbru .pbrc',t:'Like what works',p:'Tap a rule when it has worked for you, and the best ones rise to the top. If–then plans help people reach their goals; across 94 tests the effect was medium to large.',src:'Gollwitzer & Sheeran (2006), Advances in Experimental Social Psychology',
-   skip:()=>!obQ('#pbg .pbw.big .pbru .pbrc'),init:f=>{f.v=obVotes()},wait:f=>obVotes()>f.v},
- {sec:'pb',sel:'#pbg .pbw.big .pbplus',t:'Add your own',p:'The rules are just examples. Add your own with +, for example: if unmotivated, give it 5 minutes and then choose whether to keep going. Once started, people often want to continue: we tend to resume an interrupted task when we get the chance.',src:'Ghibellini & Meier (2025), meta-analysis, Humanities and Social Sciences Communications',skip:()=>!pbOpen,
-   sub:{when:()=>!!obQ('#pbg .pbw.big .pbnew'),sel:'#pbg .pbw.big',t:'Your own rule',
-     p:'First when it happens, then what you do. Tap return to save.',
-     enter:()=>{const n=obQ('#pbg .pbw.big .pbnew');if(!n)return;const w=n.querySelector('.pbifw'),b=n.querySelector('.pbifc');if(w&&w.hidden){w.hidden=false;if(b)b.hidden=true}
-       obType(n.querySelector('.pbii'),'unmotivated',450);obType(n.querySelector('.pbti'),'Give it 5 minutes, then choose whether to keep going',450+11*42+400)}},
+ {sec:'pr',sel:obCell,t:$t('Check off today'),p:$t('Tap today\'s box when it\'s done.'),skip:()=>!obCell(),wait:()=>{const p=PR.list.find(x=>x.id===OB.g.pid);return !!p&&(isChk(p,today())||cnt(p,today())>0)}},
+ {sec:'pr',sel:'.pager [data-page="0"]',page:0,t:'Playbook',p:$t('Tap the last glowing pill.'),wait:()=>ui.page===0},
+ {sec:'pb',cur:'Playbook',t:$t('What to do when it is hard'),p:$t('Stressed, tired or stuck? Pick what you need, and Playbook gives you one thing to do. What suits this time of day is at the top.')},
+ {sec:'pb',sel:'#pbg .pbw:not(.big)',t:$t('Open a widget'),p:$t('Tap what you need right now.'),wait:()=>!!pbOpen&&!!obQ('#pbg .pbw.big .pbch')},
+ {sec:'pb',sel:'#pbg .pbw.big .pbgo',block:1,t:$t('One thing to do now'),p:$t('Pick how it is, then do what it says. Edge asks if it helped, and what works for you is shown first. If–then plans help people reach their goals; across 94 tests the effect was medium to large.'),src:'Gollwitzer & Sheeran (2006), Advances in Experimental Social Psychology',
+   next:1,skip:()=>!obQ('#pbg .pbw.big .pbgo')},
+ {sec:'pb',sel:'#pbg .pbw.big .pbplus',t:$t('Add your own'),p:$t('The rules are just examples. Add your own with +, for example: if unmotivated, give it 5 minutes and then choose whether to keep going. Once started, people often want to continue: we tend to resume an interrupted task when we get the chance.'),src:$t('Ghibellini & Meier (2025), meta-analysis, Humanities and Social Sciences Communications'),skip:()=>!pbOpen,
+   sub:{when:()=>!!obQ('#pbg .pbw.big .pbnew'),sel:'#pbg .pbw.big',t:$t('Your own rule'),
+     p:$t('First when it happens, then what you do. Tap return to save.'),
+     enter:()=>{const n=obQ('#pbg .pbw.big .pbnew');if(!n)return;
+       obType(n.querySelector('.pbii'),$t('unmotivated'),450);obType(n.querySelector('.pbti'),$t('Give it 5 minutes, then choose whether to keep going'),450+11*42+400)}},
    init:f=>{f.n=obRules()},wait:f=>obRules()>f.n&&!obQ('#pbg .pbw.big .pbnew')},
- {sec:'pb',sel:'#pbg .pbw.big .pbbn',t:'Close',p:'Tap the name to close the widget.',skip:()=>!pbOpen,wait:()=>!pbOpen},
+ {sec:'pb',sel:'#pbg .pbw.big .pbbn',t:$t('Close'),p:$t('Tap the name to close the widget.'),skip:()=>!pbOpen,wait:()=>!pbOpen},
  {fs:'data'},{fs:'end'}
 ];
 
 /* ---------- Helskärmar ---------- */
 const OB_FS={
-  install:{s:'intro',t:'Put Edge on your Home Screen',p:'Tap Share in Safari, then Add to Home Screen. Open Edge from there, and everything is saved in the app.',b:'Continue in the browser anyway',
+  install:{s:'intro',t:$t('Put Edge on your Home Screen'),p:$t('Tap Share in Safari, then Add to Home Screen. Open Edge from there, and everything is saved in the app.'),b:$t('Continue in the browser anyway'),
     scene:()=>`<div class="obph"><div class="home">${'<i></i>'.repeat(4)}<img alt="" src="${(obQ('link[rel="apple-touch-icon"]')||{}).href||''}">${'<i></i>'.repeat(4)}</div>
       <div class="bar"><span>${ico('undo',18)}</span><span class="shr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 14V3M8.5 6.5L12 3l3.5 3.5"/></svg></span><span>${ico('folder',18)}</span></div>
-      <div class="sh"><div>Copy</div><div class="hl">Add to Home Screen <b>＋</b></div><div>Add Bookmark</div></div><i class="tap"></i></div>`,
+      <div class="sh"><div>${$t('Copy')}</div><div class="hl">${$t('Add to Home Screen')} <b>＋</b></div><div>${$t('Add Bookmark')}</div></div><i class="tap"></i></div>`,
     play:o=>{const ph=o.querySelector('.obph');if(!ph)return;const sh=ph.querySelector('.sh'),hm=ph.querySelector('.home'),im=hm.querySelector('img'),tp=ph.querySelector('.tap'),bar=ph.querySelector('.bar'),s=ph.querySelector('.shr');
       if(RM()){hm.style.opacity=1;im.style.transform='none';bar.style.opacity=0;return}
       const loop=()=>{if(!ph.isConnected)return;const r=ph.getBoundingClientRect(),a=s.getBoundingClientRect(),hl=sh.querySelector('.hl');
@@ -140,24 +135,24 @@ const OB_FS={
         hm.animate([{opacity:0},{opacity:1}],{duration:300,delay:3200,fill:'forwards'});
         im.animate([{transform:'scale(0)'},{transform:'scale(1.12)',offset:.7},{transform:'scale(1)'}],{duration:540,delay:3500,easing:'cubic-bezier(.32,.72,0,1)',fill:'forwards'});
         setTimeout(()=>{if(!ph.isConnected)return;[sh,hm,im,bar].forEach(x=>x.getAnimations().forEach(a=>a.cancel()));loop()},6600)};loop()}},
-  welcome:{s:'intro',t:'Welcome to Edge',p:'One place for your whole life. Not to do more, but to get a little better every day.',
+  welcome:{s:'intro',t:$t('Welcome to Edge'),p:$t('One place for your whole life. Not to do more, but to get a little better every day.'),
     scene:()=>`<div class="mk"><b>Edge</b><div class="pills">${PILLS.map((g,i)=>`<i class="${i===2?'m':''}" style="background:${g}"></i>`).join('')}</div></div>`,
     play:o=>{obUp(o.querySelector('.mk b'),120,18);[...o.querySelectorAll('.pills i')].forEach((p,i)=>obAni(p,[{opacity:0,transform:'scaleX(.2)'},{opacity:1,transform:'none'}],{duration:620,delay:480+i*90,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}))}},
-  epik:{s:'intro',t:'Every day is a choice',p:'The Stoic Epictetus held that there will never be a better moment than now. Every day you choose: a little better or a little worse. Standing still doesn\'t exist.',src:'Epictetus, Enchiridion ch. 51 (free translation)',
-    scene:()=>`<div class="quote">“How long will you wait before you demand the best of yourself?”<small>Epictetus, c. AD 125</small></div>`,
+  epik:{s:'intro',t:$t('Every day is a choice'),p:$t('The Stoic Epictetus held that there will never be a better moment than now. Every day you choose: a little better or a little worse. Standing still doesn\'t exist.'),src:$t('Epictetus, Enchiridion ch. 51 (free translation)'),
+    scene:()=>`<div class="quote">${$t('“How long will you wait before you demand the best of yourself?”')}<small>${$t('Epictetus, c. AD 125')}</small></div>`,
     play:o=>{obUp(o.querySelector('.quote'),150,20);obUp(o.querySelector('.quote small'),900,8)}},
-  curve:{s:'intro',t:'1 % a day',p:'Full edge: 1 % better. Half: 0.5 %. Nothing: 1 % worse. After a year, 1 % a day has grown 38 times, 0.5 % six times, and −1 % leaves barely 3 %.',src:'The idea comes from the book The Slight Edge by Jeff Olson.',
+  curve:{s:'intro',t:$t('1 % a day'),p:$t('Full edge: 1 % better. Half: 0.5 %. Nothing: 1 % worse. After a year, 1 % a day has grown 38 times, 0.5 % six times, and −1 % leaves barely 3 %.'),src:$t('The idea comes from the book The Slight Edge by Jeff Olson.'),
     scene:()=>{const W=330,H=250,x0=10,x1=W-74,y1=120,f=[[1.01,'#10D95B','38×',5],[1.005,'#fff','6×',3.5],[.99,'#FF5B4A','0,03×',3.5]];
       const top=Math.pow(1.01,365),Y=v=>v>=1?y1-(v-1)/(top-1)*(y1-12):y1+(1-v)*(H-34-y1);
       const pth=b=>{let d='';for(let i=0;i<=73;i++){const t=i/73,x=x0+(x1-x0)*t;d+=(i?'L':'M')+x.toFixed(1)+' '+Y(Math.pow(b,t*365)).toFixed(1)}return d};
       return `<svg class="cv" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="M${x0} ${y1}H${x1}" stroke="rgba(255,255,255,.4)" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>
         ${f.map(([b,c,l,w],i)=>`<path class="l${i}" d="${pth(b)}" pathLength="1" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><text class="t${i}" x="${x1+10}" y="${Y(Math.pow(b,365))+5}" font-size="15" font-weight="800" fill="${c}">${l}</text>`).join('')}
-        <text x="${x0}" y="${H-6}" font-size="12" font-weight="700" fill="#fff" fill-opacity=".7">Dag 1</text><text class="dn" x="${x1}" y="${H-6}" text-anchor="end" font-size="12" font-weight="700" fill="#fff" fill-opacity=".7">Dag 1</text></svg>`},
+        <text x="${x0}" y="${H-6}" font-size="12" font-weight="700" fill="#fff" fill-opacity=".7">${$t('Day {0}',1)}</text><text class="dn" x="${x1}" y="${H-6}" text-anchor="end" font-size="12" font-weight="700" fill="#fff" fill-opacity=".7">${$t('Day {0}',1)}</text></svg>`},
     play:o=>{const s=o.querySelector('svg');if(!s)return;[0,1,2].forEach(i=>{obDraw(s.querySelector('.l'+i),1700,250+i*150);obUp(s.querySelector('.t'+i),1900+i*150,6)});
-      const dn=s.querySelector('.dn'),t0=performance.now()+250;const f=now=>{if(!dn.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/1700));dn.textContent='Dag '+Math.max(1,Math.round(365*(1-Math.pow(1-k,2))));if(k<1)requestAnimationFrame(f)};RM()?dn.textContent='Dag 365':requestAnimationFrame(f)}},
-  twice:{s:'intro',t:'Never miss twice',p:'One missed day barely matters: in a study of how habits form, a single miss didn\'t change the outcome. Two in a row is the start of a new habit. That\'s why the curve dips on an empty day, so you turn it around tomorrow.',src:'Lally et al. (2010), European Journal of Social Psychology. The rule: James Clear, Atomic Habits.',
-    scene:()=>`<div class="tw"><div><small>En miss</small><div class="dots a">${'ggggggrggggggg'.split('').map(c=>`<i data-c="${c}"></i>`).join('')}</div><em>Tillbaka dagen efter. Ingen skada skedd.</em></div>
-      <div><small>Two in a row</small><div class="dots b">${('ggggggrr'+'r'.repeat(20)).split('').map(c=>`<i data-c="${c}"></i>`).join('')}</div><em class="re">Two becomes three, then four. A new habit has started.</em></div></div>`,
+      const dn=s.querySelector('.dn'),t0=performance.now()+250;const f=now=>{if(!dn.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/1700));dn.textContent=$t('Day {0}',Math.max(1,Math.round(365*(1-Math.pow(1-k,2)))));if(k<1)requestAnimationFrame(f)};RM()?dn.textContent=$t('Day {0}',365):requestAnimationFrame(f)}},
+  twice:{s:'intro',t:$t('Never miss twice'),p:$t('One missed day barely matters: in a study of how habits form, a single miss didn\'t change the outcome. Two in a row is the start of a new habit. That\'s why the curve dips on an empty day, so you turn it around tomorrow.'),src:$t('Lally et al. (2010), European Journal of Social Psychology. The rule: James Clear, Atomic Habits.'),
+    scene:()=>`<div class="tw"><div><small>${$t('One miss')}</small><div class="dots a">${'ggggggrggggggg'.split('').map(c=>`<i data-c="${c}"></i>`).join('')}</div><em>${$t('Back the next day. No harm done.')}</em></div>
+      <div><small>${$t('Two in a row')}</small><div class="dots b">${('ggggggrr'+'r'.repeat(20)).split('').map(c=>`<i data-c="${c}"></i>`).join('')}</div><em class="re">${$t('Two becomes three, then four. A new habit has started.')}</em></div></div>`,
     play:o=>{[...o.querySelectorAll('.tw>div')].forEach((d,i)=>obUp(d,100+i*150));
       const pop=(d,big)=>{d.classList.add(d.dataset.c);obAni(d,[{transform:'scale(.2)'},{transform:`scale(${big?1.45:1.25})`},{transform:'scale(1)'}],{duration:big?420:300})};
       [...o.querySelectorAll('.dots.a i')].forEach((d,i)=>{RM()?d.classList.add(d.dataset.c):obLater(()=>pop(d,d.dataset.c==='r'),450+i*95)});
@@ -167,27 +162,27 @@ const OB_FS={
       B.forEach((d,i)=>{if(RM()){d.classList.add(d.dataset.c);return}const at=t;obLater(()=>pop(d,i===6||i===7),at);t+=i<8?110:Math.max(28,90-i*3)});
       if(!RM())obLater(()=>{eb.style.opacity=1;obUp(eb,0,6);const b=o.querySelector('.dots.b');obAni(b,[{transform:'none'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:260})},t+120);
       else{ea.style.opacity=eb.style.opacity=1}}},
-  pages:{s:'intro',t:'Four pages',p:'The pills at the top switch pages. Only My Edge affects the curve. The rest are tools you use when you need them. Now let\'s go through them for real.',
-    scene:()=>`<div class="pg4">${[[OBC.edge.g,'My Edge','The day, the journey and your finances'],[OBC.gym.g,'Gym','Your body and training'],[OBC.pr.g,'Habits','Your habits every week'],[OBC.pb.g,'Playbook','What gets you in the right state']].map(x=>`<div><i style="background:${x[0]}"></i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}</div>`,
+  pages:{s:'intro',t:$t('Four pages'),p:$t('The pills at the top switch pages. Only My Edge affects the curve. The rest are tools you use when you need them. Now let\'s go through them for real.'),
+    scene:()=>`<div class="pg4">${[[OBC.edge.g,'My Edge',$t('The day, the journey and your finances')],[OBC.gym.g,'Gym',$t('Your body and training')],[OBC.pr.g,'Habits',$t('Your habits every week')],[OBC.pb.g,'Playbook',$t('What gets you in the right state')]].map(x=>`<div><i style="background:${x[0]}"></i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}</div>`,
     play:o=>[...o.querySelectorAll('.pg4>div')].forEach((d,i)=>obUp(d,150+i*110))},
-  data:{s:'end',t:'Your data is yours',p:'Everything is saved on your phone, nothing in the cloud. Export a backup in Settings now and then, and never remove the app from your Home Screen without one. Your photos are included in the backup.',
-    scene:()=>`<div class="dt"><div class="ph"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div><div class="bkp">${ico('up',18)}Export backup</div></div>`,
+  data:{s:'end',t:$t('Your data is yours'),p:$t('Everything is saved on your phone, nothing in the cloud. Export a backup in Settings now and then, and never remove the app from your Home Screen without one. Your photos are included in the backup.'),
+    scene:()=>`<div class="dt"><div class="ph"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div><div class="bkp">${ico('up',18)}${$t('Export backup')}</div></div>`,
     play:o=>{obUp(o.querySelector('.ph'),100);obUp(o.querySelector('.bkp'),400)}},
-  end:{s:'end',t:'You\'re all set',p:'The only thing that counts is today. To see this again, find Walkthrough in Settings.',b:'Start',
-    scene:()=>`<div class="mk"><b>Edge</b><small>1 % every day</small><div class="pills">${PILLS.map((g,i)=>`<i class="${i===2?'m':''}" style="background:${g}"></i>`).join('')}</div></div>`,
+  end:{s:'end',t:$t('You\'re all set'),p:$t('The only thing that counts is today. To see this again, find Walkthrough in Settings.'),b:$t('Start'),
+    scene:()=>`<div class="mk"><b>Edge</b><small>${$t('1 % every day')}</small><div class="pills">${PILLS.map((g,i)=>`<i class="${i===2?'m':''}" style="background:${g}"></i>`).join('')}</div></div>`,
     play:o=>{[...o.querySelectorAll('.pills i')].forEach((p,i)=>obAni(p,[{transform:`translateX(${(i-1.5)*40}px) scaleX(.4)`,opacity:0},{transform:'none',opacity:1}],{duration:700,delay:120+i*70,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}));obUp(o.querySelector('.mk b'),500);obUp(o.querySelector('.mk small'),660)}}
 };
 
 /* ---------- Motor ---------- */
 const SECN={edge:'My Edge',gym:'Gym',pr:'Habits',pb:'Playbook'};
 const obT=v=>typeof v==='function'?v():v;
-function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div');o.id='wk';o.setAttribute('role','dialog');o.setAttribute('aria-label','Walkthrough');
+function obRoot(){let o=obQ('#wk');if(o)return o;o=document.createElement('div');o.id='wk';o.setAttribute('role','dialog');o.setAttribute('aria-label',$t('Walkthrough'));
   o.innerHTML=`<div class="wkbg">${OB_SECS.map(s=>`<div class="wkl pbmesh pbgrain" data-s="${s}" style="--m0:${OBC[s].m0};--m1:${OBC[s].m1};--m2:${OBC[s].m2};--m3:${OBC[s].m3}"></div>`).join('')}</div>
     <div class="wksc"></div><svg class="wkdim" aria-hidden="true"><path fill-rule="evenodd"/></svg><div class="wkring"></div><div class="wkblk"></div>
-    <div class="wkp"><div class="wkt"><button class="wkall" aria-label="End the guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="bk" aria-label="Back" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">Skip</button></div>
-      <div class="wkc"></div><div class="wkb"><button class="go">Continue</button></div>
-      <div class="wkcf" hidden role="alertdialog" aria-label="End the guide?"><b>End the guide?</b><p>You can start it again under Walkthrough in Settings.</p><div class="wkcfb"><button class="wkcf-no">Keep going</button><button class="wkcf-yes">End guide</button></div></div></div><div class="wksafe"></div>
-    <div class="wkpill"><button class="wkx" aria-label="Avsluta guiden"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="wkpo" aria-label="Show the guide again"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button></div>`;
+    <div class="wkp"><div class="wkt"><button class="wkall" aria-label="${$t('End the guide')}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="bk" aria-label="${$t('Back')}" hidden>${ico('back',20)}</button><div class="wkpr">${OB_SECS.map(s=>`<i style="flex:${OB_STEPS.filter(x=>obSec(x)===s).length};--g:${OBC[s].g}"><b></b></i>`).join('')}</div><button class="wkskip">${$t('Skip')}</button></div>
+      <div class="wkc"></div><div class="wkb"><button class="go">${$t('Continue')}</button></div>
+      <div class="wkcf" hidden role="alertdialog" aria-label="${$t('End the guide?')}"><b>${$t('End the guide?')}</b><p>${$t('You can start it again under Walkthrough in Settings.')}</p><div class="wkcfb"><button class="wkcf-no">${$t('Keep going')}</button><button class="wkcf-yes">${$t('End guide')}</button></div></div></div><div class="wksafe"></div>
+    <div class="wkpill"><button class="wkx" aria-label="${$t('End the guide')}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="wkpo" aria-label="${$t('Show the guide again')}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><i></i><span></span></button></div>`;
   document.body.appendChild(o);
   o.querySelector('.wkskip').onclick=()=>obSkip();
   /* Det röda krysset till vänster avslutar hela guiden, men först efter en bekräftelse */
@@ -223,7 +218,7 @@ function obSkip(){
   if(!OB)return;vib(6);obTypeStop();const st=OB.st;
   if(OB.fsKey==='install'){obGo(0);return}
   if(!st)return;if(st.fs){st.fs==='end'?obEnd():obNext();return}
-  if(st.q&&obQ('#qo')&&typeof qs!=='undefined'&&qs){if(qs.step<QS.length-1){qs.step++;qDraw(1)}else closeQ();return}
+  if(st.q&&obQ('#qo')&&typeof qs!=='undefined'&&qs){if(qs.step<qs.list.length-1){qs.step++;qDraw(1)}else closeQ();return}
   document.querySelectorAll('.bso,.cm').forEach(x=>x.remove());
   if(obQ('.gchoice'))closeChoice(true);
   if(typeof prEd!=='undefined'&&prEd)prEd.close(prEd.id);
@@ -274,7 +269,7 @@ function obQCmp(){const o=obRoot(),pn=o.querySelector('.wkp'),box=o.querySelecto
   n.style.bottom='auto';const full=n.offsetHeight;n.style.bottom='';const chrome=pn.offsetHeight-box.offsetHeight;
   if(full+chrome+6>innerHeight-h.offsetHeight-34){n.classList.add('cmp');n.dataset.c='1';obFit()}}
 addEventListener('resize',()=>{if(OB)obFit()});
-function obButtons({go,hide}){const o=obRoot(),g=o.querySelector('.go');g.textContent=go||'Continue';g.style.display=hide?'none':'';obFit()}
+function obButtons({go,hide}){const o=obRoot(),g=o.querySelector('.go');g.textContent=go||$t('Continue');g.style.display=hide?'none':'';obFit()}
 function obShowFs(key,dir){
   const o=obRoot(),d=OB_FS[key];OB.fsKey=key;if(key==='install'){OB.st={fs:'install'};}
   o.classList.add('fs');o.classList.remove('app','hole','paused','min','cur');o.querySelector('.wkp').classList.remove('top');
@@ -283,7 +278,7 @@ function obShowFs(key,dir){
   sc.innerHTML=d.scene();stage.appendChild(sc);
   old.forEach(x=>{const a=obAni(x,[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-36*(dir||1)}px)`}],{duration:280,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});if(a)a.onfinish=()=>x.remove();else x.remove()});
   obAni(sc,[{opacity:0,transform:`translateX(${40*(dir||1)}px)`},{opacity:1,transform:'none'}],{duration:520,delay:120,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'});
-  obButtons({go:d.b||'Continue'});obPanel({s:d.s,k:d.k,t:d.t,p:d.p,src:d.src},dir);
+  obButtons({go:d.b||$t('Continue')});obPanel({s:d.s,k:d.k,t:d.t,p:d.p,src:d.src},dir);
   try{d.play&&d.play(sc)}catch(e){}
 }
 /* Sidans rubrik i mitten på sidans färg, som efter 1,5 s dras upp och visar sidan */
@@ -309,14 +304,14 @@ function obShowApp(st,dir){
   const stage=o.querySelector('.wksc');[...stage.children].forEach(x=>{const a=obAni(x,[{opacity:1},{opacity:0}],{duration:260,fill:'forwards'});if(a)a.onfinish=()=>x.remove();else x.remove()});
   const C={s:st.sec,k:SECN[st.sec],t:obT(st.t),p:obT(st.p),src:st.src};OB.pc=C;
   if(st.cur)obCurtain(st);else if(!OB.min&&ui.page!==PG[st.sec])goPage(PG[st.sec]);
-  o.querySelector('.wkpill span').textContent='Guiden: '+C.t;o.querySelector('.wkpill i').style.background=(OBC[st.sec]||OBC.edge).g;
+  o.querySelector('.wkpill span').textContent=$t('Guide: {0}',C.t);o.querySelector('.wkpill i').style.background=(OBC[st.sec]||OBC.edge).g;
   obAppButtons();obPanel(C,dir);
   if(st.glint)obLater(()=>o.querySelector('.wkskip').classList.add('glint'),1000);
   OB.raf=requestAnimationFrame(obTick);
 }
 function obAppButtons(){const st=OB.st;if(!st||st.fs)return;
   if(OB.subOn||OB.ex||(st.q&&obQ('#qo'))){obButtons({hide:true});return}
-  obButtons(st.next||st.btn||!st.wait?{go:'Continue'}:{hide:true})}
+  obButtons(st.next||st.btn||!st.wait?{go:$t('Continue')}:{hide:true})}
 /* Tryck utanför panelen: guiden krymper till en liten pill nederst. Tryck på pillen för att fortsätta där du var. */
 function obMin(on){if(!OB)return;const o=obRoot();OB.min=!!on;o.classList.toggle('min',OB.min);OB.lk='';OB.sc=0;if(!on){quiet(900);obMinBase()}
   if(!on&&OB.st&&!OB.st.fs&&PG[OB.st.sec]!=null&&ui.page!==PG[OB.st.sec])goPage(PG[OB.st.sec])}
@@ -347,10 +342,10 @@ function obEl(st){if(OB&&OB.ex&&OB.exEl&&OB.exEl.isConnected)return OB.exEl;retu
 /* Regel: täcks det guiden pekar på av en öppen vy (vågen, en muskel, ekonomin, en stor widget) pekar guiden först på vyns
    tillbaka-knapp. Gäller alla steg, så man kan aldrig fastna bakom en vy man glömt att gå ut ur. */
 const OB_EXIT=[
-  {when:()=>!!ui.bwc&&!ui.bwc.closing,sel:'.cam .camx',p:'Tap Done to leave the scale.'},
-  {when:()=>!!obQ('#gv'),sel:'#gv .gback',p:'Tap Back.'},
-  {when:()=>!!obQ('#cfv:not([data-closing])'),sel:'#cfv .gback',p:'Tap Back.'},
-  {when:()=>typeof pbOpen!=='undefined'&&!!pbOpen,sel:'#pbg .pbw.big .pbbn',p:'Tap the name to close the widget.'}];
+  {when:()=>!!ui.bwc&&!ui.bwc.closing,sel:'.cam .camx',p:$t('Tap Done to leave the scale.')},
+  {when:()=>!!obQ('#gv'),sel:'#gv .gback',p:$t('Tap Back.')},
+  {when:()=>!!obQ('#cfv:not([data-closing])'),sel:'#cfv .gback',p:$t('Tap Back.')},
+  {when:()=>typeof pbOpen!=='undefined'&&!!pbOpen,sel:'#pbg .pbw.big .pbbn',p:$t('Tap the name to close the widget.')}];
 function obCovered(el){const r=el.getBoundingClientRect(),l=Math.max(0,r.left),t=Math.max(0,r.top),rr=Math.min(innerWidth,r.right),b=Math.min(innerHeight,r.bottom);
   if(rr-l<4||b-t<4)return false;const top=document.elementsFromPoint((l+rr)/2,(t+b)/2).find(n=>!n.closest('#wk'));
   return !!top&&!el.contains(top)&&!top.contains(el)}
@@ -361,15 +356,15 @@ function obExitCheck(st,now){
   if(want!==OB.exW){OB.exW=want;OB.exT=now}
   if(want===OB.ex||now-OB.exT<300)return;
   OB.ex=want;OB.exEl=want?obQ(want.sel):null;OB.lk='';OB.sc=0;
-  if(want){obButtons({hide:true});obPanel({s:st.sec,k:SECN[st.sec],t:'Go back first',p:want.p},1)}else{obAppButtons();obPanel(OB.pc,-1)}}
+  if(want){obButtons({hide:true});obPanel({s:st.sec,k:SECN[st.sec],t:$t('Go back first'),p:want.p},1)}else{obAppButtons();obPanel(OB.pc,-1)}}
 function obTick(now){
   if(!OB||!OB.st||OB.st.fs)return;OB.raf=requestAnimationFrame(obTick);
   const st=OB.st,o=obQ('#wk');if(!o)return;
   if(st.watch)try{st.watch(OB.f)}catch(e){}
   /* frågorna: panelen visar varför för den fråga som är öppen */
-  if(st.q){const qo=obQ('#qo');if(qo&&typeof qs!=='undefined'&&qs&&OB.qstep!==qs.step){OB.qstep=qs.step;OB.sc=0;const x=OB_Q[QS[qs.step].k];
+  if(st.q){const qo=obQ('#qo');if(qo&&typeof qs!=='undefined'&&qs&&OB.qstep!==qs.step){OB.qstep=qs.step;OB.sc=0;const x=OB_Q[qQ().k];
       if(document.activeElement&&document.activeElement.blur&&qo.contains(document.activeElement))document.activeElement.blur();
-      obAppButtons();obPanel({s:'edge',k:x.k,t:x.t,stat:x.stat,p:x.p,src:x.src},1);obQCmp();obTypeEx(qs.step)}}
+      obAppButtons();obPanel({s:'edge',k:x.k,t:x.t,stat:x.stat,p:x.p,src:x.src},1);obQCmp();obTypeEx()}}
   /* läge inne i steget, t.ex. editorn öppen */
   if(st.sub&&!OB.cur){let on=false;try{on=!!st.sub.when()}catch(e){}
     if(on!==OB.subOn){OB.subOn=on;OB.lk='';OB.sc=0;obAppButtons();
@@ -457,14 +452,14 @@ function obEnd(){
   if(early){await new Promise(r=>setTimeout(r,Math.max(0,T_END-performance.now())));boot();requestAnimationFrame(preEnd)}
   else{document.getElementById('app').innerHTML=SKEL;setTrack(-2*pagesW());requestAnimationFrame(preEnd);await st;boot()}
   }
-  if(!navigator.onLine)netPill('Offline · changes save when you are back online');
+  if(!navigator.onLine)netPill($t('Offline · changes save when you are back online'));
   save();gsave();prsave();pbsave();
   setTimeout(snapDaily,3000);
   if(S.ob===0)setTimeout(()=>obStart(false),RM()?0:650);
-  else if(!answered(today()))setTimeout(openQ,RM()?0:900);else afterQ();
+  else if(!answered(today())&&S.qOff!==today())setTimeout(openQ,RM()?0:900);else afterQ();
   let last=today();
   /* Ny dag (04:00): kollas varje minut och direkt när appen kommer tillbaka från bakgrunden */
-  const newDay=()=>{if(today()!==last){last=today();day(last);{const c=autoClear(),p=promoteTom();if(c||p)save()}render();renderPr();updGymHead();if(!answered(last)&&!OB)openQ()}};
-  setInterval(newDay,60000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newDay()});
+  const newDay=()=>{if(today()!==last){last=today();day(last);{const c=autoClear(),p=promoteTom();if(c||p)save()}hbFreeze();render();renderPr();updGymHead();if(!answered(last)&&!OB)openQ()}};
+  setInterval(()=>{newDay();nuTick()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){newDay();nuTick()}});
 })();

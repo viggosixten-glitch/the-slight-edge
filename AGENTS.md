@@ -40,7 +40,12 @@ Edge är en personlig självförbättringsapp: livet ska bli 1 % bättre varje d
 - `tools/build.mjs` bygger `index.html` och `sw.js` från `src/`. esbuild kontrollerar syntaxen.
 - **Version:** `APP_V` i `src/js/01-core.js`. Bygget skriver samma version till `sw.js`, och den syns längst ner i inställningsmenyn. Numreringen gick från v1.12 till v3, sedan v3.1 … v3.14, v3.14.1 osv. Höj versionen vid varje release och skriv en rad i `CHANGELOG.md`.
 - **Service workern** startar appen från cachen. En ny version laddas ner i bakgrunden och används vid **nästa** start, och då visas "New version ready".
-- UI-språket är **engelska överallt**. En ny dag börjar kl. 04:00.
+- **Språk (v3.17):** engelska är standard oavsett telefonens språk, svenska väljs i Settings → Language. All synlig text (även aria-label, placeholder och toasts) skrivs på engelska i koden som `$t('Text')`, med `{0}` för värden, och får en rad i `src/js/00-lang-sv.js`. Enhetstestet säger till om en rad saknas. Lika stavade ord skiljs med `$t('Back|muscle')`.
+  - **Playbook, Habits, Edge/My Edge och Gym översätts aldrig** (aldrig "Spelbok"). Samma sak för titlarna på egna sidor: muskelgrupperna, Personal bests, Body weight och Cash flow.
+  - **Muskelgrupper, poser och övningsnamn i Gym är alltid engelska** (Chest, Front double biceps, Bench press …), även i exemplen.
+  - Det användaren själv skrivit översätts aldrig. Playbooks förvalda rutor och regler följer språket tills man ändrat dem (`pbLang`).
+  - Byte av språk startar om appen. Valet ligger i `S.lang` och speglas i `localStorage['edge:lang']`. Import av backup byter inte språk.
+- En ny dag börjar kl. 04:00.
 
 ## Kommandon
 ```bash
@@ -112,6 +117,7 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
   - Egna inbäddade EdgeBlock och EdgeRound. EdgeRound används **bara** för beloppen i ekonomin.
   - Instrument Serif (kursiv) för citaten.
   - Textstorlekar skrivs `calc(N*var(--fs))` (Dynamic Type).
+- **Regnbåge betyder alltid brandfärgerna** (v3.26, ägarens beslut): sand `#F4A65A`, lila `#D946EF`, blå `#3E7BFF`, grön `#10D95B`, i den ordningen. Aldrig röd–gul–grön–blå. De står i `QRB` (`02-qring.js`) och i `.qbox::before`.
 - **Färgbetydelser:**
   - privat = grön, företag = marinblå
   - grönt = upp, rött = ner, så där behövs inget +/−
@@ -119,7 +125,9 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
   - ingen moms någonstans
 - **Ikoner** används bara på knappar och i menyer.
 - **Inställningar** nås via ett kugghjul högst upp till höger på alla sidor.
-- **Håll in:** en vit linje ritas runt elementet. Hel linje betyder att åtgärden sker.
+- **Håll in:** en vit linje ritas runt elementet. Hel linje betyder att åtgärden sker. I Habits tar man alltid bort en avbockning genom att hålla in rutan, på alla sorters habits (v3.26, ägarens beslut). Ett tryck får aldrig ta bort.
+- **Redigera en habit (v3.26):** `prFade()` tonar bort hela `#pr>.pwrap` (klassen `pediting`), aldrig enskilda element, så att nytt innehåll inte kan bli kvar bakom. Panelen heter `.prform`. Ägaren vill att rörelsen är långsam och tydlig: namnet i raden blir textfältet, färgrutorna byter färg på plats och resten viks ut, sedan samma väg tillbaka. Tempot styrs av `Z`.
+- **Bilden på Edge:** ingen fyllning eller toning över bilden (ägarens beslut). Texten har bara skugga.
 - **Ångra:** en tillfällig Ångra-knapp visas vid radering, och man sveper för att ta bort i listor.
 - **Klassnamn som redan används:** `.pl`, `.prow`, `.pempty`, `.sk`, `.qa`, `.hbur/.hbr/.hbs/.hbc`, prefixet `wk` (walkthrough) och `.pl-d`. Kolla med grep innan du inför nya klassnamn.
 - `vib()` gör ingenting på iPhone i webbappar. I iOS-appen går den till Capacitors Haptics (v3.15.4): <=5 urvalsklick, 6–9 lätt, 10+ mellan, lista = lyckat.
@@ -175,7 +183,13 @@ Playbook, My Edge och Gym har mjuka färgmoln i sidans färg (sand, grön, blå)
 
 ## De fyra sidorna (kort)
 - **Din edge:** hjälten med citat, ringen, To-do, Tomorrow, Your journey och Finances (Private/Business).
-  - Kurvan: frågor besvarade **och** 3 klara påminnelser ger +1 %. En av dem ger +0,5 %. En tom passerad dag ger −1 %.
+  - **Ringen och kurvan (v3.18, v3.19):** tre lika stora delar: frågor, to-dos (andelen av dagsmålet, 2 av 3 = två tredjedelar) och habits (hel när tre habits är klara, `HBGOAL`, hur många man än har. Alla habits räknas lika). Allt klart ger +1 %, inget alls ger −1 % när dagen är slut. Utan klara habits kan ringen aldrig bli full (ägarens beslut 27 dec). Alltid tre block, aldrig två. Tryck på en ring som inte är full visar delarnas namn längs ringens utsida i ett par sekunder (`ringLab`).
+  - **Ringen och To-do är två delar (v3.25, ägarens beslut):** statusraden (`.rst`) hör till ringen, To-do-rubriken har bara pluset mitt under sig, i mild grå (`var(--s2)`).
+  - **Ringens form (v3.22, ägarens bild):** tjocka block med raka ändar och smala, jämnbreda gluggar kl. 12, 4 och 8 (`RR`, `RW`, `RG`). Blocken fylls medsols. När allt är klart växer alla tre blocken medsols in i gluggen framför sig, samtidigt och i samma gröna (`.rgap`), och först därefter spelas 1 %. Aldrig vitt i animationen och aldrig två bitar (ägarens beslut 27 dec).
+  - **Sviten (v3.19):** en dag räknas om minst en del av ringen är hel (`dayWon`). En enda habit räcker inte.
+    - Ett gympass, eller en annan habit med veckomål, räknas som en gjord habit. En vilodag kostar aldrig något.
+    - Gäller från `S.r3`. Passerade dagar låses i `S.hp`, så att gamla dagar aldrig räknas om när en habit tas bort. Använd `isFull(f)` för hela 1 %, aldrig en egen gräns.
+  - **Morgonfrågorna (v3.26: viktigaste saken, när, två till, varför):** en fråga per skärm. Först dagens sak i ett tomt fält. Visa aldrig förslag där: ägaren tycker att de blir irrelevanta. To-do-listan ligger bakom "Choose from To-do". Sedan When? som en sol man drar (`02-sun.js`, v3.22, ägarens idé): himlen är sju lager som tonas med opacity (`SUNK`), solen flyttas med transform, `sunOff()` måste köras på varje väg ut. Sedan två saker till (`QTWO`, v3.26) i tomma fält som aldrig krävs: tomt ger knappen Skip. Sist why, varje dag (v3.24, ägarens val), med ägarens förklaring: vet man varför blir det lättare att göra och "Same as last time". Ingen annan förklarande text på skärmen. Senaste svaret ligger i `S.why` och visas i `.hwhy` överst på Edge. Öppnas med en regnbågsring som växer till ramen i en enda rörelse utan stopp, och går samma väg tillbaka till en liten ring där checken ritas i grönt på frostat glas (`02-qring.js`, v3.26, ägarens idé). Ringen och det frostade glaset (`.qbg`, eget lager bakom `.qbox`) är en enda sak utan glipa, bilden ligger alltid bakom och rörs aldrig, inte heller kortet när egen bild saknas (testa alltid båda): `heroKeep()` ritar om allt runt den, och den har alltid den höga rutans mått. Skala aldrig ringen, rita om den, annars blir den suddig. `.hero.tall` ger bilden rätt höjd redan innan. Solens klass är `.qsun`, `.sun` är söndagarna i Habits och Gym. Går att stänga (`S.qOff`), då öppnas de inte av sig själva igen samma dag.
 - **Gym (blått):**
   - Linjefigur som ritas fram och morphar till en pose per muskelgrupp.
   - Veckans pass visas som prickar. Söndagens S är röd.
@@ -188,7 +202,12 @@ Playbook, My Edge och Gym har mjuka färgmoln i sidans färg (sand, grön, blå)
   - Gym-habiten fylls av gympassen.
   - Diagrammet är dolt de första 6 dagarna.
 - **Playbook (sand/amber):**
-  - Widgets (Motivation, Calm, Energy …) med "If → …"-regler.
+  - **Rutorna är klart, fasat glas utan ledstrip (v3.23, ägarens referensbild):** klassen `.pbgl`, bara gradienter, box-shadow och en stillastående blur på fasen, aldrig `backdrop-filter`. Glansen ska vara svag och allt vitt lite genomskinligt (`--pbwh`). Liten ikon ovanför namnet, ingen ikon i öppen ruta. Lägg aldrig tillbaka reflexer eller blänk över ytan: ägaren tycker att det ser plastigt och AI-gjort ut. Alla rutor ser likadana ut, färgväljaren är borttagen (`w.c` finns kvar i datan).
+  - **Sidans ordning (v3.19):** "Right now" (`pbNow`: pågående timer, annars Edge-förslaget, annars efter klockan), "What do you need?" (rutorna) och "What works for you" (`pbBest`, bara regler som hjälpt).
+  - **Öppen ruta (v3.19):** lägena överst (`pbChips`, byter aldrig plats), en sak att göra, en knapp, och en lugn rad med Make it a habit, Edit och +. Lägg inte tillbaka listor med regler i rutan.
+  - Efter knappen frågar rutan "Did it help?" (`r.u` hjälpte, `r.n` hjälpte inte). Regeln som hjälpt oftast är vald när rutan öppnas. En färdig regel (`PB_DEF[].x`) sparas i rutan när man använt den och tas bort efter två fler "Not really" än "Yes". Egna regler tas aldrig bort.
+  - **Verktyg (`PBT`):** andning i Calm, fokustimer i Focus (`PB.run`, sluttid, överlever omstart) och Wind down som skriver till Tomorrow. "Make it a habit" gör en daglig habit av regeln.
+  - **Playbook kommer till användaren:** ett förslag på Din edge (`nuKey`), bara i tre lägen (kväll utan plan, dagen efter en miss, inget avbockat efter kl. 12), högst en gång per dag och läge.
   - Inga `backdrop-filter`, blend-modes eller filter-animationer.
   - Bryt inte morph-detaljerna: stäng ignoreras 0,45 s, `min-height` på `#pb`, `.pblay` med `overflow:clip`.
 
@@ -239,7 +258,7 @@ Målet är **"stupidly simple"**.
 ## Habits – beslut
 - Ofyllda dagar visas bara som kontur i habitens färg.
 - Rutorna tonas successivt ju äldre de är (`PFO`), svagast under namnet så att texten inte störs.
-- Ingen grön rad när dagen är klar. **Inget blinkar eller andas** (inte heller dagens rutor).
+- **Grönt ljus när dagens eller veckans mål är klart (v3.18, Bullen bad om det tillbaka):** ljuset glider ut från dagens ruta (`.prr::before`) och habiten behåller sin egen färg. **Inget blinkar eller andas** (inte heller dagens rutor).
 - Ett tryck på en ruta ger en våg (bara transform) i samma kolumn i de andra raderna, uppåt och nedåt. Ingen ruta lyser upp.
 - Diagrammet: ingen separat väljare (inga prickar eller piller, ägaren ville inte ha dem). Håll i diagrammet, dra till linjen du vill ha och släpp där: den får fokus. Ett tryck nära en linje väljer den också.
 - Inget "Never miss twice"-orange.

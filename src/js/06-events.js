@@ -17,7 +17,7 @@ document.addEventListener('click',e=>{
     const on=!S.gsolved[g];if(on){S.gsolved[g]=t;vib(8)}else delete S.gsolved[g];
     save();if(on)sparks(b,['#22D3C5','#10D95B','#F5F4F7'],14);render();
     if(on){pulse('#dlgcard');const now=solvedMin();countTo(document.querySelector('.dlg .big'),was,now,v=>fmtMin(Math.round(v)));
-      receipt(`You bought back ${fmtMin(now-was)}`,`${fmtMin(now)} in total that is no longer your job.`)}
+      receipt($t('You bought back {0}',fmtMin(now-was)),$t('{0} in total that is no longer your job.',fmtMin(now)))}
     return}
   else if(a==='stepsok'||a==='stepsno'){const sec=b.closest('#sunday'),g=sec.dataset.g,v=sec.querySelector('[data-steps]').value;
     S.gsteps=S.gsteps||{};S.gsteps[g]=v;if(a==='stepsok'){S.gsolved=S.gsolved||{};S.gsolved[g]=t}save();render();return}
@@ -40,12 +40,16 @@ document.addEventListener('click',e=>{
   else if(a==='side'){setSide(b.dataset.s)}
   else if(a==='tl'){const k=b.dataset.k;ui.tl[k]=!ui.tl[k];document.getElementById('tlw').innerHTML=tlHTML()}
   else if(a==='openq')openQ();
+  else if(a==='why'){vib(6);whySheet()}
+  else if(a==='nu')nuGo(b.dataset.k);
+  else if(a==='nux'){nuOff(b.dataset.k);vib(5);flipRender(()=>{const n=document.getElementById('nu');if(n&&!RM()){const g=ghost(n);g.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>g.remove()}})}
   else if(a==='tl0'){daySheet(today());return}
   else if(a==='range'){if(b.dataset.r!==ui.range)jZoom(b.dataset.r)}
   else if(a==='today'){daySheet(today())}
-  else if(a==='gymday'){G.sess=G.sess||{};const k=today(),on=!G.sess[k];if(on)G.sess[k]=1;else delete G.sess[k];gsave();updGymHead();
+  else if(a==='gymday'){G.sess=G.sess||{};const k=today(),on=!G.sess[k];if(on)G.sess[k]=1;else delete G.sess[k];gsave();updGymHead();hbTouch(k);
     const nd=document.querySelector('#ghd .gdt');if(on&&nd){vib(10);if(!RM())nd.animate([{transform:'scale(.85)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.23,1,.32,1)'});sparks(nd,['#3E7BFF','#9DBBFF','#F5F4F7'],14)}
     if(typeof renderPr==='function')renderPr()}
+  else if(a==='ringlab')ringLab();
   else if(a==='showpct'){if(!ui.pctBusy){vib(6);playPct(true)}}
   else if(a==='showring'&&!ui.pctBusy&&!RM()){ui.showRing=true;const c=document.getElementById('edgecard');if(c){c.outerHTML=edgeCard();ringSync();pctWatch();const n=document.getElementById('edgecard');ui.pctBusy=1;pctAnim(n,true)}}
   else if(a==='showring'&&!ui.pctBusy){ui.showRing=true;const c=document.getElementById('edgecard');if(c){const h0=c.offsetHeight;c.outerHTML=edgeCard();ringSync();pctWatch();
@@ -58,7 +62,7 @@ document.addEventListener('click',e=>{
   else if(a==='settings')settingsSheet();
   else if(a==='heroimg')imgSheet();
   else if(a==='heroans'){if(e.target.closest('.qo'))return;heroAns()}
-  else if(a==='gym'){G.sess=G.sess||{};const k=today(),on=!G.sess[k];if(on)G.sess[k]=1;else delete G.sess[k];gsave();
+  else if(a==='gym'){G.sess=G.sess||{};const k=today(),on=!G.sess[k];if(on)G.sess[k]=1;else delete G.sess[k];gsave();hbTouch(k);
     const tmp=document.createElement('div');tmp.innerHTML=gymBtn();const nb=tmp.firstElementChild;b.replaceWith(nb);updGymHead();
     if(on){vib(10);if(!RM())nb.querySelector('.dot').animate([{transform:'scale(.9)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.23,1,.32,1)'});sparks(nb.querySelector('.dot'),['#3E7BFF','#9DBBFF','#F5F4F7'],16)}}
 });

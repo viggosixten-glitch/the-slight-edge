@@ -128,3 +128,53 @@ test('native-förberedelse: Pro-flaggan och widgetdatan',async()=>{
   assert.equal(r.saved.day,5);
   await a.ctx.close();
 });
+
+test('ringen i tre delar: habits räknas från S.r3, hela delen kräver tre klara habits, gamla dagar räknas inte om (v3.24)',async()=>{
+  const now=at('2026-06-15T12:00:00+02:00'),d=base(now,30);d.goal=1;const a=await app('2026-06-15T12:00:00+02:00',d);
+  const r=await a.page.evaluate(()=>{
+    const t=today(),D=n=>addDays(t,-n),old=dayFactor(D(10)),o={old};S.r3=D(5);S.hp={};S.days={};S.doneLog={};G.sess={};PRD={};
+    PR.list=[{id:'g',t:'Gym',kind:'main',freq:'w',per:4,gym:true,start:D(20)},...['a','b','c','d'].map(i=>({id:i,t:i,kind:'main',freq:'d',per:4,start:D(20)}))];
+    const chk=(k,...ids)=>ids.forEach(i=>setChk(PR.list.find(p=>p.id===i),k,true)),q=k=>day(k).q=true,done=k=>S.doneLog['x'+k]=k,f=k=>+((dayFactor(k)-1)*100).toFixed(3);
+    q(D(4));done(D(4));chk(D(4),'a','b','c','d');q(D(3));chk(D(3),'a','b');chk(D(2),'g');
+    o.full=f(D(4));o.part=f(D(3));o.gym=f(D(2));o.none=f(D(5));o.nyss=f(t);
+    chk(D(3),'g');o.gymFyller=f(D(3));
+    /* före r3 gäller två delar */
+    chk(D(8),'a','b','c','d');o.fore=f(D(8));
+    /* inga klara habits: frågor och to-dos räcker aldrig till hela dagen */
+    const L=PR.list;PR.list=L.slice(0,1);S.hp={};q(D(1));done(D(1));o.vila=f(D(1));
+    /* borttagen habit ändrar inte gamla dagar */
+    PR.list=L;S.hp={};hbFreeze(true);const c0=JSON.stringify(curve().slice(0,-1));PR.list=[L[0]];o.fryst=JSON.stringify(curve().slice(0,-1))===c0;
+    o.txt=[1.01,1.005,1+.01/12,1+.0099,1,.99].map(effTxt);return o});
+  assert.deepEqual(r,{old:r.old,full:1,part:.556,gym:.111,none:-1,nyss:0,gymFyller:.667,fore:-1,vila:.667,fryst:true,txt:['+1%','+0.5%','+0.1%','+0.9%','0%','−1%']});
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('to-dos räknas bit för bit, och sviten kräver en hel del av ringen (v3.19)',async()=>{
+  const now=at('2026-06-15T12:00:00+02:00'),d=base(now,30);d.goal=3;const a=await app('2026-06-15T12:00:00+02:00',d);
+  const r=await a.page.evaluate(()=>{const t=today(),D=n=>addDays(t,-n);S.r3=D(5);S.hp={};S.days={};S.doneLog={};G.sess={};PRD={};S.goalHist=null;
+    PR.list=['a','b','c'].map(i=>({id:i,t:i,kind:'main',freq:'d',per:4,start:D(20)}));let n=0;
+    const done=(k,x)=>{while(x--)S.doneLog['x'+n++]=k},chk=(k,...ids)=>ids.forEach(i=>setChk(PR.list.find(p=>p.id===i),k,true)),f=k=>+((dayFactor(k)-1)*100).toFixed(3),o={};
+    done(D(1),2);o.tva=f(D(1));done(D(7),2);o.fore=f(D(7));o.fler=(done(D(2),5),f(D(2)));
+    o.s0=streakDays();day(D(1)).q=true;o.s1=streakDays();chk(D(3),'a');o.s2=streakDays();chk(D(3),'b','c');o.s3=streakDays();done(t,1);o.idag=streakDays();done(t,2);o.idag3=streakDays();return o});
+  assert.deepEqual(r,{tva:.222,fore:-1,fler:.333,s0:0,s1:2,s2:2,s3:3,idag:3,idag3:4});
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('Playbook-förslaget på Edge: rätt läge, högst en gång per dag (v3.18)',async()=>{
+  const key=async(s,f)=>{const now=at(s),d=base(now,10);d.rem=[{id:'r1',t:'x'}];d.ob=1;d.doneLog={...(d.doneLog||{}),};const a=await app(s,d);
+    const r=await a.page.evaluate(f=>{const y=addDays(today(),-1);S.days[y]={h:[],q:f!=='miss'};if(f==='miss')for(const k in S.doneLog)if(S.doneLog[k]===y)delete S.doneLog[k];
+      const o=[nuKey()];if(o[0]){nuOff(o[0]);o.push(nuKey())}S.tom=[{id:'t',t:'x',d:addDays(today(),1)}];PB.nu=null;o.push(nuKey());return o},f);await a.ctx.close();return r};
+  assert.deepEqual(await key('2026-06-15T21:00:00+02:00'),['eve',null,null]);
+  assert.deepEqual(await key('2026-06-15T09:00:00+02:00','miss'),['miss',null,'miss']);
+  assert.deepEqual(await key('2026-06-15T13:00:00+02:00'),['noon',null,'noon']);
+  assert.deepEqual(await key('2026-06-15T09:00:00+02:00'),[null,null]);
+});
+
+test('regnbågen är brandfärgerna, samma i ringen och i ramen (v3.26)',async()=>{
+  const a=await app('2026-06-15T09:00:00+02:00');
+  const r=await a.page.evaluate(()=>{const e=document.createElement('div');e.className='qbox';document.body.appendChild(e);const c=getComputedStyle(e,'::before').backgroundImage.match(/rgb\([^)]*\)/g);e.remove();
+    return{ring:QRB,ram:c.map(x=>'#'+x.match(/\d+/g).map(n=>(+n).toString(16).padStart(2,'0')).join('').toUpperCase())}});
+  assert.deepEqual(r.ring.slice(0,4),['#F4A65A','#D946EF','#3E7BFF','#10D95B']);
+  assert.deepEqual(r.ram,r.ring);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});

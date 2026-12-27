@@ -8,6 +8,72 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.26
+- **Habits:** söndagarnas datum låg på fel plats överst (solen i When delade klassnamnet `.sun` med söndagarna). Solen heter nu `.qsun`.
+- **Morgonfrågorna:** dagens viktigaste sak → solen → två saker till om man vill (tomt = Skip) → varför. Förklaringen är nu att det blir lättare att göra det när man vet varför.
+- **Regnbågsringen:** frågorna öppnas med en regnbågsring som växer från ingenting till ramen i en enda rörelse. När allt är besvarat går samma sak baklänges till en liten ring, checken ritas i grönt på det frostade glaset och allt flyger till dagens ring. Ringen är fylld med samma frostade glas hela vägen, utan glipa, och ritas om i varje bildruta så att den alltid är skarp. Krysset stänger samma väg. Bilden ligger helt still bakom: samma element, mått och läge hela tiden.
+- **Regnbågens färger:** ringen och ramen har brandfärgerna (sand, lila, blå, grön) hela vägen, i stället för en vanlig regnbåge. Det vita skimret i ramen är svagare, annars blev färgerna bleka.
+- **Bilder** sparas i 2000 px i stället för 1200 (gäller bilder man lägger till från och med nu), så att de är skarpa på telefonen.
+- **Fler bilder:** det gick inte att lägga till bilder när telefonen stängt databasen i bakgrunden. Nu öppnas den på nytt (gäller all sparning). En bild som inte går att läsa stoppar inte de andra, och felet sägs rakt ut.
+- **Bilden bakom:** utan egen bild försvann hela kortet bakom frågorna. Nu ligger det alltid kvar. Bilden har ingen mörk toning alls, texten har bara skugga.
+- **Ingen bild än:** under pluset står "Add a photo" / "Lägg till en bild". Pluset krymper när citatet är långt, så att inget krockar.
+- **To-do:** tom lista har ett glansigt plus i texten och hela raden går att trycka på. Stora pluset finns bara när det finns något på listan.
+- **Varför-frågan:** förklaringen ligger längst ner i rutan. Checken avtäcks med ren förflyttning, utan hack.
+- **Habits:** man håller in rutan för att ta bort en avbockning, på alla habits. Ett tryck på en klar ruta säger hur man gör. Exemplen och hjälptexten låg kvar bakom när man redigerade en habit, och fälten var hoptryckta (klassen `.ped` delades med personbästa, heter nu `.prform`). Redigeringen öppnas och stängs långsammare: namnet i raden blir textfältet, rutorna byter färg på plats och resten viks ut, sedan samma väg tillbaka.
+- **Språk:** varje språk visar sitt lands flagga.
+
+## v3.25
+- **Ringen och To-do är två tydliga delar:** raden med to-dos, Questions och habits ligger under ringen, och sedan kommer luft innan To-do.
+- **Pluset i To-do** sitter mitt under rubriken i en mildare grå i stället för svart till höger.
+
+## v3.24
+- **Ringen, habits:** habits-delen blir hel först när tre habits är klara. Utan klara habits går ringen aldrig att fylla. To-dos fyller inte längre habits-delen.
+- **Tryck på ringen:** på en ring som inte är full visas delarnas namn i grått längs ringens utsida i ett par sekunder.
+- **Morgonfrågorna, en tredje fråga:** "Why are you doing this?" efter vad och när, varje dag, med en rad om varför den ställs. "Same as last time" återanvänder förra svaret. Senaste svaret syns överst på Edge.
+
+## v3.23
+- **Playbook i klart glas:** designen från Claude Design, godkänd av ägaren. Ofärgat fasat glas utan ledstrip, med svagare glans och lite genomskinlighet i allt vitt (`--pbwh`). Liten gul ikon ovanför namnet i stället för en stor i bakgrunden.
+- **Ringen har alltid tre block:** när allt är klart växer alla tre in i gluggarna samtidigt, i ringens gröna. Den blir aldrig vit och är aldrig två bitar.
+- **Morgonfrågorna:** rutan är genomskinligt, frostat glas. Det svarta bakom tonas bort så länge frågan är öppen.
+- **Fält:** konturen när man trycker i ett fält ligger innanför kanten. Den klipptes av på sidorna i första frågan.
+
+## v3.22
+- **When? är en sol:** man drar solen över himlen och himlen, solen och ljuset på hela skärmen följer med från morgon till kväll. Solen börjar där den är just nu (Now) och tid som gått går inte att välja. Släpper man glider den till mitten av Morning, Lunch, Afternoon eller Evening.
+- **Ringen, ny form:** tre tjocka block med raka ändar och smala, jämnbreda gluggar. Alla block fylls medsols. När hela ringen är klar växer varje block medsols in i gluggen framför sig, en efter en, och sedan kommer 1 %.
+- Ändra ett svar: samma två skärmar som på morgonen, med solen som andra steg.
+
+## v3.21
+- **Playbook, nytt glas:** klart, fasat glas med ljus ytterkant, mjuk skugga innanför och skugga under rutan. En varm ledstrip sitter i fasens överkant och lyser ner i rutan. Den sneda reflexen och ljuspunkterna från v3.20 är borta.
+- **Morgonfrågorna:** ägaren valde version A (vad + när). Första skärmen är bara ett tomt fält, utan förslag. "Choose from To-do" visar den egna listan om man vill välja där.
+
+## v3.20
+- **Playbook i glas:** rutorna är mörkt glas med ljus kant, två ljuspunkter och en sned reflex. Alla har samma form och sidans gula i kant, ikon och ett svagt sken nertill. Färgväljaren i rutans redigering är borta. Rutans gamla färg finns kvar i datan.
+- **Morgonfrågorna:** en fråga per skärm. Tryck på en sak ur To-do eller skriv den, tryck på när, klart.
+- **Your why** skrivs en gång och syns överst på Edge i stället för att frågas varje morgon. Senaste svaret följer med.
+
+## v3.19
+- **Playbook, ny struktur:** sidan börjar med "Right now" (en sak som passar tiden på dagen, startas med ett tryck), sedan "What do you need?" (rutorna, lägre så att fler syns samtidigt) och "What works for you" (reglerna som hjälpt, med prickar).
+- **Playbook, öppen ruta:** välj läget (stressed, angry …) och rutan visar en sak att göra och en knapp. "More to try", plusknapparna på förslagen och svep på regler är borta. Ny regel och ändra regel är samma ruta.
+- "Not really": en färdig regel får två chanser innan den tas bort. Egna regler tas aldrig bort av sig själva.
+- **Morgonfrågorna:** två i stället för tre. Discipline och Growth ligger i första frågans text och fält. Gamla svar finns kvar.
+- **Ringen:** to-dos räknas bit för bit (2 av 3 ger två tredjedelar av sin del), från samma datum som ringens tre delar.
+- **Sviten** kräver minst en hel del av ringen per dag.
+- Sidtitlarna Personal bests, Body weight och Cash flow är engelska även på svenska.
+- Guiden: rutan i Playbook stängdes när man tryckte på Continue, så att nästa steg pekade på ingenting. Fixat.
+
+## v3.18
+- **Playbook:** en öppen ruta visar en sak att göra direkt. Andning i Calm, fokustimer i Focus, och Wind down skriver till Tomorrow. "Did it help?" i stället för tummen, tre fler färdiga regler per ruta och "Make it a habit".
+- **Playbook på Edge:** ett förslag i rätt stund (kväll utan plan, dagen efter en miss, inget avbockat efter kl. 12), högst en gång per dag och läge.
+- **Ringen** i tre delar: frågor, to-dos och habits. Gäller från och med uppdateringen, gamla dagar räknas inte om.
+- **Morgonfrågorna:** tre korta steg i stället för fyra, en viktigaste sak och när du gör den. Går att stänga.
+- **Habits:** grönt ljus från dagens ruta när habiten är klar.
+- **Gym:** muskelgrupper, poser och övningsnamn är engelska även på svenska.
+
+## v3.17
+- Språk: Settings har fått raden Language. Engelska är standard, svenska finns för hela appen (texter, citat, guiden, datum, decimalkomma, skärmläsartexter). Sidornas namn (Playbook, Habits, Edge, Gym) är alltid engelska. Fler språk läggs till med en ordlista till.
+- Svenska rester borttagna ur den engelska appen: "Vinsttrappan" heter Goal ladder, "Namn" i Playbook, "Dag 1" och "En miss" i guiden, förvalt fakturanamn och flera skärmläsartexter.
+- Tekniskt: `$t()`/`$l()` i `00-lang.js`, svensk ordlista i `00-lang-sv.js`, nya tester för språkbytet.
+
 ## v3.16
 - Gym: muskelgrupperna visar posen inzoomad på muskeln man valt (`POSE_ZOOM`): bröst, rygg, armar och axlar, mage eller lår. Figuren växer in i zoomen i samma morph som förut och tillbaka igen. Resten av kroppen tonas bort upptill och nedtill med en mask på `.gpw`, och samma mask följer med i morphen (`poseMorph`).
 - Linjerna i posen tunnas med en mask (`poseThin`) så att de inte blir tjocka av zoomen.

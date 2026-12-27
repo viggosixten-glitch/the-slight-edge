@@ -35,6 +35,7 @@
       'L'+f(ox)+' '+f(oy+p)+
       'c0 '+(-a)+' 0 '+(-ab)+' '+d+' '+(-abc)+'a'+R+' '+R+' 0 0 1 '+arc+' '+(-arc)+'c'+c+' '+(-d)+' '+bc+' '+(-d)+' '+abc+' '+(-d)+'Z';
   }
+  window.sqPath=path;
   function svgUrl(w,h,body){
     var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+body+'</svg>';
     return 'url("data:image/svg+xml,'+encodeURIComponent(s).replace(/'/g,'%27')+'")';
@@ -82,14 +83,15 @@
     st.w=w;st.h=h;seen.set(el,st);
     if(st.key===key)return;st.key=key;
     // Piller och cirklar (radie ≥ halva kortsidan) lämnas orörda
-    if(R<10||R>=Math.min(w,h)/2-.5){el.style.removeProperty('clip-path');el.style.removeProperty('--sq-rim');el.style.removeProperty('--sq-ring');return}
+    if(R<10||R>=Math.min(w,h)/2-.5){el.qrc='';el.style.removeProperty('clip-path');el.style.removeProperty('--sq-rim');el.style.removeProperty('--sq-ring');return}
     var c=cache.get(key);
     if(!c){
       c={clip:'path("'+path(w,h,R)+'")',rim:pr?rim(w,h,R,RIM[pr]):'',ring:q?ring(w,h,R,3):''};
       if(cache.size>400)cache.clear();
       cache.set(key,c);
     }
-    el.style.clipPath=c.clip;el.style.webkitClipPath=c.clip;
+    el.qrc=c.clip;
+    if(!el.qr){el.style.clipPath=c.clip;el.style.webkitClipPath=c.clip}
     if(c.rim)el.style.setProperty('--sq-rim',c.rim);else el.style.removeProperty('--sq-rim');
     if(c.ring)el.style.setProperty('--sq-ring',c.ring);else el.style.removeProperty('--sq-ring');
   }

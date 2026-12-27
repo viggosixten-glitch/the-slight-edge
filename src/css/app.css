@@ -31,19 +31,24 @@ input,textarea{font:inherit;font-size:calc(17*var(--fs));color:var(--tx);backgro
 textarea{resize:vertical;min-height:80px}
 input::placeholder,textarea::placeholder{color:#6E6D78}
 :focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+/* I fält ligger konturen innanför kanten, annars klipps den av rutor som scrollar */
+input:focus-visible,textarea:focus-visible{outline-offset:-2px}
 
 /* Hero */
 .hero{position:relative;margin-top:6px;border-radius:var(--r4);overflow:hidden;width:100%;height:min(calc(100vw - 2*var(--gut)),430px);background:var(--s1);transition:height .5s cubic-bezier(.32,.72,0,1)}
-.hero:has(>.qo.inhero){height:min(calc((100vw - 2*var(--gut))*4/3),560px)}
+.hero.tall,.hero:has(>.qo.inhero){height:min(calc((100vw - 2*var(--gut))*4/3),560px)}
 .hero-q>*{transition:opacity .25s ease}
 .hero:has(>.qo) .hero-q>*{opacity:0}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
-.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,11,.62) 0%,rgba(8,8,11,.05) 24%,rgba(8,8,11,.42) 52%,rgba(8,8,11,.88) 76%,rgba(8,8,11,.99) 100%)}
+/* Bilden har alltid den höga rutans mått och ligger still. .hero visar mer eller mindre av den, så att den aldrig skalas om när frågorna öppnas eller stängs (v3.26) */
+.hero>img{position:absolute;left:0;top:0;width:100%;height:min(calc((100vw - 2*var(--gut))*4/3),560px);object-fit:cover;object-position:50% 28%}
+/* Ingen fyllning över bilden, bara skugga på texten (ägarens beslut 27 dec, v3.26). Kortet utan bild har sin egen yta i .hero.noimg::after */
+.hero::after{content:'';position:absolute;inset:0}
 .hero-top{position:absolute;z-index:2;top:12px;left:18px;right:16px;display:flex;justify-content:center;align-items:center;gap:10px}
 .hero-top .hadd{position:absolute;right:0;top:50%;margin-top:-19px}
 .hero-top .d{font-weight:600;font-size:calc(15*var(--fs))}
 .pill{display:inline-block;border-radius:999px;padding:6px 12px;font-weight:700;font-size:calc(13*var(--fs))}
 .hero-q{position:absolute;z-index:2;left:22px;right:22px;bottom:24px}
+.hero:not(.noimg) .hero-q{text-shadow:0 0 2px rgba(0,0,0,.45),0 1px 6px rgba(0,0,0,.5),0 2px 22px rgba(0,0,0,.7)}.hero:not(.noimg) .hero-q span{color:rgba(245,244,247,.92)}.hero:not(.noimg) .hero-top,.hero:not(.noimg) .hwhy{text-shadow:0 0 2px rgba(0,0,0,.4),0 1px 6px rgba(0,0,0,.45),0 2px 18px rgba(0,0,0,.6)}
 .hero-q p{font-family:var(--ser);font-style:italic;font-size:clamp(27px,7.4vw,36px);line-height:1.12;letter-spacing:-.01em}
 .hero-q span{display:block;margin-top:12px;color:var(--mu);font-size:calc(15*var(--fs));font-weight:600}
 
@@ -305,22 +310,14 @@ body{overflow-anchor:none}
 @keyframes qaway{to{opacity:0;transform:translateY(20px) scale(.97)}}
 .qbox::before,.qbox::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.qbox::before{background:linear-gradient(115deg,#FF3B3B,#FF9F1C,#FFE14D,#3DDC84,#27C7FF,#3E6BFF,#A45BFF,#FF4FB3,#FF3B3B);background-size:180% 180%;animation:wave1 7s ease-in-out infinite}
-.qbox::after{background:linear-gradient(245deg,rgba(255,255,255,0),rgba(255,255,255,.55),rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));background-size:260% 260%;animation:wave2 4.6s ease-in-out infinite;mix-blend-mode:screen}
+.qbox::before{background:linear-gradient(115deg,#F4A65A,#D946EF,#3E7BFF,#10D95B,#F4A65A,#D946EF,#3E7BFF,#10D95B,#F4A65A);background-size:180% 180%;animation:wave1 7s ease-in-out infinite}
+.qbox::after{background:linear-gradient(245deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0),rgba(255,255,255,.18),rgba(255,255,255,0));background-size:260% 260%;animation:wave2 4.6s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes wave1{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes wave2{0%{background-position:100% 0%}50%{background-position:0% 100%}100%{background-position:100% 0%}}
-.qtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.qprog{display:flex;gap:6px;flex:1}
-.qprog i{flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,.14);transition:background-color .3s ease}
-.qprog i.on{background:#10D95B}
 .qlater{color:var(--mu);font-weight:600;font-size:calc(15*var(--fs));padding:6px 4px}
-.qmeta{margin-top:18px;font-size:calc(13*var(--fs));font-weight:700;color:#10D95B;letter-spacing:.02em}
 .qstage{flex:1;overflow:auto;margin-top:8px;padding:4px 6px}
 .qstage h2{font-size:clamp(26px,7vw,32px);font-weight:700;letter-spacing:-.03em;line-height:1.08}
 .qstage p{color:rgba(255,255,255,.74);font-size:calc(15*var(--fs));line-height:1.4;margin-top:10px;font-weight:600;letter-spacing:.01em}
-.qf{display:flex;flex-direction:column;gap:10px;margin-top:22px}
-.qi{display:flex;align-items:center;gap:12px}
-.qi b{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:#10D95B;color:#07130C;font-size:calc(15*var(--fs));font-weight:700}
 .qstage input,.qstage textarea{background:rgba(255,255,255,.08);font-size:calc(17*var(--fs));font-weight:600;padding:15px 16px;border-radius:var(--r2)}
 .qstage textarea{min-height:120px;resize:none;line-height:1.4}
 .qin{animation:qstep .34s cubic-bezier(.23,1,.32,1) both}
@@ -819,11 +816,17 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .edgecard{gap:16px;justify-content:flex-start}
 .ring{position:relative;flex:none;width:118px;height:118px}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ring .rt{fill:none;stroke:rgba(255,255,255,.1);stroke-width:17}
-.ring .rf{fill:none;stroke:#10D95B;stroke-width:17;stroke-linecap:butt;transition:stroke-dasharray .62s cubic-bezier(.23,1,.32,1),opacity .2s linear}
+.ring .rt{fill:none;stroke:rgba(255,255,255,.1);stroke-width:21}
+.ring .rf{fill:none;stroke:#10D95B;stroke-width:21;stroke-linecap:butt;transition:stroke-dasharray .62s cubic-bezier(.23,1,.32,1),opacity .2s linear}
 .ring .rf.e0{opacity:0}
-.ring .rfull{fill:none;stroke:#10D95B;stroke-width:17;opacity:0;transition:opacity .15s linear .5s}
-.ring .rfull.on{opacity:1}
+.ring .rfull{fill:none;stroke:#10D95B;stroke-width:21;opacity:0}
+/* När allt är klart växer alla tre blocken medsols in i gluggen framför sig, samtidigt och i ringens gröna */
+.ring .rgap{fill:#10D95B;transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0)}
+.ring .rgap.on{transform:none;transition:transform .55s cubic-bezier(.65,0,.35,1) .6s}
+.ring .rfull.on{opacity:1;transition:opacity .01s linear 1.16s}
+/* Delarnas namn längs ringens utsida (ringLab) */
+.ring .rlab{opacity:0;transition:opacity .4s ease;pointer-events:none}.ring .rlab.on{opacity:1;transition-duration:.2s}
+.ring .rlab text{fill:#A3A1AD;font-size:10.5px;font-weight:600;letter-spacing:.02em}
 .ring .rhit{position:absolute;top:0;bottom:0;width:50%;border-radius:0}
 .ring .rhq{left:0}.ring .rhr{right:0}
 .ring .rback{position:absolute;inset:-6px;border-radius:50%;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -886,7 +889,7 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 /* ---------- Ringen centrerad + 1 % ---------- */
 .edgecard{position:relative;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:0}
 .edgecard .ewrap{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
-.edgecard .ring{width:136px;height:136px}
+.edgecard .ring{width:148px;height:148px}
 .edgecard .ring .rmid b{font-size:calc(28*var(--fs))}
 .edgecard .rside{align-items:center;gap:4px;width:100%}
 .edgecard .rside .lbl2{margin-bottom:4px}
@@ -914,7 +917,11 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 /* Ingen ruta och inget ljus runt ringen: varken kantljus eller ljuspuls */
 .edgecard.nobox::after,.edgecard.nobox::before{display:none!important}
 .edgecard.nobox{box-shadow:none!important;overflow:visible}
-.edgecard.nobox+.today-h{margin-top:2px}
+/* v3.25: ringen med sin statusrad är en del, To-do är nästa. Pluset sitter mitt under rubriken, i en mild grå. */
+.rst .tts{justify-content:center;margin-top:10px}
+.today-h.tdh{flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-top:46px;padding:0 4px 6px;text-align:center}
+.tdh .rbtn{width:44px;height:44px;background:var(--s2);color:rgba(245,244,247,.72)}
+@media (max-height:740px){.today-h.tdh{margin-top:34px}}
 /* Luft mellan sektionerna (v3.10), som Apple: 12 px inom en sektion, 32 px mellan sektionerna
    (hjälten · ringen med To-do och Tomorrow · Your journey · Finances). Ekonomins luft ligger i rubriken. */
 #app>#edgecard,#app>#jcard{margin-top:20px}
@@ -929,12 +936,19 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .edgecard .pct,.edgecard .pct *{transition:none!important}
 /* ---------- Frågorna i bildrutan ---------- */
 .qo.inhero{position:absolute;inset:0;z-index:30}
-.qo.inhero .qbg{display:none}
-.qo.inhero .qbox{position:absolute;inset:0!important;max-width:none;margin:0;border-radius:var(--r4);padding:22px 20px 20px;
-  background:rgba(8,8,12,.32);-webkit-backdrop-filter:blur(24px) saturate(.7) brightness(.62);backdrop-filter:blur(24px) saturate(.7) brightness(.62)}
+/* Den lilla ringens glas när den flyger till dagens ring */
+.qmg{position:absolute;inset:2.5px;border-radius:50%}
+/* Glaset är ett eget lager bakom frågan (v3.26). Regnbågsringen ändrar dess storlek och hörn, för backdrop-filter följer inte clip-path i alla webbläsare */
+.qo.inhero .qbox{position:absolute;inset:0!important;max-width:none;margin:0;border-radius:var(--r4);padding:22px 20px 20px}
+.qo.inhero .qbg,.qmg,.qo.inhero.qa .qbox{background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.045) 45%,rgba(255,255,255,.075));-webkit-backdrop-filter:blur(26px) saturate(1.2) brightness(.56);backdrop-filter:blur(26px) saturate(1.2) brightness(.56)}
+.qo.inhero .qbg{border-radius:var(--r4)}.qo.inhero .qbg+.qbox{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.qo.inhero.fade .qbg{animation:fadeout .24s ease both}
+/* v3.23: rutan är genomskinligt, frostat glas. Hjältens egen svarta botten och toning tonas bort så länge frågan är öppen, så att bilden eller sidans ljus syns igenom. */
+.hero{transition:height .5s cubic-bezier(.32,.72,0,1),background-color .5s ease}.hero::after{transition:opacity .5s ease}
+/* Finns ingen egen bild ligger själva kortet kvar bakom frågorna: bakgrunden får aldrig försvinna (v3.26) */
+.hero:not(.noimg):has(>.qo){background-color:transparent}.hero:not(.noimg):has(>.qo)::after{opacity:0}
 .qo.inhero .qstage h2{font-size:clamp(22px,6.2vw,28px)}
 .qo.inhero .qstage p{font-size:calc(15*var(--fs));margin-top:8px}
-.qo.inhero .qf{margin-top:16px;gap:8px}
 .qo.inhero .qstage input{padding:13px 14px;font-size:calc(17*var(--fs))}
 .qo.inhero .qstage textarea{min-height:96px;font-size:calc(17*var(--fs))}
 .qo.inhero .qnav button{padding:15px 12px}
@@ -956,10 +970,12 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 @keyframes drift{from{transform:none}50%{transform:scale(1.06) translate(-1.2%,-.8%)}to{transform:scale(1.035) translate(1%,.7%)}}
 .hero img{animation:drift 28s ease-in-out var(--dd,0s) infinite alternate;will-change:transform}
 .hero.boot img{animation:settle 1.6s cubic-bezier(.23,1,.32,1) both,drift 28s ease-in-out var(--dd,1.6s) infinite alternate}
-.qfly{position:fixed;z-index:90;pointer-events:none;will-change:transform}.qfly svg{width:100%;height:100%;display:block}
+.qfly{position:fixed;z-index:90;pointer-events:none;will-change:transform}
 .qdone{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
-.qdone svg{width:112px;height:112px;animation:popin .5s cubic-bezier(.23,1,.32,1) both}
-.qdone path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .45s ease-out .2s forwards}
+.qmini{position:relative;width:120px;height:120px}.qmini svg,.qfly svg{position:absolute}.qmr{inset:0;width:100%;height:100%;overflow:visible}.qck{inset:0;width:100%;height:100%}
+.qckw{position:absolute;inset:0;overflow:hidden}.qdone .qckw,.qdone .qck{will-change:transform}
+.qdone .qckw{transform:translateX(-76%)}.qdone .qck{transform:translateX(76%)}
+.qdone.go .qckw,.qdone.go .qck{transform:none;transition:transform .36s cubic-bezier(.3,0,.2,1)}
 /* ---------- Startanimation för rubrikerna ---------- */
 .pgi{position:absolute;left:0;right:0;height:0;z-index:95;overflow:visible;pointer-events:none;z-index:1}
 .bw{z-index:2}
@@ -1181,24 +1197,25 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 /* Färgval i dagens kolumn + inställningar där resten av sidan tonats bort */
 #pgin,.prh,#pr .phd,#pr .pempty,#pr .pch{transition:opacity .22s var(--ease-out)}
 #pr{position:relative}
-#pr.pediting #pgin,#pr.pediting .phd,#pr.pediting .pch{pointer-events:none}
+#pr>.pwrap{transition:opacity .75s ease}#pr.pediting>.pwrap{opacity:0;pointer-events:none;transition-duration:.5s}
 .pov{position:absolute;inset:0;pointer-events:none;z-index:3}
 .pcs{position:absolute;padding:0;border-radius:7px;background:var(--hg,rgb(var(--hc)));display:grid;place-items:center;pointer-events:auto;-webkit-tap-highlight-color:transparent}
 .pcs svg{opacity:0;transition:opacity .15s}
 .pcs.on svg{opacity:1}
-.ped{position:absolute;pointer-events:auto;display:flex;flex-direction:column;gap:10px}
-.ped input{background:var(--s2);font-size:calc(17*var(--fs));font-weight:600}
-.ped .seg2 button{padding:11px 0;font-size:calc(13*var(--fs));letter-spacing:-.015em;white-space:nowrap}
-.ped .pgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;background:rgba(255,255,255,.07);border-radius:var(--r2);padding:10px 6px 6px 14px}
-.ped .pgo[hidden],.ped .tgl[hidden]{display:none}
-.ped .pgo>span{flex:1 0 100%;font-size:calc(13*var(--fs));font-weight:600;color:var(--mu)}
-.ped .pgo .stepper{flex:1;justify-content:space-between}
-.ped .pgo .stepper{gap:4px}
-.ped .pgo .stepper button{width:38px;height:38px;border-radius:var(--r1);font-size:calc(17*var(--fs));display:grid;place-items:center}
-.ped .pgo .stepper b{min-width:40px;font-size:calc(22*var(--fs))}
-.ped .tgl{padding:12px 14px;font-size:calc(15*var(--fs))}
-.ped .acts{display:flex;gap:8px;margin-top:2px}
-.ped .btn{padding:13px 8px}
+.prform{position:absolute;pointer-events:auto;display:flex;flex-direction:column;gap:10px}
+.prform input{background:var(--s2);font-size:calc(17*var(--fs));font-weight:600}
+.prform .seg2 button{flex:1 1 auto;min-width:0;padding:11px 2px;font-size:calc(13*var(--fs));letter-spacing:-.015em;white-space:nowrap}
+html[lang=sv] .prform .seg2[data-g=m] button{font-size:calc(12*var(--fs));letter-spacing:-.03em}
+.prform .pgo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;background:rgba(255,255,255,.07);border-radius:var(--r2);padding:10px 6px 6px 14px}
+.prform .pgo[hidden],.prform .tgl[hidden]{display:none}
+.prform .pgo>span{flex:1 0 100%;font-size:calc(13*var(--fs));font-weight:600;color:var(--mu)}
+.prform .pgo .stepper{flex:1;justify-content:space-between}
+.prform .pgo .stepper{gap:4px}
+.prform .pgo .stepper button{width:38px;height:38px;border-radius:var(--r1);font-size:calc(17*var(--fs));display:grid;place-items:center}
+.prform .pgo .stepper b{min-width:40px;font-size:calc(22*var(--fs))}
+.prform .tgl{padding:12px 14px;font-size:calc(15*var(--fs))}
+.prform .acts{display:flex;gap:8px;margin-top:2px}
+.prform .btn{padding:13px 8px}
 .pdel{align-self:center;color:var(--red);font-weight:700;font-size:calc(15*var(--fs));padding:8px 12px}
 .bs .ptg{display:flex;align-items:center;gap:10px;margin-top:10px}
 .bs .ptg>span{flex:1;font-size:calc(15*var(--fs));font-weight:600}
@@ -1239,12 +1256,8 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .pbn span{display:inline-block}
 /* Ikonen är en del av bakgrunden: svart, tunna linjer, nästan lika stor som rutan, centrerad */
 .pbw>.pbic{position:absolute;z-index:0;left:4%;top:50%;width:92%;transform:translateY(-50%);aspect-ratio:1;height:auto;color:#000;opacity:.24;pointer-events:none}
-/* Vattnet (Clarity) täcker hela rutan som ljuset i en pool: vitt i stället för svart */
-.pbw>.pbic.pbfull{left:0;top:0;width:100%;height:100%;transform:none;aspect-ratio:auto;color:#fff;opacity:.92}
 
 .pbw.press{transform:scale(.97)}
-/* Litet sken: mjukt ljus uppe till vänster + en tunn ljuskant överst, som glas. Ingen glow utanför rutan. */
-.pbw{--sheen:radial-gradient(110% 70% at 22% -8%,rgba(255,255,255,.26),rgba(255,255,255,.08) 38%,transparent 62%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.08)}
 .pbtop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0;text-shadow:0 1px 10px rgba(0,0,0,.14)}
 .pbth{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%}
 .pbtop small:empty{display:none}
@@ -1252,51 +1265,18 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 .pbtop span{font-size:calc(13*var(--fs));font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .pbtop em{flex:none;display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:calc(13*var(--fs));font-weight:700;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;font-family:var(--round)}
 .pbtop em svg{width:14px;height:14px}
-.pbw.lift{z-index:6;transform:scale(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 40px rgba(0,0,0,.6);transition:transform .22s var(--ease-out),box-shadow .22s ease}
+.pbw.lift{z-index:6;transform:scale(1.05);box-shadow:inset 0 0 6px 3px rgba(255,255,255,.055),0 18px 40px rgba(0,0,0,.6);transition:transform .22s var(--ease-out),box-shadow .22s ease}
 .pbw.drag{transition:none;cursor:grabbing}
 /* Den flygande kopian under öppna/stäng */
 .pbnfly{position:absolute;left:0;top:0;z-index:54;margin:0;pointer-events:none;color:#fff;font-weight:700;font-family:var(--disp);line-height:1.1;letter-spacing:-.02em;white-space:nowrap;transform-origin:0 0;text-shadow:0 1px 14px rgba(0,0,0,.14)}
 /* Helskärmen: mesh-hero högst upp som tonar ut i svart, samma uppbyggnad som Cashflow */
-.pbrs{display:flex;flex-direction:column;gap:8px}
-.pbrs:empty{display:none}
-.pbru{position:relative;border-radius:var(--r3);overflow:hidden}
-.pbdel{position:absolute;top:0;right:0;bottom:0;width:30%;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;
-  background:var(--red);color:#fff;font-weight:700;font-size:calc(15*var(--fs));border-radius:var(--r3);visibility:hidden}
-.pbru.sw .pbdel{visibility:visible}
-.pbrc{position:relative;display:flex;align-items:center;gap:12px;padding:15px 12px 15px 16px;border-radius:var(--r3);
-  background:rgba(18,18,24,.66);
-  cursor:pointer;touch-action:pan-y;transition:transform .14s var(--ease-out)}
-.pbrc.snap{transition:transform .3s var(--ease-out)}
-.pbrc.press{transform:scale(.98)}
-.pbru.sw .pbrc.press{transform:none}
-.pbrt{flex:1;min-width:0;font-size:calc(17*var(--fs));font-weight:600;line-height:1.32;overflow-wrap:anywhere}
-.pbrt small{display:block;font-size:calc(13*var(--fs));font-weight:700;color:var(--mu);margin-bottom:3px}
-.pbw.big .pbvt{flex:none;display:flex;align-items:center;gap:5px;padding:8px 12px 8px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:calc(15*var(--fs));font-variant-numeric:tabular-nums;font-family:var(--round);color:var(--mu)}
-.pbvt svg{width:16px;height:16px}
-.pbw.big .pbvt.on{background:var(--m1);color:#08080B}
-.pbvt.pop{animation:dotpop .42s cubic-bezier(.23,1,.32,1)}
-.pbplus{align-self:flex-start;margin-top:4px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:var(--tx)}
-.pbru.new{animation:popin .42s var(--ease-out) both}
 /* Inmatning: samma fält som resten av appen */
-.pbnew{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:var(--r3);background:rgba(18,18,24,.66);}
-.pbru.ed .pbrc{flex-direction:column;align-items:stretch;gap:8px;padding:10px;cursor:default}
 .pbtw{display:flex;gap:8px;align-items:center}
-.pbifc{flex:none;height:46px;padding:0 15px;border-radius:var(--r2);background:var(--s2);font-weight:700;font-size:calc(15*var(--fs));color:var(--tx)}
-.pbifw[hidden],.pbifc[hidden]{display:none}
-.pbifl{display:grid;place-items:center;pointer-events:none;background:transparent;color:var(--mu);padding:0 8px 0 6px}
-.pbea{display:flex;align-items:center;gap:6px}
-.pbvs{display:flex;align-items:center;gap:6px;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--round);margin-right:auto;padding-left:2px;color:var(--mu)}
-.pbvs button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--s2);color:var(--tx)}
-.pbvs>svg{width:16px;height:16px}
+.pbea{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 .pbrd{color:var(--red);font-weight:700;font-size:calc(15*var(--fs));padding:8px 10px}
 .pbok{background:var(--tx);color:var(--bg);font-weight:700;font-size:calc(15*var(--fs));padding:10px 18px;border-radius:999px}
 /* Redigera widget */
 .pbw.big .pbnm{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.02em;background:rgba(18,18,24,.66);}
-.pbsw{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:12px 8px 6px}
-.pbsw button{position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent}
-.pbsw button svg{position:relative;z-index:1;opacity:0;transition:opacity .15s}
-.pbsw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #fff}
-.pbsw button.on svg{opacity:1}
 .pbw.big .acts{display:flex;gap:8px;margin-top:8px}
 .pbw.big .btn.fill{background:var(--tx);color:var(--bg)}
 .pbis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:6px 2px 4px}
@@ -1310,8 +1290,6 @@ html.gymmode #gym .stage svg{max-height:calc(100svh - var(--gtop,200px) - env(sa
 /* Stor widget (som Apples stora widget): hela bredden, minst kvadratisk, växer om innehållet kräver det.
    Bakgrundens ikon/poolnät blir suddig, innehållet ligger i en kolumn. */
 .pbw.big{grid-column:1/-1;aspect-ratio:auto;min-height:var(--pbbig,340px);justify-content:flex-start;align-items:stretch;padding:22px 14px 14px;cursor:default;touch-action:pan-y}
-.pbw.big>.pbic:not(.pbsharp){filter:blur(8px)}
-.pbw.big>.pbic.pbfull{transform:scale(1.06)}
 .pbin{display:flex;flex-direction:column;gap:10px;min-width:0}
 .pbbn{font-size:var(--pbfsb,48px);padding:2px 0 8px;cursor:pointer}
 .pbw.ed .pbbn{cursor:default}
@@ -1360,12 +1338,13 @@ html .cfw .sum,html .cfbig,html .cfs b,html .cfr .cfd b,html .cfr .cfa,html .sta
 .cm-menu button:active{background:rgba(255,255,255,.08)}
 .cm-menu button.danger{color:#FF5B4A}
 @keyframes cmIn{from{opacity:0;transform:scale(.86)}}
-.hero.noimg{background:radial-gradient(120% 80% at 50% 0%,#1A1A22,var(--s1) 70%)}
-.hero.noimg::after{background:none}
+.hero.noimg::after{background:radial-gradient(120% 80% at 50% 0%,#1A1A22,var(--s1) 70%)}
 .hero-top .hadd{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .hero-top .hadd:active{transform:scale(.92)}
 /* Ingen bild än: ett stort plus mitt i rutan */
-.hero .hbig{position:absolute;left:50%;top:42%;z-index:2;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .15s var(--ease-out),opacity .2s ease}
+.hero .hbig{position:absolute;left:0;right:0;top:30%;z-index:2;width:max-content;max-width:90%;margin:0 auto;padding:0 14px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;font-size:calc(16*var(--fs));font-weight:700;line-height:1.25;white-space:nowrap;transition:transform .15s var(--ease-out),opacity .2s ease}
+.hero .hbig i{flex:none;width:var(--hb,76px);height:var(--hb,76px);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}.hero .hbig i svg{width:45%;height:45%}
+.hero .hbig.row{flex-direction:row;gap:10px}.hero .hbig.row::after{content:'';position:absolute;inset:-5px 0}
 .hero .hbig:active{transform:scale(.92)}
 .hero:has(>.qo) .hbig{opacity:0;pointer-events:none}
 .hero:has(>.qo) .hadd{pointer-events:none}
@@ -1515,7 +1494,7 @@ svg[viewBox="0 0 24 24"]:not(.pbic) :is(path,line,circle,rect,polyline,polygon,e
 #wk .wkb button:active{transform:scale(.98)}
 #wk .wkci p b{color:#F5F4F7;font-weight:700}
 #wk .wkci.cmp p,#wk .wkci.cmp .wksrc{display:none}
-#wk .wkci.cmp::after{content:'Tap to read why';display:block;margin-top:8px;font-weight:600;font-size:calc(13*var(--fs));color:#7E7D88}
+#wk .wkci.cmp::after{content:var(--t-why,'Tap to read why');display:block;margin-top:8px;font-weight:600;font-size:calc(13*var(--fs));color:#7E7D88}
 #wk .wkst{display:flex;align-items:center;gap:10px;margin:9px 0 1px}
 #wk .wkst b{font-weight:700;font-size:calc(28*var(--fs));line-height:1;letter-spacing:-.04em;color:#6E6D78;white-space:nowrap}
 #wk .wkst b.b{color:#10D95B}#wk .wkst span{font-weight:700;font-size:calc(22*var(--fs));color:#6E6D78}
@@ -1795,3 +1774,228 @@ html.segmv .seg2 button.on{transition:color .18s ease}
 
 /* Hjältebilden har ingen vit tonad kant (v3.15.3) */
 .hero::before,html.sq .hero::before{display:none}
+
+/* ---------- Morgonfrågorna (v3.18): en viktigaste sak, när, och stäng ---------- */
+.qx{position:absolute;right:10px;top:8px;z-index:3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:rgba(245,244,247,.6)}
+.habit .due.when{background:rgba(16,217,91,.14);color:#10D95B}
+.habit .due.when+.due{margin-left:6px}
+.qa3 em{font-style:normal;font-weight:600;color:#10D95B;margin-left:4px}
+.tc3 button.tq{min-height:44px;margin:-12px 0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:rgba(245,244,247,.3)}
+.tc3 .tts{white-space:nowrap;font-size:calc(13*var(--fs))}
+.tc3 .tth{min-width:0}
+
+/* ---------- Grön rad när habiten är klar (v3.18): ljus som glider ut från dagens ruta, habiten behåller sin färg ---------- */
+.prr::before{inset:1px -1px;background:linear-gradient(90deg,rgba(16,217,91,0) 10%,rgba(16,217,91,.15) 44%,rgba(16,217,91,.46) 82%,rgba(16,217,91,.56));transform-origin:83% 50%;transition:opacity .32s ease}
+.prr.done::before{opacity:1}
+.prr.fresh::before{animation:prlight .72s cubic-bezier(.23,1,.32,1) both}
+@keyframes prlight{from{opacity:0;transform:scaleX(.12)}45%{opacity:1}to{opacity:1;transform:none}}
+.prr.undone::before{animation:prdark .32s cubic-bezier(.4,0,1,1) both}
+@keyframes prdark{from{opacity:1}to{opacity:0}}
+
+/* ---------- Playbook: en sak att göra nu (v3.18) ---------- */
+.pbm{overflow:visible}
+.pbm p,.pbask p{font-size:calc(26*var(--fs));font-weight:700;letter-spacing:-.025em;line-height:1.16;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 14px rgba(0,0,0,.2)}
+.pbm p.ln{font-size:calc(22*var(--fs));line-height:1.2}
+.pbst{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:calc(13*var(--fs));font-weight:700;color:rgba(255,255,255,.86)}
+.pbds{display:inline-flex;gap:4px}
+.pbds i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.pbds i.on{background:#fff;box-shadow:none}
+.pbacts{display:flex;gap:8px;margin:18px 0 6px}
+.pbgo,.pbhb{min-height:52px;border-radius:999px;font-size:calc(17*var(--fs));font-weight:700;padding:0 18px;white-space:nowrap}
+.pbgo{flex:1;background:#fff;color:#08080B}
+.pbask{text-align:center;margin:auto 0;padding:0 2px}
+.pbask small{display:block;font-size:calc(15*var(--fs));color:rgba(255,255,255,.82);text-shadow:0 1px 10px rgba(0,0,0,.18);font-weight:600;padding:0 8px;margin-bottom:14px}
+.pbask p{font-size:calc(32*var(--fs))}
+.pbask .pbacts{margin-top:26px}.pbhb{flex:1;background:rgba(8,8,11,.3);color:#fff}
+.pbin{flex:1}
+/* Verktygen */
+.pbtb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:8px 0}
+.pbbr{position:relative;width:210px;height:210px}
+.pbbr i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.5),rgba(255,255,255,.16) 62%,rgba(255,255,255,.26));animation:pbbr 10s infinite both;animation-delay:var(--bd)}
+.pbbr i+i{background:rgba(255,255,255,.12);animation-name:pbbr2}
+@keyframes pbbr{0%{transform:scale(.4);animation-timing-function:cubic-bezier(.45,0,.4,1)}24%{transform:scale(.8);animation-timing-function:cubic-bezier(.45,0,.4,1)}36%{transform:scale(.94);animation-timing-function:cubic-bezier(.45,0,.35,1)}100%{transform:scale(.4)}}
+@keyframes pbbr2{0%{transform:scale(.46);animation-timing-function:cubic-bezier(.45,0,.4,1)}24%{transform:scale(.88);animation-timing-function:cubic-bezier(.45,0,.4,1)}36%{transform:scale(1.04);animation-timing-function:cubic-bezier(.45,0,.35,1)}100%{transform:scale(.46)}}
+.pbtw2{font-size:calc(24*var(--fs));font-weight:700;letter-spacing:-.02em;text-shadow:0 1px 14px rgba(0,0,0,.2)}
+.pbtl2{font-size:calc(15*var(--fs));font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--round);color:rgba(255,255,255,.8)}
+.pbfr{position:relative;width:210px;height:210px;display:grid;place-items:center}
+.pbfr svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.pbfr circle{fill:none;stroke:rgba(255,255,255,.2);stroke-width:10}
+.pbfr .p{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.pbfr b{font-size:calc(46*var(--fs));font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-family:var(--round);text-shadow:0 1px 14px rgba(0,0,0,.2)}
+.pbpm{display:flex;align-items:center;gap:12px;font-weight:700;color:rgba(255,255,255,.82)}
+.pbpm button{min-width:56px;height:44px;border-radius:999px;background:rgba(8,8,11,.28);color:#fff;font-size:calc(17*var(--fs));font-weight:700;font-family:var(--round)}
+.pbtm{display:flex;flex-direction:column;gap:8px}
+.pbti3{display:flex;align-items:center;gap:8px;padding:6px 4px 6px 16px;border-radius:var(--r3);background:rgba(18,18,24,.66);font-size:calc(17*var(--fs));font-weight:600}
+.pbti3 span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pbti3 button{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mu)}
+.pbtm .pbtw{padding:8px;border-radius:var(--r3);background:rgba(18,18,24,.66)}
+.pbtm .pbti2{flex:1;min-width:0}
+.pbtm .pbti2::placeholder{color:rgba(255,255,255,.62);opacity:1}
+.pbkp{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff}
+.pbtl{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-style:normal;font-size:calc(17*var(--fs));font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--round);color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.3)}
+/* Playbook-förslaget på Edge */
+.nu{display:flex;align-items:center;gap:4px;margin:-8px 0 20px}
+.nub{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 6px;text-align:left}
+.nui{position:relative;flex:none;width:44px;height:44px;border-radius:13px;overflow:hidden}
+.nui .pbic{position:absolute;inset:7px;width:30px;height:30px;color:#fff;stroke-width:1.7}
+.nut{min-width:0}
+.nut b{display:block;font-size:calc(17*var(--fs));font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.nut small{display:block;font-size:calc(15*var(--fs));font-weight:600;color:var(--mu);line-height:1.3;margin-top:1px}
+.nux{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){.pbbr i{transform:scale(.7)}}
+@media (max-height:740px){.pbtb{flex:none;padding:0}.pbbr,.pbfr{width:190px;height:190px}.pbask{margin:18px 0 0}}
+
+/* ---------- Playbook: ny struktur (v3.19) ----------
+   Sidan: det som passar just nu, sedan vad man behöver, sedan det som funkar för en. Rutan: läget, en sak att göra, en knapp. */
+#pbnow>.h2,#pbwk>.h2{text-align:center;padding:4px 0 12px}
+.pbhd{padding-top:16px!important;align-items:center!important}
+#pbwk:not(:empty){margin-top:18px}
+.pbg>.pbw:not(.big){aspect-ratio:1/.62;padding:10px 14px}
+.pbg>.pbw:not(.big)>.pbic{left:50%;width:66%;margin-left:-33%}
+.pbnc{position:relative;overflow:hidden;border-radius:var(--r4);padding:22px 16px 16px;display:flex;flex-direction:column;gap:18px;color:#fff;cursor:pointer;text-align:center;}
+.pbnc>*{position:relative;z-index:1}
+.pbnc p{font-size:calc(24*var(--fs));font-weight:700;letter-spacing:-.025em;line-height:1.18;text-wrap:balance;overflow-wrap:anywhere;padding:0 6px;text-shadow:0 1px 14px rgba(0,0,0,.24)}
+.pbnc .pbgo{width:100%;flex:none;font-variant-numeric:tabular-nums}
+.pbgo:active,.pbhb:active,.pbch button:active,.pbsec button:active,.pbwl>button:active{transform:scale(.97)}
+.pbgo,.pbhb,.pbch button,.pbsec button,.pbwl>button{transition:transform .14s var(--ease-out),background-color .2s ease,color .2s ease}
+.pbch{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.pbch button{min-height:44px;padding:0 16px;border-radius:999px;background:rgba(8,8,11,.24);color:#fff;font-size:calc(15*var(--fs));font-weight:700;white-space:nowrap}
+.pbch button[aria-pressed=true]{background:#fff;color:#08080B}
+.pbfm input::placeholder{color:rgba(255,255,255,.4);opacity:1}
+.pbm{margin:auto 0;padding:20px 8px 6px;text-align:center;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .14s var(--ease-out)}
+.pbm.press{transform:scale(.98)}
+.pbm+.pbacts{margin:8px 0 0}
+.pbsec{display:flex;justify-content:center;gap:4px}
+.pbsec button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;font-size:calc(15*var(--fs));font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.pbfm{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px;border-radius:var(--r3);background:rgba(18,18,24,.66)}
+.pbfm label>span{display:block;font-size:calc(15*var(--fs));font-weight:700;color:rgba(255,255,255,.82);padding:0 4px 6px}
+.pbwl{display:flex;flex-direction:column;gap:12px}
+.pbwl>button{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:var(--r3);background:rgba(255,255,255,.085)}
+.pbwl .nut b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pbwl .pbst{justify-content:flex-start;margin-top:6px;color:var(--mu)}
+.pbwl .pbds i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}.pbwl .pbds i.on{background:#F3CD7A;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.pbm,.pbgo,.pbhb,.pbch button,.pbsec button,.pbwl>button{transition:none}}
+.pbch button{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Playbook i klart glas (v3.23, ägarens referensbild, godkänd i Claude Design) ----------
+   Ofärgat, fasat glas: tunn kant som växlar mellan ljus och mörk runt rutan, en mjuk fas 8 px in och svag skugga under. Ingen reflex, ingen ledstrip.
+   Ägaren ville ha svagare glans än i designen och lite genomskinlighet i allt vitt (--pbwh). Bara gradienter, box-shadow och en stillastående blur på fasen, ingen backdrop-filter. */
+#pb,.nui{--pbwh:rgba(255,255,255,.88)}
+.pbgl{--gl:#F3CD7A;--gr:var(--r4);position:relative;background:linear-gradient(158deg,rgba(255,255,255,.1),rgba(255,255,255,.04) 45%,rgba(255,255,255,.06));
+  box-shadow:4px 8px 16px -4px rgba(0,0,0,.42),1px 2px 4px rgba(0,0,0,.24)}
+.pbgl::before{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.4px;pointer-events:none;
+  background:conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.13) 0deg,rgba(255,255,255,.07) 40deg,rgba(0,0,0,.4) 66deg,rgba(0,0,0,.3) 94deg,rgba(255,255,255,.4) 116deg,rgba(255,255,255,.46) 140deg,rgba(255,255,255,.24) 190deg,rgba(255,255,255,.07) 232deg,rgba(0,0,0,.4) 252deg,rgba(0,0,0,.3) 274deg,rgba(255,255,255,.43) 296deg,rgba(255,255,255,.5) 322deg,rgba(255,255,255,.13) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.pbgl:not(.nui)::after{content:'';position:absolute;inset:8px;z-index:0;border-radius:calc(var(--gr) - 8px);pointer-events:none;filter:blur(1.7px);box-shadow:
+  0 0 4px 4px rgba(255,255,255,.035),inset 4px 5px 9px -1px rgba(0,0,0,.42),inset -4px 0 9px -2px rgba(0,0,0,.3),inset 0 -5px 9px -3px rgba(255,255,255,.07)}
+.pbw.pbtxtg::before,.pbw.pbtxtg::after{display:none!important}
+/* Under morphen: kanten ritas av fyra hörnbitar (pbEdge) och rutorna har mörk botten */
+.pbw.pbmo{box-shadow:none}.pbw.pbmo::before,.pbw.pbmo::after{display:none}
+.pbw>.pbeg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.pbeg>.pbgl{position:absolute;inset:0;border-radius:var(--r4);background:none;box-shadow:none}
+.pbg .pbgl{transition:transform .14s var(--ease-out),background-color .2s ease}
+.pbmv .pbw,.pbghost{background-color:rgba(17,14,12,.9)}
+.pbnc,.pbw.big{padding:26px 20px 20px}
+/* Liten ikon ovanför namnet. Går timern visas tiden under namnet i stället. */
+.pbw>.pbic{left:50%;top:calc(50% - 17px);width:26px;height:26px;margin-left:-13px;color:#F3CD7A;opacity:1;stroke-width:1.9}
+.pbg>.pbw:not(.big)>.pbic{left:50%;width:26px;margin-left:-13px}
+.pbw:not(.big)>.pbn{padding-top:34px}
+.pbw:has(>.pbtl)>.pbic{display:none}.pbw:has(>.pbtl)>.pbn{padding:0 0 22px}
+.padd.pbgl{--gr:22px;border-radius:50%;background:linear-gradient(158deg,rgba(255,255,255,.1),rgba(255,255,255,.04));color:var(--tx);box-shadow:2px 4px 8px rgba(0,0,0,.28)}
+.padd.pbgl::after{inset:4px;box-shadow:0 0 2px 3px rgba(255,255,255,.025),inset 2px 2px 5px -1px rgba(0,0,0,.34)}
+.nui.pbgl::before{padding:1px}
+.nui.pbgl .pbic{color:var(--gl)}
+.pbgo,.pbch button[aria-pressed=true],.pbw.big .btn.fill,.pbis button[aria-pressed=true],.pbis button.on{background:var(--pbwh)}
+.pbgl .pbgo{box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 14px -6px rgba(0,0,0,.4)}
+.pbch button:not([aria-pressed=true]){background:rgba(255,255,255,.07);box-shadow:inset 0 1px .5px rgba(255,255,255,.2),inset 0 -1px .5px rgba(255,255,255,.08),1px 2px 5px rgba(0,0,0,.26)}
+
+/* ---------- Morgonen: en fråga per skärm, ett tryck som svar (v3.20) ---------- */
+.qo.inhero .qstage{margin-top:2px;display:flex;flex-direction:column;padding:0 2px}
+.qo.inhero .qin{margin:auto 0;display:flex;flex-direction:column;gap:8px}
+.qo.inhero .qstage h2{font-size:clamp(24px,6.9vw,30px);text-align:center;text-wrap:balance;margin-bottom:8px}
+.qo.inhero .qstage input{text-align:center;border-radius:999px;padding:14px 18px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(16,217,91,.7);transition:box-shadow .2s ease}
+.qo.inhero .qstage input::placeholder{color:rgba(255,255,255,.62)}
+.qo.inhero .qstage input:focus{outline:none;box-shadow:inset 0 0 0 2.5px #10D95B}
+.qth{text-align:center;color:#10D95B!important;font-size:calc(17*var(--fs))!important;font-weight:700!important;margin:-6px 0 8px!important;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qrs{display:flex;flex-direction:column;gap:8px}
+.qrs button{min-height:50px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.09);color:var(--tx);font-size:calc(17*var(--fs));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .14s var(--ease-out),background-color .15s ease,color .15s ease}
+.qrs button:active{transform:scale(.98)}
+.qrs button.on{background:#10D95B;color:#07130C}
+/* Next visas när man skrivit något */
+.qo:not(.qed) .qnav{display:none}
+.qo:not(.qed) .qstage.typed+.qnav{display:flex}
+.qls{align-self:center;min-height:44px;padding:0 14px;font-size:calc(15*var(--fs));font-weight:700;color:rgba(255,255,255,.76)}
+.typed .qls{display:none}
+.qnav:empty{display:none!important}
+.qbk{right:auto;left:10px}.qbk[hidden]{display:none}
+@media (max-width:380px),(max-height:740px){.qrs{gap:6px}.qrs button{min-height:44px}.qo.inhero .qbox{padding-bottom:12px}.qo.inhero .qstage h2{margin-bottom:4px}}
+/* Regnbågsringen (02-qring.js) */
+.qring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4}
+.qintro .qbox>*{opacity:0}.qintro .qbox::before,.qintro .qbox::after{animation:none;opacity:0}
+.qintro.qgrow .qbox>*{opacity:1;transition:opacity .34s ease .56s}
+.qring0 .qbox,.qo.inhero.qring0 .qbg{animation:none}
+/* Skimret i ramen tonas in när ringen är framme, så bytet från SVG till ram inte syns */
+.qring0 .qbox::after{animation:wave2 4.6s ease-in-out infinite,fade .9s ease both}
+.qout .qbox::before,.qout .qbox::after{opacity:0}
+/* Bilden står still medan frågan ligger över den, annars räknas glaset om för varje bildruta */
+.hero:has(>.qo) img{animation-play-state:paused}.hero.boot:has(>.qo) img{animation-play-state:running,paused}
+/* Förklaringen till varför-frågan ligger längst ner i rutan */
+.qo.inhero .qstage .qwx{flex:none;margin:0 auto;padding:8px 0 4px;max-width:290px;text-align:center;text-wrap:balance;color:rgba(255,255,255,.76);font-size:calc(15*var(--fs));font-weight:600;line-height:1.35;animation:qstep .34s cubic-bezier(.23,1,.32,1) .04s both}
+/* Tom To-do: hela raden går att trycka på och pluset i texten har en mjuk glans som sveper förbi */
+#remh:empty{display:none}
+.tdnil{display:block;width:100%;font-weight:600;text-align:center;font-size:inherit}.tdnil:active{transform:scale(.98)}
+.gplus{display:inline-block;position:relative;width:1.15em;height:1.15em;margin:0 .12em;vertical-align:-.2em;background:linear-gradient(105deg,#D9DBDF 0%,#F7F8FA 34%,#fff 46%,#B9BDC4 58%,#E9EBEE 100%) 0 0/260% 100%;animation:gplus 5.5s ease-in-out infinite;
+  -webkit-mask:var(--gp) center/contain no-repeat;mask:var(--gp) center/contain no-repeat;--gp:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.5v17M3.5 12h17' stroke='%23000' stroke-width='4.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+@keyframes gplus{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
+/* Två till: går alltid att hoppa över */
+.qnext.skip{background:rgba(255,255,255,.13);color:var(--tx)}
+/* Flaggor i språkvalet */
+.flag{display:block;width:34px;height:23px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.flag svg{display:block;width:100%;height:100%}
+.smenu .cm-menu button small .flag{display:inline-block;width:24px;height:16px;border-radius:4px;vertical-align:-2.5px;margin-right:8px}.smenu .cm-menu button small .flag svg{opacity:1}
+/* Ditt why överst i bilden */
+.hwhy{position:absolute;z-index:4;left:18px;right:18px;top:38px;min-height:44px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;font-size:calc(17*var(--fs));font-weight:700;line-height:1.25;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+.hwhy small{font-size:calc(13*var(--fs));font-weight:700;color:rgba(255,255,255,.74)}
+.hwhy span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.hwhy.add{flex-direction:row;gap:6px;font-size:calc(15*var(--fs));color:rgba(255,255,255,.86)}
+.hero:has(>.qo) .hwhy{opacity:0;pointer-events:none}
+
+/* ---------- When? som en sol (v3.22) ---------- */
+.qsky,.qsky .sky,.qsky .sky i,.qsky .stars{position:absolute;inset:0}
+.qsky{z-index:0;border-radius:inherit;overflow:hidden;animation:fade .5s ease both}
+.sunq .qbox>:not(.qsky){z-index:2}.sunq .qbox>:not(.qsky):not(.qx){position:relative}
+.qsky .sky i,.samb i{opacity:0;will-change:opacity}
+.sk0{background:linear-gradient(#1C2340 0%,#3A4166 18%,#735F82 36%,#BC8084 50%,#EBA87E 59%,#FFD08A 64%)}
+.sk1{background:linear-gradient(#2B5A92 0%,#4A7FB6 18%,#7FABCF 36%,#B4CFD8 50%,#E2DDC4 59%,#F6E3B8 64%)}
+.sk2{background:linear-gradient(#0D4A98 0%,#1E6CC0 18%,#4693D7 36%,#7DB9E5 50%,#ACD5EC 59%,#C9E3EE 64%)}
+.sk3{background:linear-gradient(#1B4C90 0%,#3A72AF 18%,#729EC5 36%,#AFC2C8 50%,#E4D3B2 59%,#F7DCA6 64%)}
+.sk4{background:linear-gradient(#23365F 0%,#4A5B85 18%,#8F8693 36%,#D2A98A 50%,#F6C07C 59%,#FFD083 64%)}
+.sk5{background:linear-gradient(#17183A 0%,#3A2D57 18%,#7E476A 36%,#CF6A58 50%,#F78F49 59%,#FFAF55 64%)}
+.sk6{background:linear-gradient(#090B1C 0%,#18183A 18%,#3A264D 36%,#7F3F57 50%,#CE693F 59%,#F0934A 64%)}
+.qsky .stars{opacity:0;background:radial-gradient(circle 0.8px at 42% 9%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1.3px at 65% 12%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 0.7px at 6% 28%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1px at 11% 17%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1px at 39% 14%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1px at 31% 4%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1px at 38% 15%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1px at 41% 43%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1px at 15% 41%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1.3px at 68% 18%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 0.8px at 64% 20%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1px at 4% 21%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1px at 69% 15%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1.3px at 80% 21%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1.3px at 24% 17%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1px at 9% 8%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1.3px at 84% 20%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 1.3px at 93% 24%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 0.8px at 12% 29%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1.3px at 39% 14%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1.3px at 79% 23%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 0.8px at 45% 9%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 0.8px at 39% 40%,rgba(255,255,255,0.95),transparent),radial-gradient(circle 0.8px at 19% 24%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1px at 62% 4%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1px at 93% 8%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1px at 6% 23%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1px at 23% 44%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 0.7px at 41% 42%,rgba(255,255,255,0.5),transparent),radial-gradient(circle 1.3px at 41% 11%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 1.3px at 80% 13%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 0.7px at 50% 5%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 0.8px at 50% 26%,rgba(255,255,255,0.7),transparent),radial-gradient(circle 0.7px at 60% 16%,rgba(255,255,255,0.7),transparent)}
+.sarc{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:.1 8}
+.sarc .sa0{opacity:.14}.sarc .sa1{opacity:.5}
+/* Solen: vit skiva med mjukt sken högt upp, varm och lite större nära horisonten */
+.qsun{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.qsun i{position:absolute;border-radius:50%;translate:-50% -50%}
+.sbw{width:300px;height:300px;background:radial-gradient(closest-side,rgba(255,252,238,.95) 14%,rgba(255,247,220,.42) 22%,rgba(255,243,208,.17) 42%,rgba(255,240,200,.05) 70%,transparent)}
+.sbl{width:380px;height:380px;background:radial-gradient(closest-side,rgba(255,226,160,.9) 11%,rgba(255,190,104,.42) 20%,rgba(255,150,72,.17) 42%,rgba(255,130,60,.05) 70%,transparent)}
+.sdw{width:46px;height:46px;background:radial-gradient(closest-side,#fff 86%,rgba(255,253,244,.85) 96%,transparent)}
+.sdl{width:52px;height:52px;background:radial-gradient(closest-side,#FFF8E2 0,#FFF1CC 58%,#FFE4AC 82%,rgba(255,212,140,0))}
+.qsun .sdw{transition:transform .2s var(--ease-out)}.drag .sdw{transform:scale(1.14)}
+.shz{position:absolute;left:50%;top:var(--hy);width:460px;height:150px;margin:-75px 0 0 -230px;background:radial-gradient(closest-side,rgba(255,196,110,.62),rgba(255,140,70,.2) 50%,transparent)}
+.shl{position:absolute;left:0;top:calc(var(--hy) - 24px);width:100%;height:calc(100% - var(--hy) + 24px)}
+.shl path{fill:#0A0B10;fill-opacity:.46}.shl path:nth-child(2){fill-opacity:.62}.shl path:nth-child(3){fill:#08080B;fill-opacity:.97}
+.sunq .qstage{flex:1}.sunq .qstage .qin{margin:0;flex:1;gap:0}
+.sunq .qdate,.sunq .qstage h2,.sunq .qth{text-shadow:0 1px 12px rgba(8,12,30,.5)}
+.sunq .qth{color:#fff!important;margin:-2px 0 0!important}
+.sunq .qx{color:#fff}
+.spad{flex:1;min-height:150px;margin:0 -20px;touch-action:none;cursor:grab;outline:none;-webkit-tap-highlight-color:transparent}
+.spad:active{cursor:grabbing}
+.snm{text-align:center;font-size:calc(36*var(--fs));font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.shint{text-align:center;color:var(--mu);font-size:calc(15*var(--fs));font-weight:600;margin-top:4px;transition:opacity .3s ease}.shint.off{opacity:0}
+.qo.sunq .qnav{display:flex}
+/* Ljuset på resten av skärmen */
+.samb{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;animation:sambin .7s ease both;-webkit-mask:linear-gradient(transparent 90px,#000 300px,rgba(0,0,0,.5));mask:linear-gradient(transparent 90px,#000 300px,rgba(0,0,0,.5))}
+@keyframes sambin{from{opacity:0}}
+.mesh{transition:opacity .6s ease}body:has(>.samb) .mesh{opacity:.25}
+.samb i{position:absolute;inset:0}
