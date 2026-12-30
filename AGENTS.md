@@ -75,7 +75,8 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
 7. Påminn ägaren om att köra `git pull` i Edge-mappen på Macen och starta om appen på telefonen.
 
 **Testfällor:**
-- Med testdata kan lönearket ("Payday") ligga över hjälten. Tryck "Later" först.
+- Testa svep och tryck med riktiga touch-händelser (`Input.dispatchTouchEvent`, 16 ms mellan stegen), inte musklick: v3.28 bockade av raden på telefonen men var grön i testerna.
+- Med testdata kan löneraden ("Salary …") ligga överst i Finances. Sätt `salarySnooze` om den stör.
 - Plusknappen i en tom hjälte fångar tryck mitt i bilden.
 - Habits är sida 1 (`goPage(1)`). Diagrammet kräver habits som startade minst 6 dagar bakåt.
 - För att testa dagräknaren: sätt `start` bakåt, `ob:1` och ta bort `plDay` *innan* sidan laddas, till exempel med Playwright `add_init_script`.
@@ -115,7 +116,7 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
   - flikar `.jseg` med lysande linje under vald flik
 - **Typsnitt:**
   - Egna inbäddade EdgeBlock och EdgeRound. EdgeRound används **bara** för beloppen i ekonomin.
-  - Instrument Serif (kursiv) för citaten.
+  - Instrument Serif (kursiv) för ditt why i bilden på Edge.
   - Textstorlekar skrivs `calc(N*var(--fs))` (Dynamic Type).
 - **Regnbåge betyder alltid brandfärgerna** (v3.26, ägarens beslut): sand `#F4A65A`, lila `#D946EF`, blå `#3E7BFF`, grön `#10D95B`, i den ordningen. Aldrig röd–gul–grön–blå. De står i `QRB` (`02-qring.js`) och i `.qbox::before`.
 - **Färgbetydelser:**
@@ -132,8 +133,17 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
 - **Klassnamn som redan används:** `.pl`, `.prow`, `.pempty`, `.sk`, `.qa`, `.hbur/.hbr/.hbs/.hbc`, prefixet `wk` (walkthrough) och `.pl-d`. Kolla med grep innan du inför nya klassnamn.
 - `vib()` gör ingenting på iPhone i webbappar. I iOS-appen går den till Capacitors Haptics (v3.15.4): <=5 urvalsklick, 6–9 lätt, 10+ mellan, lista = lyckat.
 
+### Skriva text: aldrig i en ruta (v3.29, ägarens regel, gäller överallt)
+- Det man lägger till eller ändrar animeras upp på sin plats och man skriver direkt i det. Ingen `sheet()` för text eller siffror. Rutor finns kvar för annat: språk, valuta, datum, bilder, återställning, inklistrad backup.
+- Inga knappar för spara eller avbryt. Done, tryck utanför eller sidbyte sparar. Escape ångrar. Tom ny rad = försvinner, tömd gammal text = den gamla kommer tillbaka. Done skapar ingen ny rad.
+- Motorn är `src/js/02-write.js`: `wrOpen({row,fields,save,done})`, `wrText` för en ensam text, `wrGrow` för att låta raden växa ur sin knapp (och tillbaka). `WR` är den enda öppna redigeringen. Ekonomin ligger i `04-write-money.js`, gymmet i `07-write-gym.js`.
+- Fältet ska ha exakt textens mått så att inget rör sig när det blir skrivbart (mät, högst 1 px). Fokus måste sättas i samma tryck, annars kommer inte tangentbordet upp på iPhone.
+- En funktion som ritar om en sida börjar med `wrFlush()`, annars försvinner det man skriver. Knappar inne i en rad som redigeras ska ha `data-wr data-keep`.
+- Tester: `tests/smoke/skriv.test.mjs`.
+
 ### Tangentbord
-- **Tvinga aldrig scroll.** Appen flyttar bara ett fält som faktiskt är dolt, och då minimalt.
+- **Raden man skriver i glider alltid mjukt till precis ovanför tangentbordet (12 px)** och sidan går tillbaka när man är klar (ägaren 29 dec, v3.30). Allt sköts av `08-kbd.js`, lägg aldrig till egen `scrollIntoView`. Drar man själv i sidan släpper appen. iOS säger till först när tangentbordet är uppe, därför har appen höjden för varje iPhone-storlek från början (`kbStd`), sparar sedan den riktiga (`edge:kb`, siffror `edge:kbn`) och börjar i samma tryck, innan man skrivit något (v3.35). `interactive-widget` ska vara `resizes-visual`. Rutor längst ner använder `--kb`, som glider med samma fjäder (`kbVar`).
+- Nya fält fokuseras med `focus({preventScroll:true})`. Frågorna, arken och guiden har egen placering och rörs inte.
 - Om tangentbordet är uppe avgörs bara av `innerHeight − visualViewport.height`.
 - Inget fast överlägg (dimning, ring, panel) får synas medan man skriver.
 
@@ -175,21 +185,30 @@ Playbook, My Edge och Gym har mjuka färgmoln i sidans färg (sand, grön, blå)
 | Dagens edge / ringen | Frågor + påminnelser som morphar till "1 %" |
 | To-do / Tomorrow | Påminnelserna ("x of 3 done") och listan för imorgon |
 | Your journey / kurvan | Diagrammet på startsidan |
-| Hjälten | Bildrutan med dagens citat överst på Din edge |
+| Hjälten | Bildrutan med ditt why överst på Din edge |
 | Svarsvyn | Dagens svar i hjälten (tryck på hjälten) |
 | Walkthrough / guiden | Guiden som körs i riktiga appen |
 | Morph | En form förvandlas till en annan |
 | Preloadern / dagräknaren | Startskärmen med fyra färgade Edge / "Day N−1" som rullar till "Day N" |
 
 ## De fyra sidorna (kort)
-- **Din edge:** hjälten med citat, ringen, To-do, Tomorrow, Your journey och Finances (Private/Business).
+- **Din edge:** hjälten med ditt why, ringen, To-do, Tomorrow, Your journey och Finances (Private/Business).
   - **Ringen och kurvan (v3.18, v3.19):** tre lika stora delar: frågor, to-dos (andelen av dagsmålet, 2 av 3 = två tredjedelar) och habits (hel när tre habits är klara, `HBGOAL`, hur många man än har. Alla habits räknas lika). Allt klart ger +1 %, inget alls ger −1 % när dagen är slut. Utan klara habits kan ringen aldrig bli full (ägarens beslut 27 dec). Alltid tre block, aldrig två. Tryck på en ring som inte är full visar delarnas namn längs ringens utsida i ett par sekunder (`ringLab`).
-  - **Ringen och To-do är två delar (v3.25, ägarens beslut):** statusraden (`.rst`) hör till ringen, To-do-rubriken har bara pluset mitt under sig, i mild grå (`var(--s2)`).
+  - **Ringen och To-do är två delar (v3.25, ägarens beslut):** statusraden (`.rst`) hör till ringen, pluset (mild grå, `var(--s2)`) ligger sedan v3.28 mellan de to-dos som är kvar och de avklarade (`#remh`), och en ny to-do hamnar precis ovanför det.
   - **Ringens form (v3.22, ägarens bild):** tjocka block med raka ändar och smala, jämnbreda gluggar kl. 12, 4 och 8 (`RR`, `RW`, `RG`). Blocken fylls medsols. När allt är klart växer alla tre blocken medsols in i gluggen framför sig, samtidigt och i samma gröna (`.rgap`), och först därefter spelas 1 %. Aldrig vitt i animationen och aldrig två bitar (ägarens beslut 27 dec).
   - **Sviten (v3.19):** en dag räknas om minst en del av ringen är hel (`dayWon`). En enda habit räcker inte.
     - Ett gympass, eller en annan habit med veckomål, räknas som en gjord habit. En vilodag kostar aldrig något.
     - Gäller från `S.r3`. Passerade dagar låses i `S.hp`, så att gamla dagar aldrig räknas om när en habit tas bort. Använd `isFull(f)` för hela 1 %, aldrig en egen gräns.
-  - **Morgonfrågorna (v3.26: viktigaste saken, när, två till, varför):** en fråga per skärm. Först dagens sak i ett tomt fält. Visa aldrig förslag där: ägaren tycker att de blir irrelevanta. To-do-listan ligger bakom "Choose from To-do". Sedan When? som en sol man drar (`02-sun.js`, v3.22, ägarens idé): himlen är sju lager som tonas med opacity (`SUNK`), solen flyttas med transform, `sunOff()` måste köras på varje väg ut. Sedan två saker till (`QTWO`, v3.26) i tomma fält som aldrig krävs: tomt ger knappen Skip. Sist why, varje dag (v3.24, ägarens val), med ägarens förklaring: vet man varför blir det lättare att göra och "Same as last time". Ingen annan förklarande text på skärmen. Senaste svaret ligger i `S.why` och visas i `.hwhy` överst på Edge. Öppnas med en regnbågsring som växer till ramen i en enda rörelse utan stopp, och går samma väg tillbaka till en liten ring där checken ritas i grönt på frostat glas (`02-qring.js`, v3.26, ägarens idé). Ringen och det frostade glaset (`.qbg`, eget lager bakom `.qbox`) är en enda sak utan glipa, bilden ligger alltid bakom och rörs aldrig, inte heller kortet när egen bild saknas (testa alltid båda): `heroKeep()` ritar om allt runt den, och den har alltid den höga rutans mått. Skala aldrig ringen, rita om den, annars blir den suddig. `.hero.tall` ger bilden rätt höjd redan innan. Solens klass är `.qsun`, `.sun` är söndagarna i Habits och Gym. Går att stänga (`S.qOff`), då öppnas de inte av sig själva igen samma dag.
+  - **Svepet (v3.31):** `swDraw` i `06-events.js` ritar raden, Steps och Delete tillsammans, utan CSS-övergångar. Raden är genomskinlig, så inget får ligga under den, bara Delete går 1,5 px in under det heltäckande Steps: varje yta slutar exakt där nästa börjar (`sqGap`). Lägg aldrig transition på `transform` eller `clip-path` där. Färgerna (v3.33) är rena `#FFA921` och `--red` med mörka ikoner, utan toningar, genomskinlighet, ljuskant eller egna hörn. Bara rutan (`.swipe`) klipper ytterhörnen, med samma kontur som to-don. Steps är 25 % av raden och Delete 20 % (`DELW`), ikonerna ligger i ytornas optiska mitt (`--ox`). Knapparna ska vara helt bortklippta när raden är i vila, och to-do-raderna får inte ha `backdrop-filter`: båda delarna gav ett blink när svepet började (v3.34).
+  - **Checkar i to-dos (v3.28, ägaren valde "Ringen blir checkar", `02-steps.js`):** ringen delas i lika många bitar som checkar, och bitarna glider ner och blir checkarnas cirklar. En rad öppen åt gången.
+    - Data: `x.st=[{t,d}]` på raden i `S.rem`, `x.sb` = checkarna som de var innan raden blev klar. Varje kod som ändrar `S.doneLog` för en to-do ska anropa `tkDone`/`tkUndone`, och arkivering ska ta med `...tkKeep(x)`.
+    - Allt utseende räknas ur fjädrarna i `TK[id]` (`tkPaint`). Lägg aldrig till en CSS-övergång på `.tkr` och dess delar, då slutar rörelsen vara densamma åt båda hållen.
+    - Ägaren vill se tydligt hur varje bit blir sin egen cirkel (två steg, 1 s) och ha små mellanrum i ringen (högst 7,5°). Bitarna får aldrig korsa varandra: ringens övre bitar hör till listans övre checkar (`tkSlots`).
+    - Ingen notis om dagens procent efter morgonfrågorna (ägarens beslut): "det behövs inte".
+    - Svep åt vänster visar Steps och Delete (`swDraw`, `sqGap` i `06-events.js`): ytorna är exakta mellanrum mellan två likadana kanter, så inget syns bakom det genomskinliga kortet. Avklarade rader och Tomorrow har bara Delete.
+    - En to-do räknas som en i ringen, hur många checkar den än har. Den sista checken gör hela to-don klar.
+    - `.tkr` får aldrig ha `clip-path` eller `backdrop-filter`: då slutar glaset (`.tkg`) göra det bakom suddigt.
+  - **Morgonfrågorna (v3.26: viktigaste saken, när, två till, varför):** en fråga per skärm. Först dagens sak i ett tomt fält. Visa aldrig förslag där: ägaren tycker att de blir irrelevanta. To-do-listan ligger bakom "Choose from To-do". Sedan When? som en sol man drar (`02-sun.js`, v3.22, ägarens idé): himlen är sju lager som tonas med opacity (`SUNK`), solen flyttas med transform, `sunOff()` måste köras på varje väg ut. Sedan två saker till (`QTWO`, v3.26) i tomma fält som aldrig krävs: tomt ger knappen Skip. Sist why, varje dag (v3.24, ägarens val), med ägarens förklaring: vet man varför blir det lättare att göra. Under fältet ligger de tre senaste olika svaren (`whyLast`) som droppar av flytande glas (`02-liquid.js`, v3.27, ägarens önskan). De får inte likna skrivfältet (ägarens beslut): så breda som texten (`liqFit`) och i Instrument Serif. Droppen räknas ut på en canvas eftersom iPhone inte kan bryta ljus med `backdrop-filter`. Done tar förklaringens plats när man skriver, så att inget flyttar sig. Ingen annan förklarande text på skärmen. Senaste svaret ligger i `S.why` och visas centrerat i `.hwhy` nere i bilden på Edge, med själva frågan under (ägarens beslut). **Inga citat någonstans i appen** (borttagna v3.27, ägarens beslut). Öppnas med en regnbågsring som växer till ramen i en enda rörelse utan stopp, och går samma väg tillbaka till en liten ring där checken ritas i grönt på frostat glas (`02-qring.js`, v3.26, ägarens idé). Ringen och det frostade glaset (`.qbg`, eget lager bakom `.qbox`) är en enda sak utan glipa, bilden ligger alltid bakom och rörs aldrig, inte heller kortet när egen bild saknas (testa alltid båda): `heroKeep()` ritar om allt runt den, och den har alltid den höga rutans mått. Skala aldrig ringen, rita om den, annars blir den suddig. `.hero.tall` ger bilden rätt höjd redan innan. Solens klass är `.qsun`, `.sun` är söndagarna i Habits och Gym. Går att stänga (`S.qOff`), då öppnas de inte av sig själva igen samma dag.
 - **Gym (blått):**
   - Linjefigur som ritas fram och morphar till en pose per muskelgrupp.
   - Veckans pass visas som prickar. Söndagens S är röd.

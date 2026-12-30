@@ -36,6 +36,13 @@
       'c0 '+(-a)+' 0 '+(-ab)+' '+d+' '+(-abc)+'a'+R+' '+R+' 0 0 1 '+arc+' '+(-arc)+'c'+c+' '+(-d)+' '+bc+' '+(-d)+' '+abc+' '+(-d)+'Z';
   }
   window.sqPath=path;
+  // Ytan mellan två likadana högerkanter, vid x1 och x2 (svepet). Går utanför elementet uppe och nere, så att bara elementets egen kant syns där.
+  window.sqGap=function(h,R,x1,x2){
+    var q=path(2*h,h,R).match(/-?[\d.]+/g).map(Number),p=f(2*h-q[0]),a=q[2],ab=q[4],abc=q[6],d=q[7],r=q[8],arc=q[13],c=f(abc-ab),bc=f(abc-a);
+    var A=function(s,x,y){return 'a'+r+' '+r+' 0 0 '+s+' '+x+' '+y},C=function(){return 'c'+[].slice.call(arguments).join(' ')};
+    return 'path("M'+f(x1-p)+' -9L'+f(x2-p)+' -9L'+f(x2-p)+' 0'+C(a,0,ab,0,abc,d)+A(1,arc,arc)+C(d,c,d,bc,d,abc)+'L'+f(x2)+' '+f(h-p)+C(0,a,0,ab,-d,abc)+A(1,-arc,arc)+C(-c,d,-bc,d,-abc,d)+
+      'L'+f(x2-p)+' '+f(h+9)+'L'+f(x1-p)+' '+f(h+9)+'L'+f(x1-p)+' '+f(h)+C(a,0,ab,0,abc,-d)+A(0,arc,-arc)+C(d,-c,d,-bc,d,-abc)+'L'+f(x1)+' '+p+C(0,-a,0,-ab,-d,-abc)+A(0,-arc,-arc)+C(-c,-d,-bc,-d,-abc,-d)+'Z")';
+  };
   function svgUrl(w,h,body){
     var s='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+body+'</svg>';
     return 'url("data:image/svg+xml,'+encodeURIComponent(s).replace(/'/g,'%27')+'")';

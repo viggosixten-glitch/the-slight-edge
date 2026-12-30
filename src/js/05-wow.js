@@ -29,9 +29,9 @@ function jWmFit(){const w=document.getElementById('jbig'),sp=w&&w.firstElementCh
   const avail=w.clientWidth-8;sp.style.fontSize='100px';const bw=sp.getBoundingClientRect().width;if(!bw)return;
   w.style.fontSize=Math.round(Math.min(190,100*avail/bw))+'px';sp.style.fontSize=''}
 addEventListener('resize',()=>{if(ui.page===2)jWmFit()});
-/* Stora pluset med texten "Add a photo" under: mitt i den tomma ytan mellan ditt why och citatet. Cirkeln krymper när citatet är långt, och är det riktigt trångt står pluset bredvid texten */
-function hbigPos(){const b=document.querySelector('.hero .hbig');if(!b)return;const h=b.parentElement,t=h.querySelector('.hwhy')||h.querySelector('.hero-top'),q=h.querySelector('.hero-q');if(!t||!q)return;
-  const H=h.getBoundingClientRect(),T=t.getBoundingClientRect(),Q=q.getBoundingClientRect();if(!H.height)return;
+/* Stora pluset med texten "Add a photo" under: mitt i den tomma ytan mellan datumet och ditt why. Cirkeln krymper när ditt why är långt, och är det riktigt trångt står pluset bredvid texten */
+function hbigPos(){const b=document.querySelector('.hero .hbig');if(!b)return;const h=b.parentElement,t=h.querySelector('.hero-top'),q=h.querySelector('.hwhy');if(!t)return;
+  const H=h.getBoundingClientRect(),T=t.getBoundingClientRect(),Q=q?q.getBoundingClientRect():{top:H.bottom};if(!H.height)return;
   const free=Q.top-T.bottom,c=free-b.lastElementChild.offsetHeight-8-16;b.classList.toggle('row',c<44);b.style.setProperty('--hb',Math.round(c<44?Math.max(24,Math.min(36,free-4)):Math.min(76,c))+'px');
   b.style.top=(T.bottom+Q.top)/2-H.top-b.offsetHeight/2+'px'}
 addEventListener('resize',hbigPos);
@@ -175,16 +175,16 @@ const taskRestore=s=>{S.rem=s.rem;S.archive=s.archive;S.doneLog=s.doneLog;S.done
 /* Klar dag k: idag ligger den kvar avbockad i Att göra, en tidigare dag flyttas den direkt till Färdiga påminnelser */
 function taskDone(id,k){
   const t=today();S.doneLog[id]=k;S.doneAt=S.doneAt||{};S.doneAt[id]=k===t?new Date().toISOString():k+'T12:00:00';
-  const i=S.rem.findIndex(x=>x.id===id);if(i<0)return;
-  if(k<t){const x=S.rem.splice(i,1)[0];S.archive=[{id:x.id,t:x.t,done:k,at:S.doneAt[id]},...(S.archive||[])]}
+  const i=S.rem.findIndex(x=>x.id===id);if(i<0)return;tkDone(S.rem[i]);
+  if(k<t){const x=S.rem.splice(i,1)[0];S.archive=[{id:x.id,t:x.t,done:k,at:S.doneAt[id],...tkKeep(x)},...(S.archive||[])]}
   else S.rem.push(...S.rem.splice(i,1));
 }
 /* Inte klar: tillbaka överst i Att göra */
 function taskUndone(id){
   delete S.doneLog[id];if(S.doneAt)delete S.doneAt[id];
   const a=S.archive||[],i=a.findIndex(x=>x.id===id);
-  if(i>-1){const x=a.splice(i,1)[0];S.rem.unshift({id:x.id,t:x.t})}
-  else{const j=S.rem.findIndex(x=>x.id===id);if(j>-1)S.rem.unshift(...S.rem.splice(j,1))}
+  if(i>-1){const x=a.splice(i,1)[0];tkUndone(x);S.rem.unshift({id:x.id,t:x.t,...tkKeep(x)})}
+  else{const j=S.rem.findIndex(x=>x.id===id);if(j>-1){tkUndone(S.rem[j]);S.rem.unshift(...S.rem.splice(j,1))}}
 }
 function taskAdd(k,txt){const id=newId();S.rem.push({id,t:txt});taskDone(id,k);return id}
 function taskText(id,txt){const x=S.rem.find(r=>r.id===id)||(S.archive||[]).find(r=>r.id===id);if(x)x.t=txt}
@@ -198,7 +198,7 @@ function dMenu(row,items,cb){
   /* Raden lyfts skarp ovanför oskärpan, som i påminnelselistan */
   {const cl=row.cloneNode(true);cl.classList.remove('hold');cl.removeAttribute('data-tid');o.querySelector('.cm-card').appendChild(cl)}
   document.body.appendChild(o);row.classList.add('lift');
-  const close=a=>{if(o.classList.contains('out'))return;o.classList.add('out');row.classList.remove('lift');setTimeout(()=>{o.remove();if(a)cb(a)},200)};
+  const close=a=>{if(o.classList.contains('out'))return;o.classList.add('out');row.classList.remove('lift');if(a==='edit'){setTimeout(()=>o.remove(),200);cb(a);return}/* direkt, så att tangentbordet kommer upp */setTimeout(()=>{o.remove();if(a)cb(a)},200)};
   o.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');close(b?b.dataset.cm:null)});
   o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
   const f=o.querySelector('button');if(f)f.focus({preventScroll:true});
@@ -407,23 +407,6 @@ function stairBars(W,H,L,R,T,B,mk,sp){
   GOALS.forEach((g,i)=>{const h=(i+1)/n*(H-T-B)*(sp?1:.94),x=L+i*bw+gap/2,y=H-B-h,ok=rev>=g;
     s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-gap).toFixed(1)}" height="${h.toFixed(1)}" rx="${sp?3:9}" fill="${ok?'#1A8FE3':'#FFFFFF'}" fill-opacity="${ok?(sp?.2:.16):(sp?.05:.04)}"/>`});
   return `<g aria-hidden="true">${s}</g>`;
-}
-function goalsSheet(o2={}){
-  let rows=(o2.rows||GOALS).map(a=>({a}));
-  const draw=o=>{o.querySelector('#gl').innerHTML=rows.map((r,i)=>`<div class="fx"><input data-ga="${i}" inputmode="numeric" value="${r.a}" placeholder="${CS()} ${$t('per month')}" aria-label="${$t('Step {0}',i+1)}"><button data-rm="${i}" aria-label="${$t('Remove step')}">${ico('x',18)}</button></div>`).join('')};
-  sheet(`<h3>${o2.title||$t('Goal ladder steps')}</h3><p>${o2.lead||$t('Revenue per month.')+' '+$t(VIG()?'The top step is when you start paying yourself.':'Each step fills when a month reaches it.')}</p>
-    <div id="gl" class="fld"></div>
-    <div class="acts"><button class="btn" data-x="add">${$t('Add step')}</button>${VIG()?'<button class="btn" data-x="def">'+$t('Reset')+'</button>':''}</div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--biz)">${$t('Save steps')}</button></div>`,
-  o=>{draw(o);
-    o.addEventListener('input',e=>{const el=e.target;if(el.dataset.ga!==undefined)rows[+el.dataset.ga].a=el.value});
-    o.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r&&rows.length>1){rows.splice(+r.dataset.rm,1);draw(o)}});
-    o.querySelector('[data-x=add]').onclick=()=>{rows.push({a:''});draw(o);const l=o.querySelectorAll('[data-ga]');l[l.length-1].focus()};
-    {const df=o.querySelector('[data-x=def]');if(df)df.onclick=()=>{rows=DEF_GOALS.map(a=>({a}));draw(o)}}
-    o.querySelector('[data-x=no]').onclick=()=>{o.remove();o2.done&&o2.done()};
-    o.querySelector('[data-x=ok]').onclick=()=>{const g=[...new Set(rows.map(r=>Math.round(num(r.a))).filter(x=>x>0))].sort((a,b)=>a-b);if(!g.length)return;
-      S.goals=VIG()&&g.join()===DEF_GOALS.join()?null:g;goalsApply();save();o.remove();if(o2.done)o2.done();else{render();if(ui.cf)cfRender()}toast($t('Goal ladder saved'))};
-  });
 }
 
 /* ---- 1 %-tecknet: ringen blir övre cirkeln i % ---- */

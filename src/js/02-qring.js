@@ -63,9 +63,9 @@ function qrGone(m,q,end){if(RM()||!m.animate){end();return}
   m.animate([{transform:'scale(1)'},{transform:'scale(0)'}],{duration:420,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});qrRun(q.svg,q.box,q.p0,0,420,pbEase(.5,0,.3,1),0,end)}
 /* Bilden glider sakta och står still under frågorna. Tiden den stod still räknas bort, annars hoppar den vid nästa ritning */
 const heroGo=()=>{if(ui.hp){HT0+=performance.now()-ui.hp;ui.hp=0}};
-/* När frågorna är klara tonas citat och why in igen. Bilden själv ligger still, bara dess nederkant glider upp (CSS). kept = samma .hero som förut */
+/* När frågorna är klara tonas datumet och ditt why in igen. Bilden själv ligger still, bara dess nederkant glider upp (CSS). kept = samma .hero som förut */
 function heroBack(h0,kept){const e=document.querySelector('#app .hero');if(!e||RM()||!h0)return;
-  e.querySelectorAll('.hero-top,.hwhy,.hero-q').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:480,delay:120,easing:'ease',fill:'backwards'}));
+  e.querySelectorAll('.hero-top,.hwhy').forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:480,delay:120,easing:'ease',fill:'backwards'}));
   if(kept||e.offsetHeight>=h0-1)return;
   e.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease',pseudoElement:'::after'});
   e.style.transition='none';e.style.height=h0+'px';e.offsetHeight;e.style.transition='';e.style.height='';}

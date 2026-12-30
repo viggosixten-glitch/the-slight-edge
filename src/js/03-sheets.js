@@ -55,89 +55,15 @@ function bizAsk(then){
   sheet(`<h3>${$t('Do you run a business?')}</h3><p>${$t('Then you can follow revenue, invoices and your business goals here.')}</p>
     <div class="acts"><button class="btn" data-x="no">${$t('No')}</button><button class="btn fill" data-x="ok" style="background:var(--biz);color:#fff">${$t('Yes')}</button></div>`,
   o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{S.biz=true;save();o.remove();
-      setTimeout(()=>goalsSheet({rows:[10000,50000,100000],title:$t('Your revenue goals'),lead:$t('Revenue per month. Adjust the steps to fit you. Each step fills when a month reaches it.'),done:()=>{render();then&&then()}}),320)}});
-}
-function salarySheet(month,prompted){
-  const mk=month||(S.salary?S.salary.month:today().slice(0,7));
-  (prompted?psheet:sheet)(`<h3>${prompted?$t('Payday'):month?$t('Salary {0}',monthName(mk)):$t('Latest salary')}</h3>
-    <p>${prompted?$t('What did you take home for {0}?',monthName(mk)):$t('Take-home pay, what landed in your account.')}</p>
-    <div class="fld"><span>${$t('Amount in {0}',CS())}</span><input id="sal" inputmode="numeric" value="${prompted?'':(S.salary?S.salary.amount:'')}" placeholder="${$t('e.g.')} 18500"></div>
-    ${prompted?'':`<div class="fld pdf"><span>${$t('Payday is the {0}',`<b id="pdv">${ordn(PD())}</b>`)}</span><div class="rul" data-rul="pd" aria-label="${$t('Payday')}"></div></div>`}
-    <div class="acts"><button class="btn" data-x="later">${prompted?$t('Later'):$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--priv)">${$t('Save salary')}</button></div>`,
-  o=>{
-    let pd=PD();{const r=o.querySelector('[data-rul=pd]'),v=o.querySelector('#pdv');if(r)mkRuler(r,{value:pd,step:1,min:1,max:28,major:5,acc:'#10D95B',onChange:x=>{pd=x;v.textContent=ordn(x)}})}
-    o.querySelector('[data-x=later]').onclick=()=>{if(prompted){S.salarySnooze=today();save()}o.remove()};
-    o.querySelector('[data-x=ok]').onclick=()=>{const a=num(o.querySelector('#sal').value);if(!a)return;if(!prompted&&pd!==PD()){if(pd===25&&S.payDay==null){}else S.payDay=pd}const prev=Object.keys(S.salaryHist||{}).sort().filter(k=>k<mk).pop();if(!S.salary||mk>=S.salary.month)S.salary={amount:a,month:mk};S.salaryHist=S.salaryHist||{};S.salaryHist[mk]=a;S.salarySnooze=null;save();o.remove();render();if(ui.cf)cfRender();
-      if(prev&&a>S.salaryHist[prev])receipt($t('Highest salary yet'),$t('{0} more than last time.',kr(a-S.salaryHist[prev])));else toast($t('Salary saved'))};
-  });
-}
-function rowSheet(title,desc,init,ph,color,saveLbl,onSave){
-  let rows=init.length?init.map(f=>({...f})):[{n:'',a:''}];
-  const draw=o=>{o.querySelector('#fl').innerHTML=rows.map((f,i)=>`<div class="fx"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${ph}"><input data-fa="${i}" inputmode="numeric" value="${f.a}" placeholder="${CS()}"><button data-rm="${i}" aria-label="${$t('Remove row')}">${ico('x',18)}</button></div>`).join('')};
-  sheet(`<h3>${title}</h3><p>${desc}</p>
-    <div id="fl" class="fld"></div>
-    <div class="acts"><button class="btn" data-x="add">${$t('Add row')}</button></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:${color}">${saveLbl}</button></div>`,
-  o=>{
-    draw(o);
-    o.addEventListener('input',e=>{const el=e.target;if(el.dataset.fn!==undefined)rows[+el.dataset.fn].n=el.value;if(el.dataset.fa!==undefined)rows[+el.dataset.fa].a=el.value});
-    o.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){rows.splice(+r.dataset.rm,1);draw(o)}});
-    o.querySelector('[data-x=add]').onclick=()=>{rows.push({n:'',a:''});draw(o)};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{onSave(rows.filter(r=>r.n.trim()&&num(r.a)).map(r=>({n:r.n.trim(),a:num(r.a)})));save();o.remove();render()};
-  });
-}
-function revenueSheet(){
-  const mk=today().slice(0,7),prev=addDays(mk+'-01',-1).slice(0,7);
-  rowSheet($t('Revenue {0}',monthName(mk)),$t('Income this month.')+(revOf(prev)?' '+$t('Last month: {0}.',kr(revOf(prev))):''),
-    revRows(mk),$t('e.g. Shopify payout'),'var(--biz)',$t('Save revenue'),r=>{
-      const best=Object.keys(S.revenue).filter(k=>k!==mk).reduce((m,k)=>Math.max(m,revOf(k)),0);
-      S.revenue[mk]=r;const now=revOf(mk);
-      setTimeout(()=>{
-        pulse('[data-act=revenue]');
-        if(now>best&&best>0)receipt($t('Best month yet'),$t('{0} more than your previous record.',kr(now-best)));
-        else{const next=GOALS.find(x=>x>now);if(next)receipt($t('{0} this month',kr(now)),$t('{0} to go to the {1} goal.',kr(next-now),krK(next)))}
-      },60);
-    });
+    o.querySelector('[data-x=ok]').onclick=()=>{S.biz=true;S.goals=[10000,50000,100000];goalsApply();save();o.remove();ui.askGoals=1;/* målen fälls ut och kan ändras direkt */
+      setTimeout(()=>{render();then&&then();if(ui.cf&&ui.cf.side==='biz'){ui.askGoals=0;setTimeout(()=>{if(ui.cf)goalsWrite()},600)}},320)}});
 }
 const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function addRemSheet(){
-  anchorEl=document.getElementById('remh').closest('.today-h');
-  sheet(`<h3>${$t('New to-do')}</h3>
-    <div class="fld"><input id="nr" placeholder="${$t('What needs doing?')}" autocomplete="off" enterkeyhint="done"></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Add')}</button></div>`,
-  o=>{
-    const ok=()=>{const v=o.querySelector('#nr').value.trim();if(!v)return;const nid=newId();S.rem.unshift({id:nid,t:v});ui.fresh=[nid];save();o.remove();flipRender()};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
-    o.querySelector('#nr').addEventListener('keydown',e=>{if(e.key==='Enter')ok()});
-    o.querySelector('#nr').focus();
-  });
-}
-/* ---- Imorgon: saker man lägger till i förväg. Flyttas in i Att göra vid 04:00 ---- */
-function addTomSheet(){
-  anchorEl=document.querySelector('.tomh');
-  sheet(`<h3>${$t('Tomorrow')}</h3>
-    <div class="fld"><input id="nt" placeholder="${$t('What needs doing tomorrow?')}" autocomplete="off" enterkeyhint="done"></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Add')}</button></div>`,
-  o=>{const inp=o.querySelector('#nt');
-    const ok=()=>{const v=inp.value.trim();if(!v)return;const nid=newId(),was=!!(ui.tomOpen&&(S.tom||[]).length);
-      S.tom=[...(S.tom||[]),{id:nid,t:v,d:addDays(today(),1)}];ui.tomOpen=true;if(was)ui.fresh=[nid];else ui.tomAnim=true;save();o.remove();flipRender()};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});inp.focus();
-  });
-}
-function tomEditSheet(id){const x=(S.tom||[]).find(r=>r.id===id);if(!x)return;anchorEl=document.querySelector(`.swipe[data-id="${id}"]`);
-  sheet(`<h3>${$t('Tomorrow')}</h3><div class="fld"><input id="et" value="${esc(x.t)}" autocomplete="off" enterkeyhint="done"></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Save')}</button></div>`,
-  o=>{const inp=o.querySelector('#et');const ok=()=>{const v=inp.value.trim();if(!v)return;x.t=v;save();o.remove();render()};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
-    inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});inp.focus()});
-}
+/* ---- Imorgon: saker man lägger till i förväg. Flyttas in i Att göra vid 04:00 (skrivs in med wrTomNew) ---- */
 function deleteTom(id,pre){const a=S.tom||[],i=a.findIndex(x=>x.id===id);if(i<0)return;const it=a.splice(i,1)[0];save();flipRender(pre);
   showUndo($t('Removed from tomorrow'),()=>{S.tom=S.tom||[];S.tom.splice(Math.min(i,S.tom.length),0,it);ui.tomOpen=true;ui.fresh=[it.id];save();flipRender()})}
 /* Fäll ihop: raderna tonar uppåt, pilen vänder, sedan ritas sidan om */
-function tomToggle(){const n=(S.tom||[]).length;if(!n){addTomSheet();return}
+function tomToggle(){const n=(S.tom||[]).length;if(!n){wrTomNew();return}
   if(!ui.tomOpen){ui.tomOpen=true;ui.tomAnim=true;flipRender();return}
   const rows=[...document.querySelectorAll('.swipe.tom')],hd=document.querySelector('.tomh');
   if(RM()||!rows.length){ui.tomOpen=false;render();return}
@@ -146,29 +72,10 @@ function tomToggle(){const n=(S.tom||[]).length;if(!n){addTomSheet();return}
 /* Vid ny dag: morgondagens saker hamnar överst i Att göra, och därmed överst bland raderna i morgonfrågan */
 function promoteTom(){const t=today(),a=S.tom||[],due=a.filter(x=>x.d<=t);if(!due.length)return false;
   S.tom=a.filter(x=>x.d>t);S.rem=[...due.map(x=>({id:x.id,t:x.t,day:t})),...S.rem];return true}
-function editRemSheet(){
-  anchorEl=document.getElementById('remh').closest('.today-h');
-  let rows=S.rem.map(x=>({...x}));
-  const draw=o=>{o.querySelector('#rl').innerHTML=rows.map((r,i)=>`<div class="fx"><input data-rt="${i}" value="${esc(r.t)}" placeholder="${$t('To-do')}"><button data-rm="${i}" aria-label="${$t('Remove')}">${ico('x',18)}</button></div>`).join('')};
-  sheet(`<h3>${$t('Edit to-dos')}</h3><p>${$t('Change, remove or add.')}</p>
-    <div id="rl" class="fld"></div>
-    <div class="acts"><button class="btn" data-x="add">${$t('Add row')}</button></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Save')}</button></div>`,
-  o=>{
-    draw(o);
-    o.addEventListener('input',e=>{const el=e.target;if(el.dataset.rt!==undefined)rows[+el.dataset.rt].t=el.value});
-    o.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){rows.splice(+r.dataset.rm,1);draw(o)}});
-    o.querySelector('[data-x=add]').onclick=()=>{rows.push({id:newId(),t:''});draw(o)};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{const keep=rows.filter(r=>r.t.trim()),ids=new Set(keep.map(r=>r.id));
-      S.rem.forEach(r=>{if(!ids.has(r.id)){delete S.doneLog[r.id];if(S.doneAt)delete S.doneAt[r.id]}});
-      S.rem=keep.map(r=>({...r,t:r.t.trim()}));save();o.remove();render()};
-  });
-}
 let clearing=false;
 /* Färdiga påminnelser från tidigare dagar arkiveras tyst när dagen byts (04:00) */
 function autoClear(){const t=today(),ids=S.rem.filter(x=>S.doneLog[x.id]&&S.doneLog[x.id]<t).map(x=>x.id);if(!ids.length)return false;
-  S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id]})),...(S.archive||[])];
+  S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id],...tkKeep(x)})),...(S.archive||[])];
   S.rem=S.rem.filter(x=>!ids.includes(x.id));return true}
 /* v3.15.4: lugn rensning. Raderna bockas en i taget. Sen lyfts de ut och glider iväg åt höger, samtidigt som allt under
    glider upp på deras plats (ingen tom lucka, inget hopp). Clear-knappen tonas bort där den stod. Efteråt bara Ångra-bubblan. */
@@ -179,7 +86,7 @@ function clearDone(){
   const ids=items.map(sw=>sw.dataset.id);
   const fin=pre=>{
     const before=S.rem.map(x=>({...x})),archBefore=[...(S.archive||[])];
-    S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id]})),...(S.archive||[])];
+    S.archive=[...S.rem.filter(x=>ids.includes(x.id)).map(x=>({id:x.id,t:x.t,done:S.doneLog[x.id],at:(S.doneAt||{})[x.id],...tkKeep(x)})),...(S.archive||[])];
     S.rem=S.rem.filter(x=>!ids.includes(x.id));clearing=false;save();flipRender(pre);
     showUndo($t(ids.length===1?'{0} to-do cleared':'{0} to-dos cleared',ids.length),()=>{ui.fresh=ids;S.rem=before;S.archive=archBefore;save();flipRender()});
   };
@@ -239,10 +146,9 @@ function settingsSheet(){
   const cl=document.createElement('div');cl.className='smbtn';if(btn){cl.innerHTML=`<button tabindex="-1" class="${btn.className}">${btn.innerHTML}</button>`;Object.assign(cl.style,{left:r.left+'px',top:r.top+'px'});o.appendChild(cl);btn.style.visibility='hidden'}
   vib(6);
   const close=cb=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{if(btn)btn.style.visibility='';o.remove();cb&&cb()},200)};
-  o.addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b){close();return}const k=b.dataset.sm;
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b){if(!WR)close();return}const k=b.dataset.sm;if(k==='goal'){vib(5);goalWrite(b);return}
     close(()=>{
-      if(k==='goal')goalCountSheet();
-      else if(k==='cur')curSheet();
+      if(k==='cur')curSheet();
       else if(k==='lang')langSheet();
       else if(k==='arch')archSheet();
       else if(k==='photos')imgSheet();
@@ -260,18 +166,10 @@ function curSheet(){
 function langSheet(){
   sheet(`<h3>${$t('Language')}</h3><p>${$t('Edge restarts to change the language. What you have written yourself stays as it is.')}</p><div class="curl">${Object.entries(LANGS).map(([k,n])=>`<button class="curb${k===LANG?' on':''}" data-lang="${k}" lang="${k}" aria-pressed="${k===LANG}">${flag(k)}<span>${n}</span></button>`).join('')}</div><div class="acts"><button class="btn" data-x="no">${$t('Close')}</button></div>`,
   o=>{o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{vib(6);o.remove();langSet(b.dataset.lang)})})}
-function goalCountSheet(){
-  sheet(`<h3>${$t('Daily goal')}</h3><p>${$t('To-dos to finish per day. The to-do part of the ring is full when you reach it.')}</p>
-    <div class="fld"><span>${$t('To-dos per day')}</span><input id="goal" inputmode="numeric" value="${S.goal}"></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--tx)">${$t('Save')}</button></div>`,
-  o=>{
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{
-      const g=Math.round(num(o.querySelector('#goal').value));if(g>0&&g<=20&&g!==S.goal){const t=today();S.goalHist=[...(S.goalHist&&S.goalHist.length?S.goalHist:[{from:S.start,g:S.goal}]).filter(x=>x.from<t),{from:t,g}];S.goal=g}
-      save();o.remove();render();toast($t('Daily goal saved'));
-    };
-  });
-}
+/* Dagligt mål: siffran i menyn blir skrivbar där den står */
+function goalWrite(b){const d=wrDiv(b),sm=d.el.querySelector('small');sm.innerHTML=$t('{0} to-dos','<span class="wrdy"></span>');
+  wrOpen({row:d.el,fields:[{el:sm.querySelector('.wrdy'),v:S.goal,num:1,max:2,ph:'3',lbl:$t('To-dos per day'),show:v=>String(clampV(v,1,20))}],
+    save:([g])=>{g=clampV(g,1,20);if(g!==S.goal){const t=today();S.goalHist=[...(S.goalHist&&S.goalHist.length?S.goalHist:[{from:S.start,g:S.goal}]).filter(x=>x.from<t),{from:t,g}];S.goal=g;save()}},done:()=>{d.back();setTimeout(render,0)}})}
 function importSheet(){
   sheet(`<h3>${$t('Import backup')}</h3><p>${$t('Choose the backup file, or paste the text you exported. Your current data will be replaced, and you can undo it under Restore in Settings.')}</p>
     <div class="fld"><textarea id="imp" rows="6"></textarea></div>

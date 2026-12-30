@@ -3,11 +3,20 @@ const CHECK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d
 
 /* Bildens rörelse räknas från en fast starttid, så den fortsätter mjukt när sidan ritas om */
 let HT0=null;
+/* En rad i To-do. late = raden kommer in sist, efter att de andra gjort plats */
+function remRow(x,late){const t=today(),d=!!S.doneLog[x.id],fr=(ui.fresh||[]).includes(x.id);
+  const over=x.due&&x.due<t,dueTxt=x.due?$t(over?'Overdue {0}':'Due {0}',dlabel(x.due)):'';
+  const mid=`<span class="mid"><span class="txt" style="display:block;font-size:17px">${esc(x.t)}</span>
+      ${x.w&&!d?`<span class="due when">${esc(x.w)}</span>`:''}${dueTxt?`<span class="due" style="background:${over?'var(--red)':'var(--s2)'};color:${over?'var(--bg)':'var(--tx)'}">${dueTxt}</span>`:''}</span>`;
+  return `<div class="swipe${fr?' rise':''}${ui.arriving===x.id?' arriving':''}" data-id="${x.id}"${late?' style="animation-delay:.3s"':''}><button class="del" data-act="delrem" tabindex="-1" aria-label="${$t('Delete')}"><span class="dt">${ico('trash',24)}</span></button>${d?'':`<button class="adst" data-act="addst" tabindex="-1" aria-label="${$t('Add steps')}"><span class="dt">${ico('steps',24)}</span></button>`}${!d&&tkHas(x)?tkRow(x,mid)+'</div>':`<button class="habit ${d?'done':''}${d&&ui.justDone===x.id?' justdone':''}" data-act="rem" data-id="${x.id}" aria-pressed="${d}" style="${d?'background:var(--green)':''}">
+      <span class="dot" style="background:${d?'var(--bg)':'transparent'};color:${d?'var(--green)':'#10D95B'}${d?'':';box-shadow:inset 0 0 0 var(--lw) rgba(245,244,247,.3)'}">${CHECK}</span>
+      ${mid}
+    </button></div>`}`}
+const tomRow=(x,cls='',st='')=>`<div class="swipe tom${cls}" data-id="${x.id}"${st}><button class="del" data-act="deltom" tabindex="-1" aria-label="${$t('Delete')}"><span class="dt">${ico('trash',24)}</span></button><button class="habit" data-act="tomedit" data-id="${x.id}"><span class="dot"></span><span class="mid"><span class="txt" style="display:block;font-size:17px">${esc(x.t)}</span></span></button></div>`;
 function render(){return dcScope(renderNow)}
 function renderNow(){
-  openSw=null;
+  wrFlush();openSw=null;
   const t=today(),mk=t.slice(0,7),dt=parseKey(t);
-  const [qt,qa]=quote();
   const total=Math.max(1,diffDays(S.start,S.target));
   const left=Math.max(0,diffDays(t,S.target));
   const pct=Math.min(100,Math.max(0,(1-left/total)*100));
@@ -21,9 +30,8 @@ function renderNow(){
   <section class="hero${heroSrc()?'':' noimg'}${heroWait()?' tall':''}" data-act="heroans" style="--gc:${heroGlow()}">
     ${heroSrc()?`<img src="${heroURL()}" alt="" decoding="async" style="--dd:${((HT0-(ui.hp||performance.now()))/1000).toFixed(2)}s">`:''}
     <div class="hero-top"><span class="d">${DOW[dt.getDay()]} ${dt.getDate()} ${MON[dt.getMonth()]}</span></div>
-    ${S.ob===0?'':`<button class="hwhy${S.why?'':' add'}" data-act="why">${S.why?`<small>${$t('Your why')}</small><span>${esc(S.why)}</span>`:`${ico('plus',16)}<span>${$t('Add your why')}</span>`}</button>`}
     ${imgList().length?'':`<button class="hbig" data-act="heroimg"><i>${ico('plus',34)}</i><span>${$t('Add a photo')}</span></button>`}
-    <div class="hero-q"><p>${$t('“')}${esc(qt)}”</p><span>${esc(qa)}</span></div>
+    ${S.ob===0?'':`<button class="hwhy${S.why?' '+whyCls(S.why):' add'}" data-act="why">${S.why?`<span>${esc(S.why)}</span><small>${$t('Why are you doing this?')}</small>`:`${ico('plus',16)}<span>${$t('Add your why')}</span>`}</button>`}
   </section>
 
 
@@ -34,29 +42,22 @@ function renderNow(){
 
   <div class="today-h tdh">
     <div class="tth"><div class="h2">${$t('To-do')}</div></div>
-    <div id="remh">${S.rem.length?`<button class="rbtn" data-act="addrem" aria-label="${$t('New to-do')}">${ico('plus')}</button>`:''}</div>
   </div>`;
 
-  const RC='#10D95B';
   const order=[...S.rem.filter(x=>!S.doneLog[x.id]),...S.rem.filter(x=>S.doneLog[x.id])];
   if(!order.length)h+=`<button class="card mu tdnil" data-act="addrem" aria-label="${$t('New to-do')}"><span>${$t('Nothing here. Tap + to add.').replace('+',GPLUS)}</span></button>`;
-  order.forEach(x=>{
-    const d=!!S.doneLog[x.id];
-    const over=x.due&&x.due<t, dueTxt=x.due?$t(over?'Overdue {0}':'Due {0}',dlabel(x.due)):'';
-    h+=`<div class="swipe${(ui.fresh||[]).includes(x.id)?' rise':''}${ui.arriving===x.id?' arriving':''}" data-id="${x.id}"><button class="del" data-act="delrem" tabindex="-1"><span class="dt">${$t('Delete')}</span></button><button class="habit ${d?'done':''}${d&&ui.justDone===x.id?' justdone':''}" data-act="rem" data-id="${x.id}" aria-pressed="${d}" style="${d?'background:var(--green)':''}">
-      <span class="dot" style="background:${d?'var(--bg)':'transparent'};color:${d?'var(--green)':RC}${d?'':';box-shadow:inset 0 0 0 var(--lw) rgba(245,244,247,.3)'}">${CHECK}</span>
-      <span class="mid"><span class="txt" style="display:block;font-size:17px">${esc(x.t)}</span>
-      ${x.w&&!d?`<span class="due when">${esc(x.w)}</span>`:''}${dueTxt?`<span class="due" style="background:${over?'var(--red)':'var(--s2)'};color:${over?'var(--bg)':'var(--tx)'}">${dueTxt}</span>`:''}</span>
-    </button></div>`;
-  });
+  /* Pluset ligger direkt under det som är kvar att göra och ovanför de avklarade (ägaren 29 dec, v3.28) */
+  const plus=`<div id="remh">${order.length?remPlus():''}</div>`,nLeft=order.filter(x=>!S.doneLog[x.id]).length;
+  order.forEach((x,oi)=>{if(oi===nLeft)h+=plus;h+=remRow(x,(ui.fresh||[]).includes(x.id)&&oi===nLeft-1&&oi)});
 
+  if(nLeft===order.length)h+=plus;
   const doneN=S.rem.filter(x=>S.doneLog[x.id]).length;
   if(doneN)h+=`<button class="clearbtn" data-act="cleardone"><span class="cbi">${CHECK}</span><span>${$t('Clear {0} done',`<span data-roll="clr" data-v="${doneN}">${doneN}</span>`)}</span></button>`;
   else if(typeof ROLL!=='undefined')delete ROLL.clr;
   {const tom=S.tom||[],tn=tom.length,op=!!(ui.tomOpen&&tn),an=ui.tomAnim&&op;
     h+=`<div class="tomh${op?' open':''}${an?' anim':''}"><button class="tomt" data-act="tomtog" aria-expanded="${op}"><span>${$t('Tomorrow')}</span></button><button class="tomp" data-act="addtom" aria-label="${$t('Add for tomorrow')}">${ico('plus',16)}</button>${tn?`<button class="tomt tomn" data-act="tomtog" aria-label="${$t(op?'Collapse tomorrow':'Show tomorrow')}"><span class="tc">${tn}</span><i class="tch">${CHEV}</i></button>`:''}</div>`;
     if(op)tom.forEach((x,i)=>{const fr=(ui.fresh||[]).includes(x.id);
-      h+=`<div class="swipe tom${an?' tin':fr?' rise':''}" data-id="${x.id}"${an?` style="animation-delay:${130+i*55}ms"`:''}><button class="del" data-act="deltom" tabindex="-1"><span class="dt">${$t('Delete')}</span></button><button class="habit" data-act="tomedit" data-id="${x.id}"><span class="dot"></span><span class="mid"><span class="txt" style="display:block;font-size:17px">${esc(x.t)}</span></span></button></div>`});
+      h+=tomRow(x,an?' tin':fr?' rise':'',an?` style="animation-delay:${130+i*55}ms"`:'')});
     ui.tomAnim=false}
   h+=`
   ${journeyCard()}
@@ -68,18 +69,18 @@ function renderNow(){
 
 
   /* Engångshint (v3.12): första gången listan har två rader */
-  if(S.rem.length>=2&&!S.hintRow&&S.ob!==0&&typeof OB!=='undefined'&&!OB&&loaded){S.hintRow=1;save();setTimeout(()=>bubble($t('Hold a row to edit it. Swipe left to delete.'),{ms:5000,key:'hint'}),1400)}
+  if(S.rem.length>=2&&!S.hintRow&&S.ob!==0&&typeof OB!=='undefined'&&!OB&&loaded){S.hintRow=1;save();setTimeout(()=>bubble($t('Hold a row to edit it. Swipe left to add steps or delete.'),{ms:5000,key:'hint'}),1400)}
   if(loaded&&!storageOK)h+=`<div class="warnbar">${$t('Saving is not available in this view. What you enter disappears when you close.')}</div>`;
   else if(ui.saveErr)h+=`<div class="warnbar serr">${SERR}</div>`;
   h+=`<div class="sig" aria-label="${$t('Edge, 1 percent every day')}"><b>Edge</b><i>·</i><span>${$t('1% every day')}</span></div>`;
   /* Frågerutan lyfts ur innan bilden ritas om och sätts tillbaka efteråt, med fokus kvar */
-  const app=document.getElementById('app'),kept=heroKeep(app,h);
+  const tkf=tkGrab(),app=document.getElementById('app'),kept=heroKeep(app,h);
   const qo=kept?null:document.getElementById('qo'),qf=qo&&qo.contains(document.activeElement)?document.activeElement:null;if(qo)qo.remove();
   const qaO=kept?null:document.getElementById('qa');if(qaO)qaO.remove();
   if(!kept)app.innerHTML=h;ui.heroId=HIDX;ui.heroKept=kept;
   if(ui.boot){[...app.children].forEach((el,i)=>{if(i<9){el.classList.add('rise');el.style.animationDelay=(i*55)+'ms'}});
     const hr=app.querySelector('.hero');if(hr)hr.classList.add('boot');countUps(app)}
-  ui.justDone=null;ui.fresh=null;ui.popDot=false;ui.arriving=null;
+  ui.justDone=null;ui.fresh=null;ui.popDot=false;ui.arriving=null;tkSync(tkf);
   if(ui.cf)cfRender();
   ringSync();stairHop();pctWatch();jWmFit();jCountWatch();hbigPos();hbigWatch();qPos(qo);if(qaO){const hr=document.querySelector('#app .hero');if(hr)hr.appendChild(qaO)}if(qf)try{qf.focus({preventScroll:true})}catch(e){}
   /* Flytten startar om rutans intoning – hoppa direkt till slutet så den inte blinkar */
@@ -100,6 +101,7 @@ const ICP={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 
   up:'<path d="M12 14.5V3.8M8.2 7.4L12 3.8l3.8 3.6"/><path d="M8 10.5H7a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2h-1"/>',
   down:'<path d="M12 3.8v11M8.2 11.2L12 15l3.8-3.8"/><path d="M5 19.8h14"/>',
   help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.6a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.1" r=".7" fill="currentColor" stroke="none"/>',list:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3.5h6v1"/><path d="M8.5 10l1.3 1.3L12 9M14 10.5h2M8.5 15.5l1.3 1.3L12 14.5M14 16h2"/>',moon:'<path d="M19.5 14.6A7.6 7.6 0 0 1 9.4 4.5a7.6 7.6 0 1 0 10.1 10.1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M5 12.5l4.2 4.2L19 7"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',minus:'<path d="M5 12h14"/>',x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  steps:'<circle cx="6" cy="6.5" r="2.5"/><path d="M12.5 6.5H20M12.5 17.5H20M3.6 17.6l1.9 1.9 3.3-3.7"/>',
   pencil:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',top:'<path d="M5 4.5h14"/><path d="M12 20V9"/><path d="M7 13.5l5-5 5 5"/>',
   cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8.5 3.5v4M15.5 3.5v4M4 10.5h16"/>',
   folder:'<path d="M3.5 7.6a2 2 0 0 1 2-2h3.8l2.1 2.2h7.1a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
@@ -141,7 +143,7 @@ function heroAns(quiet){
       ${QS.slice(1).map((x,i)=>a[x.k]&&a[x.k].trim()?`<button class="qar" data-qs="${i+1}"><span class="qal">${x.h}</span><span class="qat">${esc(a[x.k])}</span></button>`:'').join('')}
     </div></div>`;
   hr.appendChild(o);vib(6);
-  o.addEventListener('click',e=>{const r=e.target.closest('[data-qs]');heroAnsClose(r?()=>+r.dataset.qs===1?whySheet():openQ(t,+r.dataset.qs,true):null)});
+  o.addEventListener('click',e=>{const r=e.target.closest('[data-qs]');heroAnsClose(r?()=>+r.dataset.qs===1?wrWhy():openQ(t,+r.dataset.qs,true):null)});
 }
 function heroAnsClose(then){const o=document.getElementById('qa');if(!o||o.classList.contains('fade'))return;
   o.querySelector('.qbox').classList.add('away');o.classList.add('fade');setTimeout(()=>{o.remove();then&&then()},RM()?0:240)}
@@ -176,10 +178,12 @@ function openQ(k,st,edit){
     /* Tryck på en rad = svaret. Kort grön blink så att man ser vad man valde. */
     const r=e.target.closest('[data-qr]');if(r&&!qs.pick){const v=r.dataset.qr,a=day(qs.t).a;vib(8);
       a.top3=[v,(a.top3||[])[1]||'',(a.top3||[])[2]||''];save();qs.pick=1;r.classList.add('on');const q=qs;setTimeout(()=>{if(qs===q){qs.pick=0;qGo(1)}},RM()?0:220);return}
-    const b=e.target.closest('[data-q]');if(!b)return;
+    /* Ett av de senaste svaren: droppen glider upp i fältet och blir svaret (v3.27) */
+    const l=e.target.closest('.liq');if(l){if(qs.pick)return;qs.pick=1;day(qs.t).a.why=l.dataset.why;save();vib(8);const q=qs;liqPick(l,()=>{if(qs===q){qs.pick=0;qGo(1)}});return}
+    const b=e.target.closest('[data-q]');if(!b||qs.pick)return;
     /* Stängd för idag: frågorna öppnas inte av sig själva igen förrän imorgon */
     if(b.dataset.q==='off'){S.qOff=qs.t;save();closeQ();return}
-    if(b.dataset.q==='later')closeQ(false);else if(b.dataset.q==='same'){day(qs.t).a.why=S.why;save();vib(8);qGo(1)}else if(b.dataset.q==='list'){qs.lst=true;vib(6);qDraw(1)}
+    if(b.dataset.q==='later')closeQ(false);else if(b.dataset.q==='list'){qs.lst=true;vib(6);qDraw(1)}
     else if(b.dataset.q==='back'){if(qs.lst){qs.lst=false;qDraw(-1)}else qGo(-1)}else if(b.dataset.q==='next')qGo(1)});
   o.addEventListener('input',e=>{const el=e.target,d=day(qs.t),x=qQ();
     if(el.dataset.i!==undefined)d.a[x.k][+el.dataset.i]=el.value;else d.a[x.k]=el.value;o.querySelector('.qstage').classList.toggle('typed',!qs.edit&&(!!x.two||!!el.value.trim()));save();qValid()});
@@ -196,12 +200,13 @@ function qDraw(dir){
   sunOff();
   const rows=(l,on)=>`<div class="qrs">${l.map(t=>`<button data-qr="${esc(t)}" class="${t===on?'on':''}">${esc(t)}</button>`).join('')}</div>`;
   const rs=qRows(),lst=!!qs.lst&&!w;
-  st.classList.toggle('typed',!qs.edit&&!w&&!lst&&(!!x.two||!!(v&&v[0]||'').trim()));
+  st.classList.toggle('typed',!qs.edit&&!w&&!lst&&(!!x.two||!!((Array.isArray(v)?v[0]:v)||'').trim()));
   st.innerHTML=`<div class="qin" style="--qx:${dir<0?'-30px':dir>0?'30px':'0px'}"><h2>${qs.past?$t('What mattered most that day?'):x.q}</h2>${
     w?`<p class="qth">${esc((a.top3||[])[0]||'')}</p><div class="spad" role="slider" tabindex="0" aria-label="${$t('When?')}" aria-valuemin="0" aria-valuemax="100"></div><div class="snm"></div><div class="shint">${$t('Drag the sun')}</div>`
     :x.two?qInp(v,1)+qInp(v,2):Array.isArray(v)?(qs.edit?v.map((t,i)=>i&&!(t||'').trim()?'':qInp(v,i)).join(''):lst?rows(rs,(v[0]||'').trim()):qInp(v,0)+(rs.length?`<button class="qls" data-q="list">${$t('Choose from To-do')}</button>`:''))
-    :x.k==='why'||x.k==='disc'?qInp([v||''],-1)+(x.k==='why'&&S.why?`<button class="qls" data-q="same">${$t('Same as last time')}</button>`:''):`<textarea placeholder="${x.ph}" enterkeyhint="done">${esc(v)}</textarea>`}</div>${x.x?`<p class="qwx" style="--qx:${dir<0?'-30px':dir>0?'30px':'0px'}">${x.x}</p>`:''}`;
-  if(w)sunOn(o);else qValid();
+    :x.k==='why'||x.k==='disc'?qInp([v||''],-1)+(x.k==='why'?liqHTML(whyLast(qs.t)):''):`<textarea placeholder="${x.ph}" enterkeyhint="done">${esc(v)}</textarea>`}</div>${x.x?`<p class="qwx" style="--qx:${dir<0?'-30px':dir>0?'30px':'0px'}">${x.x}</p>`:''}`;
+  st.classList.toggle('whyq',x.k==='why');liqOff();
+  if(w)sunOn(o);else qValid();if(x.k==='why')liqOn(st);
 }
 const qInp=(v,i)=>`<input${i<0?'':` data-i="${i}"`} value="${esc(v[Math.max(0,i)]||'')}" placeholder="${$t('Write it here')}" aria-label="${$t('Write it here')}" autocomplete="off" maxlength="120" enterkeyhint="${qs.edit?'done':'next'}">`;
 function qGo(n){
@@ -212,7 +217,7 @@ function qGo(n){
   qs.lst=false;qs.step=s;qDraw(n);
 }
 function closeQ(){const o=document.getElementById('qo');if(!o)return;if(qs&&qs.edit){qEditEnd(false);return}const past=qs&&qs.past?qs.t:null;sunOff();
-  const end=()=>{o.remove();heroGo();{const e=document.querySelector('#app .hero.tall');if(e)e.classList.remove('tall')}document.body.style.overflow='';if(past)qPastEnd(past);else afterQ()};
+  const end=()=>{o.remove();heroGo();{const e=document.querySelector('#app .hero.tall');if(e)e.classList.remove('tall')}document.body.style.overflow='';if(past)qPastEnd(past)};
   if(RM()||!o.animate)end();else qrClose(o,end)}
 /* Ändra ett svar från svarsvyn (v3.10). Spara: en ogjord påminnelse med det gamla namnet byter namn med.
    Avbryt: svaret återställs (det sparas medan man skriver). Sedan tillbaka till svarsvyn. */
@@ -241,7 +246,7 @@ function finishQ(){
   const add=d.a.top3.map(s=>(s||'').trim()).filter(Boolean).map(s=>{const old=S.rem.find(r=>!S.doneLog[r.id]&&r.t.trim().toLowerCase()===s.toLowerCase());const r=old||{id:newId(),t:s,day:t};if(s===m1&&wh)r.w=wh;return r});
   S.rem=[...add,...S.rem.filter(r=>!add.includes(r))];save();
   const o=document.getElementById('qo');
-  const done=()=>{const e=document.querySelector('#app .hero'),h0=e?e.offsetHeight:0;if(o)o.remove();document.body.style.overflow='';heroGo();render();heroBack(h0,ui.heroKept);qReceipt();sparks(document.querySelector('.rcpt'),['#10D95B','#5BE38A','#FFD04D']);afterQ()};
+  const done=()=>{const e=document.querySelector('#app .hero'),h0=e?e.offsetHeight:0;if(o)o.remove();document.body.style.overflow='';heroGo();render();heroBack(h0,ui.heroKept);qReceipt();sparks(document.querySelector('.rcpt'),['#10D95B','#5BE38A','#FFD04D'])};
   if(!o||RM()){done();return}
   qrDone(o,(m,q)=>{
     /* Den lilla ringen med glas och check flyger in i dagens rings fråge-del. Syns den inte krymper allt på plats */
@@ -253,23 +258,11 @@ function finishQ(){
     ui.ringFly=1;setTimeout(done,660);
   });
 }
-/* Ditt why: frågas varje morgon (v3.24), senaste svaret syns överst på Edge och ändras med ett tryck */
-function whySheet(){
-  sheet(`<h3>${$t('Your why')}</h3><p>${$t('Why do you want to get better every day? You see it at the top of Edge.')}</p><div class="fld"><textarea id="why" rows="3" maxlength="120" placeholder="${$t('I do this because…')}" enterkeyhint="done">${esc(S.why)}</textarea></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Save')}</button></div>`,
-  o=>{const i=o.querySelector('#why'),ok=()=>{S.why=i.value.trim();const d=S.days[today()];if(d&&d.q&&d.a)d.a.why=S.why;save();vib(8);o.remove();render()};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
-    i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok()}});setTimeout(()=>{try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(_){}},60)})}
-function afterQ(){
-  if(OB)return;
-  const due=salaryDue();if(due){anchorEl=null;salarySheet(due,true)}
-}
 function qReceipt(){
   if(OB)return;
   const s=streakDays(),rec=bumpBest();save();
-  const d=Object.keys(S.days).filter(k=>S.days[k].q).length;
+  /* Första dagen: ingen notis, ringen visar det redan (ägaren 29 dec, v3.28) */
   if(s>=2)receipt($t('{0} days in a row',s),rec?$t('Your longest streak yet. It lasts as long as you fill one part of the ring every day.'):$t('Longest streak: {0} days.',S.bestStreak));
-  else receipt($t('{0} today',effTxt(dayFactor(today()))),$t('Fill the whole ring for the full 1%.'));
 }
 function countUps(root){
   if(RM())return;

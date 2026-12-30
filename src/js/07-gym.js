@@ -594,7 +594,7 @@ function openCat(cat,g){
   if(cat==='vikt'&&!RM()){bwOpen(g);return}
   const r=g.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2;
   applyNext();ui.bwPend=null;ui.gsugOff={};
-  ui.gv={cat,part:g.dataset.part};ui.gform=null;ui.openEx=ui.openEx||{};
+  ui.gv={cat,part:g.dataset.part};ui.openEx=ui.openEx||{};
   const o=document.createElement('div');o.className='gv';o.id='gv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',CATS[cat]);
   document.body.appendChild(o);document.body.style.overflow='hidden';
   gvRender();bindGv(o);gBusy=false;if(cat==='vikt')bwCount(o);if(cat==='pb')pbRise(o);
@@ -630,7 +630,7 @@ function closeCat(){
   /* Muskeln på figuren lyser blå så länge man är inne. Den släpps direkt när man går ut (figuren är dold medan morphen går), annars tonar den ut blå efter att vyn försvunnit. */
   const offNow=()=>{if(!g)return;const f=g.closest('svg');if(f)f.classList.add('nt');gOn(g,false);if(f)requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('nt')))};
   const pre=(part==='marklyft'||part==='onearm')||(ui.gv&&POSE_ON(ui.gv.cat));if(pre&&!RM())offNow();
-  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;ui.gform=null;updGymHead();document.documentElement.classList.remove('gvo');if(g){if(!pre||RM())offNow();if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
+  const fin=()=>{if(ui.gv&&ui.gv.cat==='onearm')puClean(null);o.remove();sbTint('');document.body.style.overflow='';ui.gv=null;updGymHead();document.documentElement.classList.remove('gvo');if(g){if(!pre||RM())offNow();if(!gPtr)try{g.focus({preventScroll:true})}catch(e){}}};
   if(RM()||!g){o.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=fin;return}
   if((part==='marklyft'||part==='onearm')&&o.classList.contains('mlv')&&mlLeave(o,g,fin))return;
   if(ui.gv&&POSE_ON(ui.gv.cat)&&o.querySelector('.gpose')&&poseLeave(o,fin))return;
@@ -647,13 +647,11 @@ function closeCat(){
   o.animate([{clipPath:`circle(${R}px at ${ox}px ${oy}px)`,backgroundColor:bgE},{backgroundColor:bgE,offset:.45},{clipPath:`circle(16px at ${ox}px ${oy}px)`,backgroundColor:col}],{duration:400,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'}).onfinish=fin;
 }
 function gvRender(){
-  const o=document.getElementById('gv');if(!o||!ui.gv)return;
-  const st=o.scrollTop,cat=ui.gv.cat;let body='',sub='';
+  const o=document.getElementById('gv');if(!o||!ui.gv)return;wrFlush();
+  const st=o.scrollTop,cat=ui.gv.cat,had=o.querySelector('.gpst');let body='',sub='';
   const big=cat==='marklyft'||cat==='onearm';
-  o.classList.toggle('mlv',big&&!ui.gform);
-  if(big){if(!ui.gform){o.innerHTML=cat==='onearm'?puHTML():mlHTML();mountRulers(o);repLayout(o);gTitleFit(o);if(cat==='onearm'){const pe=mlList()[ui.mlIdx];if(pe)puHandsMount(o,pe)}return}
-    const fe=ui.gform.id?G.ex.find(x=>x.id===ui.gform.id):null;
-    o.innerHTML=`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2></div><button class="gback ic" data-g="close" aria-label="${$t('Back')}">${CHEV}</button></div>${exForm(fe,cat)}</div>`;gTitleFit(o);return}
+  o.classList.toggle('mlv',big);
+  if(big){o.innerHTML=cat==='onearm'?puHTML():mlHTML();mountRulers(o);repLayout(o);gTitleFit(o);if(cat==='onearm'){const pe=mlList()[ui.mlIdx];if(pe)puHandsMount(o,pe)}return}
   if(cat==='pb'){body=pbHTML();const nl=pbLifts().length;sub=nl?$t(nl===1?'{0} lift · 1 rep · drag to reorder':'{0} lifts · 1 rep · drag to reorder',nl):$t('Records at 1 rep')}
   else if(cat==='vikt'){body=bwHTML()}
   else{const n=G.ex.filter(e=>e.cat===cat).length;
@@ -663,6 +661,7 @@ function gvRender(){
   o.innerHTML=POSE_ON(cat)?`<div class="gvin">${lampHTML()}<div class="gmh"><button class="gback ic" data-g="close" aria-label="${$t('Back')}">${CHEV}</button><h2 class="gmt">${CATS[cat]}</h2></div>${poseHTML(cat)}${body}</div>`
     :`<div class="gvin"><div class="gvh"><div><h2>${CATS[cat]}</h2>${sub?`<small>${sub}</small>`:''}</div><button class="gback ic" data-g="close" aria-label="${$t('Back')}">${CHEV}</button>${cat==='pb'?`<button class="pbadd" data-g="addpb" aria-label="${$t('Add PR')}">${CROWN_PLUS}</button>`:''}</div>${body}</div>`;
   o.classList.toggle('gmus',POSE_ON(cat));o.classList.toggle('gpb',cat==='pb');sbTint(cat==='pb'?'#F8C64A':'');gTitleFit(o);poseFit();exLight(o);if(cat==='pb')pedMount(o);
+  if(had){const q=o.querySelector('.gpst');if(q)q.style.animation='none'}
   o.scrollTop=st;mountRulers(o);mountBW(o);repLayout(o);
 }
 /* Progress: i marklyft och pull-up (som inte scrollar) öppnar ett kraftigt svep uppåt ett ark med kurvan.
@@ -905,7 +904,7 @@ function exCard(e){
   if(!ui.openEx[e.id]){const c=curLog(e);return `<div class="ex" data-id="${e.id}"><button class="exh exc" data-g="toggle" aria-expanded="false"><span class="exn"><b>${esc(e.name)}${CHEV_D}</b></span>${exSpark(e,exHist(e.id))}</button>
     <div class="qsets" style="grid-template-columns:repeat(${Math.min(e.sets,5)},1fr)">${Array.from({length:e.sets},(_,i)=>{const v=c&&c.r&&c.r[i]!=null?c.r[i]:null;return `<button class="qset${v!=null?' done':''}" data-g="set" data-i="${i}" aria-label="Set ${i+1}${v!=null?$t(', {0} reps. Tap to change',v):$t('. Tap to log {0} reps and change them',defReps(e,i))}"><span class="qn">${v!=null?v:defReps(e,i)}</span></button>`}).join('')}</div></div>`}
   const wo=rulOn(e,'w');
-  return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true"><span class="exhn">${esc(e.name)}${CHEV_D}</span></button>
+  return `<div class="ex open" data-id="${e.id}"><button class="exh" data-g="toggle" aria-expanded="true"><span class="exhn"><span class="exnm">${esc(e.name)}</span>${CHEV_D}</span></button>
   <button class="exdots" data-g="editex" aria-label="${$t('Edit {0}',esc(e.name))}">${DOTS_H}</button>
   <div class="exb">
   <div class="wrow"><button class="wbig${wo?' on':''}" data-g="wtap" aria-expanded="${wo}" aria-label="${$t('Change weight')}"><b class="wv${e.w>0?'':' emp'}">${e.w>0?fmtKg(e.w):'–'}</b><em>kg</em></button><span class="rsew">${raiseHTML(e)}</span>
@@ -1225,19 +1224,10 @@ function saveBW(o){
   const had=G.bw[t]!=null;G.bw[t]=Math.round(v*100)/100;ui.bwPend=null;gsave();gvRender();renderGym();gToast(had?$t('Today’s weight updated'):$t('Weight saved'));
 }
 
-function exForm(e,cat){
-  return `<div class="gform" data-form="ex"><h3>${e?$t('Edit exercise'):$t('New exercise')}</h3>
-  <div class="fld"${cat==='onearm'?' hidden':''}><span>${$t('Name')}</span><input data-f="name" value="${e?esc(e.name):cat==='onearm'?'Pull-ups':''}" placeholder="${cat==='marklyft'?$t('e.g. Deadlift'):$t('e.g. Bench press')}" autocomplete="off" enterkeyhint="next"></div>
-  ${e?`<div class="two"><div class="fld"><span>${$t('Weight kg')}</span><input data-f="w" inputmode="decimal" value="${e&&e.w?fmtKg(e.w):''}" placeholder="0"></div>
-  <div class="fld"><span>${$t('Sets')}</span><input data-f="sets" inputmode="numeric" value="${e.sets}"></div></div>`:''}
-  <div class="acts"><button class="btn" data-g="fcancel">${$t('Cancel')}</button><button class="btn fill" data-g="fsave" style="background:${GB};color:#fff">${e?$t('Save changes'):$t('Add')}</button></div>
-  ${e?'<button class="gdel" data-g="fdel">'+$t('Delete exercise')+'</button>':''}</div>`;
-}
 function exListHTML(cat){
-  const list=G.ex.filter(e=>e.cat===cat),f=ui.gform&&ui.gform.k==='ex'?ui.gform:null;let h='';
-  list.forEach(e=>{h+=f&&f.id===e.id?exForm(e,cat):exCard(e)});
-  if(f&&!f.id)h+=exForm(null,cat);
-  else{if(!list.length){const sg=(ui.gsugOff||{})[cat]?[]:EX_SUG[cat]||[];h+=`<p class="gempty">${sg.length?$t('No exercises yet. Start with one:'):$t('No exercises yet.')}</p>`;if(sg.length)h+=`<div class="gsug">${sg.map((n,i)=>`<button data-g="sugex" data-n="${esc(n)}" style="--fd:${(i*.37%1.3).toFixed(2)}s;--fl:${(3.2+i*.45).toFixed(2)}s">${esc(n)}</button>`).join('')}</div>`}
+  const list=G.ex.filter(e=>e.cat===cat);let h='';
+  list.forEach(e=>{h+=exCard(e)});
+  {if(!list.length){const sg=(ui.gsugOff||{})[cat]?[]:EX_SUG[cat]||[];h+=`<p class="gempty">${sg.length?$t('No exercises yet. Start with one:'):$t('No exercises yet.')}</p>`;if(sg.length)h+=`<div class="gsug">${sg.map((n,i)=>`<button data-g="sugex" data-n="${esc(n)}" style="--fd:${(i*.37%1.3).toFixed(2)}s;--fl:${(3.2+i*.45).toFixed(2)}s">${esc(n)}</button>`).join('')}</div>`}
     h+=`<button class="gadd gaddx" data-g="addex">${DUMB_PLUS}<span>${$t('Add exercise')}</span></button>`}
   return h;
 }
@@ -1247,14 +1237,6 @@ function ladderHTML(){
   <div class="bar"><i style="width:${d/LADDER.length*100}%"></i></div>
   ${LADDER.map(([k,t])=>{const on=G.ladder[k],isN=nx&&nx[0]===k;
     return `<button class="step${on?' done':''}${isN?' next':''}" data-g="step" data-k="${k}" aria-pressed="${!!on}"><span class="ck">${CHECK}</span><b>${t}</b>${on?`<small>${dlabel(on)}</small>`:isN?'<small class="nx">'+$t('Next')+'</small>':''}</button>`}).join('')}</section>`;
-}
-/* personbästa */
-function pbForm(p){
-  return `<div class="gform" data-form="pb"><h3>${p?$t('Edit PB'):$t('New PB')}</h3>
-  <div class="two"><div class="fld"><span>${$t('Lift')}</span><input data-f="n" value="${esc(p?p.n:'Deadlift')}" autocomplete="off"></div>
-  <div class="fld"><span>${$t('Kg, 1 rep')}</span><input data-f="kg" inputmode="decimal" value="${p?fmtKg(p.kg):''}" placeholder="0"></div></div>
-  <div class="acts"><button class="btn" data-g="fcancel">${$t('Cancel')}</button><button class="btn fill" data-g="pbsave" style="background:#FFB81C;color:#1F1F23">${p?$t('Save changes'):$t('Save PB')}</button></div>
-  ${p?'<button class="gdel" data-g="pbdel">'+$t('Delete PB')+'</button>':''}</div>`;
 }
 /* Personbästa (v3.13): guld, en pedestal per lyft (bästa resultatet). Ordningen avgör höjden: etta i mitten och högst,
    sedan vänster, höger, längst ut. Dra en pedestal till en annan för att byta plats. Plus under lägger till ett PR. */
@@ -1270,29 +1252,28 @@ const COL_CAP='<svg class="colcap" viewBox="0 0 120 44" aria-hidden="true"><defs
   +'<rect x="22" y="16" width="76" height="11" fill="#FFFDF7"/><circle cx="16" cy="19" r="11" fill="#FBF5E6"/><circle cx="104" cy="19" r="11" fill="#FBF5E6"/><path d="M16 19 m-6 0 a6 6 0 1 0 6 -6 a3.6 3.6 0 1 0 3.6 3.6" fill="none" stroke="#D9BE85" stroke-width="1.8" stroke-linecap="round"/><path d="M104 19 m6 0 a6 6 0 1 1 -6 -6 a3.6 3.6 0 1 1 -3.6 3.6" fill="none" stroke="#D9BE85" stroke-width="1.8" stroke-linecap="round"/>'
   +'<path d="M26 26 H94 L90 34 H30 Z" fill="#F8F0DE"/><rect x="28" y="34" width="64" height="6" rx="1.5" fill="#F1E5C8"/><rect x="30" y="40" width="60" height="4" fill="#E9DAB4"/></svg>';
 function pbHTML(){
-  const f=ui.gform&&ui.gform.k==='pb'?ui.gform:null,lifts=pbLifts(),n=lifts.length;
+  const lifts=ui.pbD?[...pbLifts(),{id:'new',n:'',kg:0}]:pbLifts(),n=lifts.length;
   const pos=[];lifts.forEach((p,r)=>{if(!r)pos.push(r);else if(r%2)pos.unshift(r);else pos.push(r)});
   /* Inzoomat efter antal pelare: få pelare blir stora och centrerade, sju får plats sida vid sida. Ett enda PR får en tom pelare bredvid med plus. */
   const c=n===1?2:Math.max(1,n),z=PB_Z[c],T=r=>Math.round(PED_T[Math.min(r,PED_T.length-1)]*z);
-  const ped=r=>{const p=lifts[r],k=p.n.toLowerCase();return `<div class="ped${ui.pbNew===k?' pnew':''}" data-r="${r}" data-id="${p.id}" role="button" tabindex="0" style="margin-top:${T(r)}px" aria-label="${$t('{0} {1} kg, place {2}. Tap to edit, drag to move',esc(p.n),fmtKg(p.kg),r+1)}">
+  const ped=r=>{const p=lifts[r],k=p.n.toLowerCase();return `<div class="ped${ui.pbNew===k?' pnew':''}" data-r="${r}" data-id="${p.id}" data-n="${esc(k)}" role="button" tabindex="0" style="margin-top:${T(r)}px" aria-label="${$t('{0} {1} kg, place {2}. Tap to edit, drag to move',esc(p.n),fmtKg(p.kg),r+1)}">
     <div class="pedl"><b>${fmtKg(p.kg)}<em>kg</em></b><small>${esc(p.n)}</small></div><div class="pedb">${COL_CAP}<div class="colsh"><span>${r+1}</span></div></div></div>`};
   const ghost=(r,t)=>`<div class="ped ghost" data-g="addpb" role="button" tabindex="0" style="margin-top:${T(r)}px" aria-label="${t}"><div class="pedl"><small>${t}</small></div><div class="pedb">${COL_CAP}<div class="colsh"><span>${ico('plus',Math.round(22*z))}</span></div></div></div>`;
   let h=`<section class="podium${n?'':' none'}" style="--c:${c};--z:${z};--gp:${PB_GAP[c]}px;--sm:${c>4?8:22}px">${n?(n===1?ghost(1,$t('Add another PR')):'')+pos.map(ped).join(''):ghost(0,$t('Add your first PR'))}</section>`;
-  if(f)h+=`<div class="pbscr" data-g="fcancel"></div><div class="pbsheet">${pbForm(f.id?G.pb.find(x=>x.id===f.id):null)}</div>`;
   return h;
 }
 /* När man går in i personbästa glider pelarna upp underifrån, 1:an först, sedan 2, 3 … */
 function pbRise(o){if(RM())return;const ps=[...o.querySelectorAll('.podium .ped')],h=innerHeight*.75,n=ps.filter(x=>!x.classList.contains('ghost')).length;
   ps.forEach(x=>{const r=x.classList.contains('ghost')?n:+x.dataset.r||0;x.animate([{transform:`translateY(${h}px)`},{transform:'none'}],{duration:720,delay:260+r*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}
 /* Dra pedestalerna: följer fingret, släpp på en annan pedestal så byter de plats (och höjd) */
-function pedMount(o){const pod=o.querySelector('.podium');if(!pod||pod._m)return;pod._m=1;let d=null;
+function pedMount(o){const pod=o.querySelector('.podium');if(!pod||pod._m)return;pod._m=1;let d=null,dt=0;
   if(ui.pbNew){const nw=pod.querySelector('.pnew');if(nw&&!RM())nw.animate([{transform:'translateY(110%)'},{transform:'translateY(-3%)',offset:.75},{transform:'none'}],{duration:760,easing:'cubic-bezier(.23,1,.32,1)'});ui.pbNew=null}
   const over=x=>[...pod.querySelectorAll('.ped:not(.ghost)')].find(p=>{if(p===d.el)return false;const r=p.getBoundingClientRect();return x>=r.left-4&&x<=r.right+4})||null;
-  pod.addEventListener('pointerdown',e=>{const el=e.target.closest('.ped:not(.ghost)');if(!el||e.button>0)return;d={el,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}});
+  pod.addEventListener('pointerdown',e=>{const el=e.target.closest('.ped:not(.ghost)');if(!el||e.button>0||WR||wrP)return;d={el,x:e.clientX,y:e.clientY,on:false,id:e.pointerId}});
   pod.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
     if(!d.on){if(Math.hypot(dx,dy)<8)return;d.on=true;try{d.el.setPointerCapture(e.pointerId)}catch(x){}d.el.classList.add('drag');vib(8)}
     d.el.style.transform=`translate(${dx}px,${dy}px) scale(1.05)`;const t=over(e.clientX);pod.querySelectorAll('.ped.tgt').forEach(x=>x!==t&&x.classList.remove('tgt'));if(t)t.classList.add('tgt')});
-  const end=e=>{if(!d)return;const q=d;d=null;if(!q.on){if(e.type==='pointerup'){ui.gform={k:'pb',id:q.el.dataset.id};gvRender()}return}
+  const end=e=>{if(!d)return;const q=d;d=null;if(!q.on)return;dt=Date.now();
     const t=pod.querySelector('.ped.tgt');q.el.classList.remove('drag');
     if(!t){q.el.animate([{transform:q.el.style.transform},{transform:'none'}],{duration:280,easing:'cubic-bezier(.23,1,.32,1)'});q.el.style.transform='';return}
     const a=+q.el.dataset.r,b=+t.dataset.r,ord=G.pbOrder.slice();[ord[a],ord[b]]=[ord[b],ord[a]];G.pbOrder=ord;gsave();vib(10);
@@ -1302,7 +1283,9 @@ function pedMount(o){const pod=o.querySelector('.podium');if(!pod||pod._m)return
       x.animate([{transform:`translate(${r0.left-r1.left}px,${r0.bottom-r1.bottom}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'})});
     if(a===0||b===0){const top=np.querySelector('.ped[data-r="0"]');if(top)sparks(top.querySelector('.pedl'),['#FFFFFF','#FFE7A3','#FFD15C'],14)}};
   pod.addEventListener('pointerup',end);pod.addEventListener('pointercancel',end);
-  pod.addEventListener('keydown',e=>{const el=e.target.closest('.ped:not(.ghost)');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ui.gform={k:'pb',id:el.dataset.id};gvRender()}})}
+  pod.addEventListener('keydown',e=>{const el=e.target.closest('.ped:not(.ghost)');if(el&&e.target===el&&!WR&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ed(el)}});
+  const ed=el=>{const p=G.pb.find(x=>x.id===el.dataset.id);if(p)pbWrite(el,p)};
+  pod.addEventListener('click',e=>{const el=e.target.closest('.ped:not(.ghost)');if(!el||WR&&WR.row===el||Date.now()-dt<350)return;ed(el)})}
 /* kroppsvikt */
 function bwChart(ks,Hh){
   if(ks.length<2)return `<p class="mu" style="font-size:15px;font-weight:600;margin-top:10px">${$t('The line appears once you have weighed in on two days.')}</p>`;
@@ -1336,7 +1319,7 @@ function bindGv(o){
   o.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>10)clr()});
   o.addEventListener('pointerup',clr);o.addEventListener('pointercancel',clr);}
   o.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')exScrub(e)});
-  o.addEventListener('click',e=>{
+  o.addEventListener('click',e=>{if(WR&&WR.row.contains(e.target))return;
     const b=e.target.closest('[data-g]');if(!b)return;
     if(o.classList.contains('mlv')&&Date.now()-mlNoClick<350)return;
     const a=b.dataset.g,card=b.closest('.ex'),id=card&&card.dataset.id,ex=id&&G.ex.find(x=>x.id===id);
@@ -1359,30 +1342,11 @@ function bindGv(o){
     if(a==='sugex'){const name=b.dataset.n,nid=newId(),bwx=/pull-up|dips|lunges|leg raise|sit-up|ab wheel/i.test(name),cat=ui.gv.cat;
       const add=()=>{G.ex.push({id:nid,cat,name,w:0,sets:3,thr:bwx?10:8,step:2.5});ui.openEx[nid]=true;gsave();gvRender();gToast($t('Exercise added'))};vib(8);
       if(RM()){add();return}gsugSmoke(o,b);b.style.animation='none';b.animate([{transform:'none'},{transform:'scale(1.12)',offset:.4},{transform:'scale(1)'}],{duration:340,easing:'cubic-bezier(.23,1,.32,1)'});setTimeout(add,360);return}
-    if(a==='addex'){ui.gform={k:'ex',id:null};gvRender();const i=o.querySelector('[data-f=name]');if(i){i.focus();i.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}return}
-    if(a==='editex'){ui.gform={k:'ex',id};gvRender();return}
-    if(a==='fcancel'){ui.gform=null;gvRender();return}
-    if(a==='fsave'){const f=b.closest('.gform'),q=k=>f.querySelector(`[data-f=${k}]`).value;
-      const q2=k=>{const x=f.querySelector(`[data-f=${k}]`);return x?x.value:''};const name=q('name').trim()||(ui.gv.cat==='onearm'?'Pull-ups':'');if(!name){gToast($t('Give the exercise a name'));return}
-      const ex0=ui.gform.id&&G.ex.find(y=>y.id===ui.gform.id),sets=Math.min(10,Math.max(1,Math.round(num(q2('sets')))||3)),thr=ex0?ex0.thr:8,step=ex0?ex0.step:2.5,w=Math.max(0,num(q2('w')));
-      if(ui.gform.id){const x=G.ex.find(y=>y.id===ui.gform.id);if(x){const wc=x.w!==w;Object.assign(x,{name,sets,thr,step,w});if(wc&&isBar(x))x.plates=platesFor(w);const c=(L[today()]||{})[x.id];if(wc&&c){c.w=w;gsave(today())}}}
-      else{const nid=newId();G.ex.push({id:nid,cat:ui.gv.cat,name,w,sets,thr,step});ui.openEx[nid]=true;if(ui.gv.cat==='marklyft'||ui.gv.cat==='onearm')ui.mlIdx=mlList().length-1}
-      ui.gform=null;gsave();gvRender();return}
-    if(a==='fdel'){const i=G.ex.findIndex(y=>y.id===ui.gform.id);if(i<0)return;const it=G.ex[i];G.ex.splice(i,1);ui.gform=null;gsave();gvRender();
-      showUndo($t('Exercise deleted'),()=>{G.ex.splice(Math.min(i,G.ex.length),0,it);gsave();gvRender()});return}
+    if(a==='addex'){exNew();return}
+    if(a==='editex'){const x=ex||mlList()[ui.mlIdx];if(x)exEdit(x);return}
     if(a==='step'){const k=b.dataset.k;if(G.ladder[k])delete G.ladder[k];else{G.ladder[k]=today();vib(8)}gsave();gvRender();
       if(G.ladder[k]){const nb=o.querySelector(`[data-k="${k}"] .ck`);sparks(nb,['#10D95B','#3E7BFF','#F5F4F7'],k==='oap'?30:14)}return}
-    if(a==='addpb'){ui.gform={k:'pb',id:null};gvRender();const i=o.querySelector('[data-f=kg]');if(i)i.focus();return}
-    if(a==='editpb'){ui.gform={k:'pb',id:b.dataset.id};gvRender();return}
-    if(a==='pbsave'){const f=b.closest('.gform'),n=f.querySelector('[data-f=n]').value.trim()||'Deadlift',kg=num(f.querySelector('[data-f=kg]').value);
-      if(!(kg>0)){gToast($t('Enter the weight in kg'));return}
-      const prev=G.pb.filter(p=>p.n.toLowerCase()===n.toLowerCase()&&p.id!==(ui.gform.id||'')).reduce((m,p)=>Math.max(m,p.kg),0);
-      if(!ui.gform.id&&!G.pb.some(p=>p.n.toLowerCase()===n.toLowerCase())&&pbLifts().length>=PB_MAX){gToast($t('Max 7 records. Tap one to change it.'));return}
-      if(ui.gform.id){const p=G.pb.find(x=>x.id===ui.gform.id);if(p)Object.assign(p,{n,kg})}else{if(!G.pb.some(p=>p.n.toLowerCase()===n.toLowerCase()))ui.pbNew=n.toLowerCase();G.pb.push({id:newId(),n,kg,d:today()})}
-      const isNew=!ui.gform.id;ui.gform=null;gsave();gvRender();
-      if(isNew&&kg>prev){gToast(prev?$t('New record, +{0} kg',fmtKg(kg-prev)):$t('PB saved'));sparks(o.querySelector(`.ped[data-id] .pedl`)||o.querySelector('.podium'),['#FFFFFF','#FFE7A3','#FFD15C'],20)}else gToast($t('PB saved'));return}
-    if(a==='pbdel'){const i=G.pb.findIndex(p=>p.id===ui.gform.id);if(i<0)return;const it=G.pb[i];G.pb.splice(i,1);ui.gform=null;gsave();gvRender();
-      showUndo($t('PB deleted'),()=>{G.pb.splice(Math.min(i,G.pb.length),0,it);gsave();gvRender()});return}
+    if(a==='addpb'){pbNew();return}
     if(a==='bwsave'){saveBW(o);return}
     if(a==='bwdel'){const k=b.dataset.k,v=G.bw[k];delete G.bw[k];gsave();gvRender();renderGym();
       showUndo($t('Weigh-in deleted'),()=>{G.bw[k]=v;gsave();gvRender();renderGym()});return}
@@ -1390,7 +1354,7 @@ function bindGv(o){
   o.addEventListener('keydown',e=>{
     if(e.key!=='Enter')return;const el=e.target;
     if(el.id==='bwi'){e.preventDefault();saveBW(o);return}
-    const f=el.closest('.gform');if(f){e.preventDefault();const all=[...f.querySelectorAll('input')],i=all.indexOf(el);if(i<all.length-1)all[i+1].focus();else f.querySelector('.btn.fill').click();return}
+if(WR)return;
     const card=el.closest('.ex');if(card){e.preventDefault();const all=[...card.querySelectorAll('input')],i=all.indexOf(el);if(i<all.length-1)all[i+1].focus();else el.blur()}
   });
 }

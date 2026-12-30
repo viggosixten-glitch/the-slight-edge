@@ -17,7 +17,7 @@ test('ny användare: introt startar och går att stega igenom utan fel',async()=
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
-test('dagens frågor: tomt fält utan förslag, dra solen till när, klart. Två till går att hoppa över. Går att välja ur To-do, backa och stänga, och why visas i bilden (v3.26)',async()=>{
+test('dagens frågor: tomt fält utan förslag, dra solen till när, klart. Två till går att hoppa över. Går att välja ur To-do, backa och stänga, och why visas i bilden (v3.27)',async()=>{
   const u=user();u.salarySnooze=u.plDay;delete u.why;u.days=u.days||{};const y=new Date(Date.now()-864e5).toISOString().slice(0,10);u.days[y]={h:[],q:true};u.days[y].a={top3:['x','',''],why:'Mitt varför',disc:'',self:''};
   const a=await openApp(b,srv.url,{data:u});const p=a.page;
   assert.equal(await p.evaluate(()=>S.why),'Mitt varför','förra dagens why följer med');
@@ -53,9 +53,9 @@ test('dagens frågor: tomt fält utan förslag, dra solen till när, klart. Två
   await p.waitForTimeout(500);await p.click('#qo .qbk');await p.waitForFunction(()=>document.querySelectorAll('#qo input').length===2);
   await p.locator('#qo input').nth(1).fill('Extra');assert.equal(await p.textContent('#qo .qnext'),'Next');
   await p.waitForTimeout(500);await p.click('#qo .qnext');
-  /* Sista frågan: why, med en rad om varför den ställs. Förra svaret går att återanvända. */
+  /* Sista frågan: why, med en rad om varför den ställs. De senaste svaren syns som droppar av glas och går att välja (v3.27). */
   await p.waitForFunction(()=>/Why are you doing this/.test(document.querySelector('#qo h2').textContent));assert.match(await p.textContent('#qo .qwx'),/easier to do/);assert.equal(await p.inputValue('#qo input'),'');
-  assert.equal(await p.locator('#qo [data-q=same]').isVisible(),true);assert.equal(await p.locator('#qo .qnext').isVisible(),false);
+  assert.deepEqual(await p.locator('#qo .liq.clear span').allTextContents(),['Mitt varför']);assert.equal(await p.locator('#qo .qnext').isVisible(),false);
   await p.fill('#qo input','Nytt varför');await p.click('#qo .qnext');
   /* Ramen går tillbaka till den lilla regnbågsringen: glaset ligger kvar och checken ritas på det */
   await p.waitForSelector('#qo .qdone.go .qck');assert.equal(await p.evaluate(()=>{const g=document.querySelector('#qo .qbg');return g.offsetWidth>100&&g.offsetWidth<200&&/blur/.test(getComputedStyle(g).backdropFilter)&&!document.querySelector('.qck circle')}),true,'frostad cirkel');
@@ -91,18 +91,35 @@ test('habits: redigera en habit när exemplen syns: inget annat ligger kvar bako
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
-test('edge: utan bild står "Add a photo" under pluset och krockar aldrig med why eller citatet (v3.26)',async()=>{
+test('edge: utan bild står "Add a photo" under pluset och krockar aldrig med datumet eller ditt why (v3.27)',async()=>{
   const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;await p.setViewportSize({width:375,height:667});
-  const r=await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();IMGS.length=0;HIDX=null;const bad=[];
-    for(const w of [null,'I want to be free and strong enough to take care of the people that I love the most']){if(w)S.why=w;else delete S.why;render();
-      const h=document.querySelector('.hero'),b=h.querySelector('.hbig'),q=h.querySelector('.hero-q'),t=h.querySelector('.hwhy');
-      for(const [x,y] of Q){q.firstElementChild.textContent='“'+x+'”';q.lastElementChild.textContent=y;hbigPos();const B=b.getBoundingClientRect(),T=t.getBoundingClientRect(),C=q.getBoundingClientRect();if(B.top<T.bottom-1||B.bottom>C.top+1)bad.push([x,Math.round(C.top-T.bottom),Math.round(B.height)])}}
-    return{txt:document.querySelector('.hbig').textContent,n:Q.length,bad}});
-  assert.equal(r.txt,'Add a photo');assert.ok(r.n>20);assert.deepEqual(r.bad,[]);
+  const r=await p.evaluate(()=>{const o=document.getElementById('qo');if(o)o.remove();S.qOff=today();IMGS.length=0;HIDX=null;const bad=[],W=['','Fri','To become the best version of myself for my family','Build something that outlasts me, and be able to take care of all the people that I love the most in the whole wide world'.slice(0,120),'WWWWWWWWWWWWWWWWWWWWWWWW'.repeat(5)];
+    for(const w of W){S.why=w;render();hbigPos();const h=document.querySelector('.hero'),B=h.querySelector('.hbig').getBoundingClientRect(),T=h.querySelector('.hero-top').getBoundingClientRect(),C=h.querySelector('.hwhy').getBoundingClientRect(),H=h.getBoundingClientRect();
+      if(B.top<T.bottom-1||B.bottom>C.top+1||C.bottom>H.bottom||C.right>H.right||h.querySelector('.hwhy').scrollWidth>C.width+1)bad.push([w,Math.round(T.bottom),Math.round(B.top),Math.round(B.bottom),Math.round(C.top)])}
+    return{txt:document.querySelector('.hbig').textContent,n:W.length,bad}});
+  assert.equal(r.txt,'Add a photo');assert.deepEqual(r.bad,[]);
   /* Ett tryck på texten öppnar bildväljaren direkt, och när bilden är vald försvinner pluset */
   const png=Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=80;c.getContext('2d').fillRect(0,0,80,80);return c.toDataURL('image/png').split(',')[1]}),'base64');
   const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:4000}),p.click('.hbig span')]);await fc.setFiles({name:'a.png',mimeType:'image/png',buffer:png});
   await p.waitForSelector('.hero:not(.noimg)>img',{state:'attached',timeout:6000});assert.equal(await p.locator('.hbig').count(),0);
+  assert.deepEqual(a.errors,[]);await a.ctx.close();
+});
+
+test('varför: de tre senaste olika svaren syns, ett tryck väljer svaret, det hamnar i bilden, och citaten är borta (v3.27)',async()=>{
+  const u=user();u.salarySnooze=u.plDay;const a=await openApp(b,srv.url,{data:u});const p=a.page;
+  const l=await p.evaluate(()=>{const o=document.getElementById('qo');if(o){sunOff(true);o.remove();qs=null}const t=today();S.days={};S.qOff=t;
+    ['B','a','A ','C','','D'].forEach((x,i)=>{S.days[addDays(t,-1-i)]={h:[],q:true,a:{top3:['x','',''],why:x}}});S.why='B';render();const none=whyLast(t,9);return[none,whyLast(t)]});
+  assert.deepEqual(l,[['B','a','C','D'],['B','a','C']]);
+  await p.evaluate(()=>{openQ();const d=day(today());d.a.top3=['Write','',''];d.a.when='Morning';qs.step=3;qDraw(1)});await p.waitForTimeout(1600);
+  assert.deepEqual(await p.locator('#qo .liq.clear span').allTextContents(),['B','a','C']);
+  /* Dropparna ska inte likna skrivfältet: smalare än fältet, eget typsnitt, och inget klipps nertill */
+  assert.deepEqual(await p.evaluate(()=>{const i=document.querySelector('#qo input'),s=document.querySelector('#qo .qstage').getBoundingClientRect(),L=[...document.querySelectorAll('#qo .liq')];
+    return[L.every(b=>b.offsetWidth<i.offsetWidth*.8),getComputedStyle(L[0]).fontFamily!==getComputedStyle(i).fontFamily,L.at(-1).getBoundingClientRect().bottom+10<=s.bottom]}),[true,true,true]);
+  /* Inget flyttar sig när man börjar skriva: Done tar förklaringens plats */
+  const pos=()=>p.evaluate(()=>[...document.querySelectorAll('#qo h2,#qo input,#qo .liq')].map(e=>Math.round(e.getBoundingClientRect().top-document.querySelector('.hero').getBoundingClientRect().top)));
+  const p0=await pos();await p.fill('#qo input','x');await p.waitForTimeout(400);assert.deepEqual(await pos(),p0);assert.equal(await p.locator('#qo .qnext').isVisible(),true);await p.fill('#qo input','');
+  await p.locator('#qo .liq').nth(2).click();await p.waitForFunction(()=>!document.querySelector('#qo'),null,{timeout:8000});
+  assert.deepEqual(await p.evaluate(()=>[S.why,day(today()).a.why,document.querySelector('.hero .hwhy').innerText.replace(/\s*\n\s*/g,'|'),getComputedStyle(document.querySelector('.hero .hwhy')).textAlign,answered(today()),typeof quote,document.querySelectorAll('.hero-q').length]),['C','C','C|Why are you doing this?','center',true,'undefined',0]);
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
 
@@ -112,7 +129,7 @@ test('edge: kortet ligger kvar bakom frågorna utan egen bild, och stora pluset 
   assert.deepEqual(await p.evaluate(()=>[document.querySelectorAll('#remh .rbtn').length,document.querySelectorAll('.tdnil .gplus').length]),[0,1]);
   const L=await p.evaluate(async()=>{const h=document.querySelector('.hero'),L=[];let on=1;const f=()=>{L.push(+getComputedStyle(h,'::after').opacity);if(on)requestAnimationFrame(f)};const w=t=>new Promise(R=>setTimeout(R,t));openQ();f();await w(1300);closeQ();await w(1300);on=0;return Math.min(...L)});
   assert.equal(L,1,'kortet tonas aldrig bort');
-  await p.click('.tdnil');await p.waitForTimeout(500);assert.ok(await p.evaluate(()=>!!document.querySelector('.sheet input,.inl input,input:focus')),'raden öppnar ny to-do');
+  await p.click('.tdnil');await p.waitForTimeout(500);assert.ok(await p.evaluate(()=>!!document.activeElement.classList.contains('wri')&&!document.querySelector('.bs')),'raden blir skrivbar på plats');
   await p.evaluate(()=>{S.rem=[{id:'z',t:'A'}];S.doneLog={z:today()};render()});assert.equal(await p.locator('#remh .rbtn').count(),1,'pluset finns även när allt är avklarat');
   assert.deepEqual(a.errors,[]);await a.ctx.close();
 });
@@ -265,7 +282,7 @@ test('personbästa: pedestaler, nytt PR ger en ny pedestal (v3.13)',async()=>{
   await p.evaluate(()=>{const t=today();G.pb=[{id:'p1',n:'Deadlift',kg:180,d:t},{id:'p2',n:'Squat',kg:140,d:t}];renderGym();goPage(3)});await p.waitForTimeout(600);
   await p.evaluate(()=>openCat('pb',document.querySelector('#gym [data-part="pb"]')));await p.waitForTimeout(900);
   assert.equal(await p.$$eval('#gv .ped:not(.ghost)',x=>x.length),2);
-  await p.click('#gv .pbadd');await p.waitForTimeout(300);await p.fill('#gv [data-f=n]','Bench press');await p.fill('#gv [data-f=kg]','100');await p.click('#gv [data-g=pbsave]');await p.waitForTimeout(400);
+  await p.click('#gv .pbadd');await p.waitForTimeout(300);await p.keyboard.type('100');await p.keyboard.press('Enter');await p.keyboard.type('Bench press');await p.keyboard.press('Enter');await p.waitForTimeout(700);
   assert.equal(await p.$$eval('#gv .ped:not(.ghost)',x=>x.length),3);
   /* Ett enda PR: en tom pelare med plus bredvid */
   await p.evaluate(()=>{G.pb=G.pb.slice(0,1);G.pbOrder=null;gvRender()});await p.waitForTimeout(200);
@@ -313,8 +330,8 @@ test('gym: ny övning behöver bara ett namn, tom vikt och 3 set (v3.14)',async(
   await p.evaluate(()=>{G.ex=[];renderGym();goPage(3)});await p.waitForTimeout(600);
   await p.evaluate(()=>{ui.gsugOff={legs:1};openCat('legs',document.querySelector('#gym [data-part="legs"]'))});await p.waitForTimeout(1200);
   await p.click('#gv [data-g=addex]',{force:true});await p.waitForTimeout(300);
-  assert.equal(await p.$$eval('#gv .gform input',x=>x.length),1,'bara namnfältet');
-  await p.fill('#gv [data-f=name]','Hack squat');await p.click('#gv [data-g=fsave]');await p.waitForTimeout(400);
+  assert.equal(await p.$$eval('#gv .ex .wri',x=>x.length),1,'bara namnfältet');
+  await p.keyboard.type('Hack squat');await p.keyboard.press('Enter');await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(()=>{const e=G.ex.find(x=>x.name==='Hack squat');return [e.w,e.sets]}),[0,3]);
   assert.equal(await p.textContent('#gv .ex .wv'),'–');
   assert.equal(await p.$$eval('#gv .ex [data-g=set]',x=>x.length),3);

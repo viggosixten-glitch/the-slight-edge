@@ -78,8 +78,9 @@ function costCard(){
   cfMig();
   const biz=ui.cost==='biz',c=biz?'var(--biz)':'var(--priv)',hex=biz?'#1A8FE3':'#10D95B';
   const t=today(),r=biz?cfRange('m',0):payRange(),ev=cfEvents(ui.cost,r.from,r.to),v=cfSeries(ev,r.from,r.to),net=v[v.length-1],nx=ev.find(e=>e.d>=t),dl=biz?0:diffDays(t,r.next);
+  const due=biz||typeof OB!=='undefined'&&OB?null:salaryDue();
   const seg=`<div class="seg2 cfseg" role="tablist"><button data-act="side" data-s="priv" class="${biz?'':'on'}" role="tab" aria-selected="${!biz}">${$t('Private')}</button><button data-act="side" data-s="biz" class="${biz?'on':''}" role="tab" aria-selected="${biz}">${$t('Business')}</button></div>`;
-  const full=`<div class="full ${ui.anim||''}" data-act="cfopen" role="button" tabindex="0" aria-label="${$t(biz?'Open cash flow, business':'Open cash flow, private')}">
+  const full=`<div class="full ${ui.anim||''}" data-act="cfopen" role="button" tabindex="0" aria-label="${$t(biz?'Open cash flow, business':'Open cash flow, private')}">${due?salAsk(due):''}
     <div class="top"><div><div class="st">${biz?$t('Net {0}',MON[+t.slice(5,7)-1]):$t(dl===1?'Left until payday · {0} day':'Left until payday · {0} days',dl)}</div></div></div>
     <div class="sum" data-roll="cf${ui.cost}" data-v="${sgn(net)}" style="color:var(--tx)">${sgnH(net)}</div>
     <div class="cfnx">${nx?`${nx.d===t?$t('Today'):dlabel(nx.d)}: <b>${esc(nx.n)} ${nx.a>0?'+':''}${kr(nx.a)}</b>`:biz?$t('Nothing more this month'):$t('Nothing more until payday')}</div>
@@ -120,7 +121,7 @@ function cfOpen(){
   ui.cf={p:ui.cost==='biz'?'m':'p',off:0,side:ui.cost,draw:RM()||!document.querySelector('#cost .cfspark svg')};
   const o=document.createElement('div');o.className='cfv';o.id='cfv';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Cash flow');
   document.body.appendChild(o);document.body.style.overflow='hidden';
-  cfRender();cfBind(o);
+  cfRender();cfBind(o);if(ui.askGoals&&ui.cost==='biz'){ui.askGoals=0;setTimeout(()=>{if(ui.cf)goalsWrite()},RM()?0:700)}
   const bk=o.querySelector('.gback');if(bk)bk.focus({preventScroll:true});
   if(RM()){o.animate([{opacity:0},{opacity:1}],{duration:200});return}
   const w=document.getElementById('cost');if(!w)return;const r=w.getBoundingClientRect();
@@ -146,11 +147,12 @@ function cfClose(){
 function cfRow(e,t){
   const dt=parseKey(e.d),past=e.d<t,isT=e.d===t;
   const sub=e.k==='fix'?$t('Fixed · the {0} every month',ordn(e.dd)):e.k==='sal'?(e.est?$t('Forecast, latest salary'):$t('Take-home')):$t('Invoice');
-  const act=e.k==='inv'?`data-c="inv" data-id="${e.id}"`:e.k==='fix'?'data-c="fix"':(e.mk<=t.slice(0,7)?`data-c="sal" data-m="${e.mk}"`:'data-c="salx"');
-  return `<button class="cfr${past?' past':''}${isT?' today':''}" ${act}><span class="cfd"><b>${dt.getDate()}</b><small>${MON[dt.getMonth()].slice(0,3)}</small></span>
+  const act=e.k==='inv'?`data-c="inv" data-id="${e.id}"`:e.k==='fix'?`data-c="fix" data-i="${e.i}"`:(e.mk<=t.slice(0,7)?`data-c="sal" data-m="${e.mk}"`:'data-c="salx"');
+  return `<button class="cfr${past?' past':''}${isT?' today':''}" data-k="${e.k}${e.k==='inv'?e.id:e.k==='fix'?e.i+e.d.slice(0,7):e.mk}" ${act}><span class="cfd"><b>${dt.getDate()}</b><small>${MON[dt.getMonth()].slice(0,3)}</small></span>
     <span class="cfm"><b>${esc(e.n)}</b><small>${sub}</small></span><span class="cfa" style="color:${e.a>0?(e.k==='inv'?'var(--biz)':'var(--priv)'):'var(--tx)'}">${e.a>0?'+':'−'}${kr(Math.abs(e.a))}</span></button>`;
 }
 function cfRender(){
+  wrFlush();
   const o=document.getElementById('cfv');if(!o||!ui.cf)return;
   const st=o.scrollTop,cf=ui.cf,biz=cf.side==='biz',t=today(),col=biz?'#1A8FE3':'#10D95B';
   const r=cfRange(cf.p,cf.off),ev=cfEvents(cf.side,r.from,r.to),v=cfSeries(ev,r.from,r.to),net=v[v.length-1];
@@ -180,7 +182,7 @@ function cfRender(){
     <div class="cfh"><h3>${$t('Upcoming')}</h3><small>${up.length?up.length:''}</small></div>
     ${up.length?up.map(e=>cfRow(e,t)).join(''):`<div class="cfe">${r.to<t?$t('This period has passed.'):$t('Nothing left this period.')}</div>`}
     ${done.length?`<div class="cfh"><h3>${$t('Earlier')}</h3><small>${done.length}</small></div>${done.map(e=>cfRow(e,t)).join('')}`:''}
-    <div class="cfact">${biz?`<button class="btn" data-c="addinv">${$t('New invoice')}</button>`:''}<button class="btn" data-c="fix">${$t('Fixed costs')}</button></div>
+    <div class="cfact">${biz?`<button class="btn" data-c="addinv">${$t('New invoice')}</button>`:''}<button class="btn" data-c="addfix">${$t('New fixed cost')}</button></div>
   </div>`;
   const ch=o.querySelector('#cfch'),W=Math.max(240,Math.round(ch.clientWidth)),H=Math.round(clampV(innerHeight*.34,200,340));
   ch.innerHTML=cfChart(v,r.from,{W,H,...CF_BIG,col,ev,p:cf.p,draw:cf.draw,stairs:biz?stairMonth(r.from,r.to):null});
@@ -198,18 +200,17 @@ function cfShow(j){
   big.innerHTML=sgnH(s.v[j]);
 }
 function cfBind(o){
-  o.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,cf=ui.cf;anchorEl=b;
+  o.addEventListener('click',e=>{if(WR&&WR.row.contains(e.target))return;const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c,cf=ui.cf;anchorEl=b;
     if(c==='close')cfClose();
     else if(c==='side'){if(cf.side===b.dataset.s)return;if(b.dataset.s==='biz'&&S.biz===null){bizAsk(()=>{cf.side='biz';if(cf.p==='p'){cf.p='m';cf.off=0}cf.draw=true;cfRender()});return}const to=b.dataset.s,go=()=>{cf.side=to;if(cf.side==='biz'&&cf.p==='p'){cf.p='m';cf.off=0}cf.draw=true;cfRender()};go.seg=()=>document.querySelector('#cfv .cfsd');segSlide(b.closest('.seg2'),to,go)}
     else if(c==='per'){if(cf.p===b.dataset.p)return;cf.p=ui.cfp=b.dataset.p;cf.off=0;cf.draw=true;cfRender()}
     else if(c==='prev'||c==='next'){cf.off+=c==='prev'?-1:1;cf.draw=true;cfRender();
       const nv=o.querySelector('.cfp');if(nv&&!RM())nv.animate([{opacity:0,transform:`translateX(${c==='prev'?-14:14}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})}
-    else if(c==='fix')costSheet(cf.side);
-    else if(c==='addinv')invSheet(null);
-    else if(c==='rev')revenueSheet();
-    else if(c==='salnow')salarySheet(null,false);
-    else if(c==='inv')invSheet(b.dataset.id);
-    else if(c==='sal')salarySheet(b.dataset.m,false);
+    else if(c==='addfix')cfNew('fix');
+    else if(c==='addinv')cfNew('inv');
+    else if(c==='rev')revWrite();
+    else if(c==='salnow')salCard(b);
+    else if(c==='inv'||c==='fix'||c==='sal')cfEdit(b,e);
     else if(c==='salx')toast($t('Your salary is added when it arrives, on the {0}',ordn(PD())));
   });
   let on=null;
@@ -219,44 +220,6 @@ function cfBind(o){
   o.addEventListener('pointermove',e=>{if(on===null)return;at(e)});
   const end=()=>{if(on===null)return;on=null;cfShow(null)};
   o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end);o.addEventListener('pointerleave',end);
-}
-function invSheet(id){
-  const v=id?(S.invoices||[]).find(x=>x.id===id):null;
-  sheet(`<h3>${v?$t('Invoice'):$t('New invoice')}</h3><p>${$t('The day the money lands in the business account.')}</p>
-    <div class="fld"><span>${$t('Client or name')}</span><input id="ivn" value="${v?esc(v.n):''}" placeholder="${$t('e.g. Acme Inc')}" autocomplete="off" enterkeyhint="next"></div>
-    <div class="fld"><span>${$t('Amount')}</span><input id="iva" inputmode="numeric" value="${v?v.a:''}" placeholder="${CS()}" enterkeyhint="next"></div>
-    <div class="fld"><span>${$t('Date')}</span><input id="ivd" type="date" value="${v?v.d:today()}"></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--biz)">${v?$t('Save'):$t('Add')}</button></div>
-    ${v?'<button class="danger" data-x="del">'+$t('Delete invoice')+'</button>':''}`,
-  o=>{
-    const a=o.querySelector('#iva');
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{const n=o.querySelector('#ivn').value.trim()||$t('Invoice'),am=num(a.value),d=o.querySelector('#ivd').value;
-      if(!am||!/^\d{4}-\d\d-\d\d$/.test(d)){toast(!am?$t('Enter an amount'):$t('Pick a date'));return}
-      S.invoices=S.invoices||[];
-      if(v)Object.assign(v,{n,a:am,d});else S.invoices.push({id:newId(),n,a:am,d});
-      save();o.remove();if(ui.cf)ui.cf.draw=true;render();toast(v?$t('Invoice updated'):$t('Invoice added'))};
-    if(v)o.querySelector('[data-x=del]').onclick=()=>{const i=S.invoices.indexOf(v);S.invoices.splice(i,1);save();o.remove();render();
-      showUndo($t('Invoice deleted'),()=>{S.invoices.splice(Math.min(i,S.invoices.length),0,v);save();render()})};
-    if(!v)o.querySelector('#ivn').focus();
-  });
-}
-function costSheet(side){
-  const biz=(side||ui.cost)==='biz',key=biz?'bizFixed':'fixed',color=biz?'var(--biz)':'var(--priv)';
-  let rows=S[key].length?S[key].map(f=>({...f})):[{n:'',a:'',d:''}];
-  const draw=o=>{o.querySelector('#fl').innerHTML=rows.map((f,i)=>`<div class="fx fx3"><input data-fn="${i}" value="${esc(f.n)}" placeholder="${biz?$t('e.g. Shopify'):$t('e.g. Rent')}" aria-label="${$t('Name')}"><input data-fa="${i}" inputmode="numeric" value="${f.a}" placeholder="${CS()}" aria-label="${$t('Amount')}"><input data-fd="${i}" inputmode="numeric" value="${f.d||''}" placeholder="${$t('Day')}" aria-label="${$t('Day of month')}"><button data-rm="${i}" aria-label="${$t('Remove row')}">${ico('x',18)}</button></div>`).join('')};
-  sheet(`<h3>${$t(biz?'Fixed costs, business':'Fixed costs, private')}</h3><p>${$t('Name, amount and the day of the month it is paid. If a month is shorter, the last day counts.')}</p>
-    <div id="fl" class="fld"></div>
-    <div class="acts"><button class="btn" data-x="add">${$t('Add row')}</button></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:${color}">${$t('Save costs')}</button></div>`,
-  o=>{
-    draw(o);
-    o.addEventListener('input',e=>{const el=e.target;if(el.dataset.fn!==undefined)rows[+el.dataset.fn].n=el.value;if(el.dataset.fa!==undefined)rows[+el.dataset.fa].a=el.value;if(el.dataset.fd!==undefined)rows[+el.dataset.fd].d=el.value});
-    o.addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){rows.splice(+r.dataset.rm,1);draw(o)}});
-    o.querySelector('[data-x=add]').onclick=()=>{rows.push({n:'',a:'',d:''});draw(o)};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();
-    o.querySelector('[data-x=ok]').onclick=()=>{S[key]=rows.filter(r=>String(r.n).trim()&&num(r.a)).map(r=>({n:String(r.n).trim(),a:num(r.a),d:Math.min(31,Math.max(1,Math.round(num(r.d))||1))}));save();o.remove();if(ui.cf)ui.cf.draw=true;render()};
-  });
 }
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-act=cfopen]')){e.preventDefault();cfOpen();return}if(e.key==='Escape'&&!document.querySelector('.bso')&&document.getElementById('cfv'))cfClose()});
 

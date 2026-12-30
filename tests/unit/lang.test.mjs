@@ -7,8 +7,6 @@ import {fileURLToPath} from 'node:url';
 const dir=fileURLToPath(new URL('../../src/js/',import.meta.url));
 const SV=new Function(readFileSync(dir+'00-lang-sv.js','utf8')+';return SV')();
 const code=readdirSync(dir).filter(f=>!f.startsWith('00-lang')).map(f=>[f,readFileSync(dir+f,'utf8')]);
-/* Citatens upphovsmän är namn och står likadant på alla språk */
-const NAMES=/^(Jim Rohn|Carl Jung|Lao Tzu|Ovid|Marcus Aurelius|Seneca|Buddha|Vincent van Gogh|Robert Collier|Peter Marshall|John C\. Maxwell|Samuel Johnson|Warren Buffett|Theodore Roosevelt|Benjamin Franklin|Gretchen Rubin|James Clear|Helen Hayes|Jocko Willink|Stephen King|Leonardo da Vinci|Antoine de Saint-Exupéry|Ralph Waldo Emerson)$/;
 /* Alla texter i $t(…): den första texten, och båda grenarna i $t(a?'x':'y') */
 function keys(s){const out=[],re=/\$t\(/g;let m;
   while(m=re.exec(s)){let i=re.lastIndex,depth=0,last='';
@@ -24,7 +22,7 @@ function keys(s){const out=[],re=/\$t\(/g;let m;
 
 test('språk: alla texter i $t() finns på svenska',()=>{
   let n=0;const miss=[];
-  for(const [f,s] of code)for(const k of keys(s)){n++;if(!(k in SV)&&!NAMES.test(k))miss.push(f+': '+k)}
+  for(const [f,s] of code)for(const k of keys(s)){n++;if(!(k in SV))miss.push(f+': '+k)}
   assert.ok(n>700,'hittar texterna ('+n+')');assert.deepEqual(miss,[]);
 });
 

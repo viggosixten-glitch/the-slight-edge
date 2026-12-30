@@ -74,110 +74,6 @@ function imgSheet(){
 const REM={lists:[{items:[]}]};
 
 
-const Q=$l([
-["Easy to do. Easy not to do.","The Slight Edge principle"],
-["Every day you stand on one of two curves. Choose the one going up.","The Slight Edge principle"],
-["You don't see the result of one day. You see the result of 365.","The Slight Edge principle"],
-["What makes you successful is simple. That is exactly why most people skip it.","The Slight Edge principle"],
-["Small errors in judgment, repeated every day, are the whole explanation for failure.","The Slight Edge principle"],
-["Time is the multiplier. Your daily choices are the stake.","The Slight Edge principle"],
-["Success is a process, not an event.","The Slight Edge principle"],
-["No single day decides it. All the days together do.","The Slight Edge principle"],
-["Success is nothing more than a few simple disciplines, practiced every day.","Jim Rohn"],
-["We must all suffer one of two things: the pain of discipline or the pain of regret.","Jim Rohn"],
-["Discipline is the bridge between goals and accomplishment.","Jim Rohn"],
-["Motivation is what gets you started. Habit is what keeps you going.","Jim Rohn"],
-["Don't wish it were easier. Wish you were better.","Jim Rohn"],
-["Work harder on yourself than you do on your job.","Jim Rohn"],
-["If you are not willing to risk the usual, you will have to settle for the ordinary.","Jim Rohn"],
-["Either you run the day or the day runs you.","Jim Rohn"],
-["Income seldom exceeds personal development.","Jim Rohn"],
-["Take care of your body. It's the only place you have to live.","Jim Rohn"],
-["If you really want to do something, you'll find a way. If you don't, you'll find an excuse.","Jim Rohn"],
-["Success is not to be pursued; it is to be attracted by the person you become.","Jim Rohn"],
-["Formal education will make you a living; self-education will make you a fortune.","Jim Rohn"],
-["Don't let your learning lead to knowledge. Let your learning lead to action.","Jim Rohn"],
-["Your life does not get better by chance, it gets better by change.","Jim Rohn"],
-["Every discipline affects every other discipline.","Jim Rohn"],
-["Discipline weighs ounces while regret weighs tons.","Jim Rohn"],
-["The few who do are the envy of the many who only watch.","Jim Rohn"],
-["If you don't design your own life plan, chances are you'll fall into someone else's plan.","Jim Rohn"],
-["Learn how to be happy with what you have while you pursue all that you want.","Jim Rohn"],
-["Time is more valuable than money. You can get more money, but you cannot get more time.","Jim Rohn"],
-["For things to change, you have to change.","Jim Rohn"],
-["Give whatever you are doing and whoever you are with the gift of your attention.","Jim Rohn"],
-["I am not what happened to me, I am what I choose to become.","Carl Jung"],
-["Until you make the unconscious conscious, it will direct your life and you will call it fate.","Carl Jung"],
-["Who looks outside, dreams; who looks inside, awakes.","Carl Jung"],
-["The privilege of a lifetime is to become who you truly are.","Carl Jung"],
-["No tree, it is said, can grow to heaven unless its roots reach down to hell.","Carl Jung"],
-["Everything that irritates us about others can lead us to an understanding of ourselves.","Carl Jung"],
-["There is no coming to consciousness without pain.","Carl Jung"],
-["We cannot change anything until we accept it.","Carl Jung"],
-["Your vision will become clear only when you can look into your own heart.","Carl Jung"],
-["In all chaos there is a cosmos, in all disorder a secret order.","Carl Jung"],
-["Man needs difficulties; they are necessary for health.","Carl Jung"],
-["Knowing your own darkness is the best method for dealing with the darknesses of other people.","Carl Jung"],
-["Nothing lasts, nothing is finished, and nothing is perfect.","Richard Powell, on wabi-sabi"],
-["The imperfect, the impermanent and the incomplete are beautiful too.","Wabi-sabi"],
-["What breaks and is mended with gold becomes stronger than before.","Kintsugi"],
-["Fall seven times, stand up eight.","Japanese proverb"],
-["Even monkeys fall from trees.","Japanese proverb"],
-["Continuance is power.","Japanese proverb"],
-["Dust amassed will make a mountain.","Japanese proverb"],
-["Beginning is easy, continuing is hard.","Japanese proverb"],
-["Vision without action is a daydream. Action without vision is a nightmare.","Japanese proverb"],
-["The bamboo that bends is stronger than the oak that resists.","Japanese proverb"],
-["A journey of a thousand miles begins with a single step.","Lao Tzu"],
-["Nature does not hurry, yet everything is accomplished.","Lao Tzu"],
-["Dripping water hollows out stone.","Ovid"],
-["We are what we repeatedly do. Excellence, then, is not an act, but a habit.","Will Durant, on Aristotle"],
-["Waste no more time arguing what a good man should be. Be one.","Marcus Aurelius"],
-["What stands in the way becomes the way.","Marcus Aurelius"],
-["Very little is needed to make a happy life; it is all within yourself.","Marcus Aurelius"],
-["You have power over your mind, not outside events. Realize this, and you will find strength.","Marcus Aurelius"],
-["It is not that we have a short time to live, but that we waste a lot of it.","Seneca"],
-["Luck is what happens when preparation meets opportunity.","Seneca"],
-["Begin at once to live.","Seneca"],
-["Difficulties strengthen the mind, as labor does the body.","Seneca"],
-["First say to yourself what you would be; and then do what you have to do.","Epictetus"],
-["No man is free who is not master of himself.","Epictetus"],
-["Well-being is realized by small steps, but is truly no small thing.","Zeno of Citium"],
-["It does not matter how slowly you go as long as you do not stop.","Confucius"],
-["The man who moves a mountain begins by carrying away small stones.","Confucius"],
-["Drop by drop is the water pot filled.","Buddha"],
-["Great things are not done by impulse, but by a series of small things brought together.","Vincent van Gogh"],
-["Success is the sum of small efforts, repeated day in and day out.","Robert Collier"],
-["Small deeds done are better than great deeds planned.","Peter Marshall"],
-["You will never change your life until you change something you do daily.","John C. Maxwell"],
-["The secret of your success is found in your daily routine.","John C. Maxwell"],
-["Chains of habit are too light to be felt until they are too heavy to be broken.","Samuel Johnson"],
-["The best time to plant a tree was 20 years ago. The second best time is now.","Chinese proverb"],
-["Someone's sitting in the shade today because someone planted a tree a long time ago.","Warren Buffett"],
-["Do what you can, with what you have, where you are.","Theodore Roosevelt"],
-["Well done is better than well said.","Benjamin Franklin"],
-["Energy and persistence conquer all things.","Benjamin Franklin"],
-["An investment in knowledge pays the best interest.","Benjamin Franklin"],
-["Lost time is never found again.","Benjamin Franklin"],
-["What you do every day matters more than what you do once in a while.","Gretchen Rubin"],
-["You do not rise to the level of your goals. You fall to the level of your systems.","James Clear"],
-["Every action you take is a vote for the type of person you wish to become.","James Clear"],
-["Habits are the compound interest of self-improvement.","James Clear"],
-["The expert in anything was once a beginner.","Helen Hayes"],
-["Discipline equals freedom.","Jocko Willink"],
-["Amateurs sit and wait for inspiration, the rest of us just get up and go to work.","Stephen King"],
-["Simplicity is the ultimate sophistication.","Leonardo da Vinci"],
-["Knowing is not enough; we must apply. Being willing is not enough; we must do.","Leonardo da Vinci"],
-["Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away.","Antoine de Saint-Exupéry"],
-["Do the thing and you shall have the power.","Ralph Waldo Emerson"],
-["The creation of a thousand forests is in one acorn.","Ralph Waldo Emerson"],
-["Go confidently in the direction of your dreams. Live the life you have imagined.","Henry David Thoreau"],
-["The unexamined life is not worth living.","Socrates"],
-["Rome wasn't built in a day.","Proverb"],
-["Most people overestimate what they can do in one year and underestimate what they can do in ten years.","Attributed to Bill Gates"],
-["Patience is bitter, but its fruit is sweet.","Attributed to Jean-Jacques Rousseau"]
-]);
-
 /* Inbakad data – uppdateras av Claude vid varje bygge */
 const BAKED={};
 
@@ -202,7 +98,7 @@ const dec=(n,d=1)=>n.toLocaleString(LANG==='sv'?'sv-SE':'en-US',{minimumFraction
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- lagring ---------- */
-const KEY='lifedesigner:v1',APP_V='3.26';
+const KEY='lifedesigner:v1',APP_V='3.35';
 let S=null, ui={range:'30',tab:0,cost:'priv',chart:'edge',tl:{},anim:'',canim:'',page:2,pday:'t',phv:'w',pwk:0,pmo:0,prr:'30',openEx:{}}, storageOK=false, undoT=null, lastDel=null, noClick=0;
 function fresh(){const t=today();return{v:DATA_V,start:t,r3:t,north:'',target:addDays(t,365),goal:3,doneLog:{},fixed:[],bizFixed:[],invoices:[],days:{},salary:null,revenue:{},refl:{},salarySnooze:null}}
 const MAIN_KEYS=['start','startV','north','target','goal','goalHist','doneLog','fixed','bizFixed','invoices','salary','salaryHist','revenue','refl','salarySnooze','rem','archive','logs','gsolved','gsteps','bestStreak','lastExport','doneAt','stairSeen','goals','pctDay','poffDay','tom','tomPre','ob','biz','payDay','cur','plDay','lang','r3','hp','qOff','why'];
@@ -300,6 +196,8 @@ function checkData(){const t=today();let fix=[];
   if(!isKey(S.target))S.target=addDays(t,365);
   if(!(+S.goal>0))S.goal=3;
   if(!Array.isArray(S.rem))S.rem=[];
+  /* Checkar (v3.28): bara {t,d}, annars tas de bort så att raden ändå går att visa */
+  for(const x of S.rem)if(x&&x.st!==undefined){const g=Array.isArray(x.st)?x.st.filter(s=>s&&typeof s.t==='string'&&s.t.trim()):[];if(g.length!==(x.st||[]).length)fix.push('st '+x.id);if(g.length)x.st=g;else delete x.st}
   if(!isKey(S.r3)||S.r3<S.start)S.r3=S.r3?S.start:t;if(!S.hp||typeof S.hp!=='object')S.hp={};
   if(PR&&Array.isArray(PR.list))PR.list.forEach(p=>{if(!isKey(p.start)){p.start=S.start;fix.push('habit '+p.id)}});
   /* Ditt why (v3.20) låg förut som svar i varje dags frågor: det senaste följer med */
@@ -369,22 +267,11 @@ const revRows=mk=>{const r=S.revenue[mk];return Array.isArray(r)?r:(r?[{n:'Shopi
 const fixedSum=()=>sumOf(S.fixed);
 function curve(){return dcScope(curveNow)}
 function curveNow(){const n=diffDays(S.start,today())+1;const v=[1];for(let j=0;j<n;j++)v.push(v[v.length-1]*dayFactor(addDays(S.start,j)));return v}
-let QI=null;
-function quote(){
-  if(QI===null){
-    let seen=[];try{seen=JSON.parse(localStorage.getItem('lifedesigner:q')||'[]')}catch(e){}
-    const sv=i=>/[åäöÅÄÖ]|\b(och|att|det|du|är|inte|som)\b/.test(Q[i][0]),pool=Q.map((_,i)=>i).filter(i=>!seen.includes(i)&&!sv(i));
-    QI=pool[Math.floor(Math.random()*pool.length)];
-    seen=[...seen,QI].slice(-40);
-    try{localStorage.setItem('lifedesigner:q',JSON.stringify(seen))}catch(e){}
-  }
-  return Q[QI];
-}
 function salaryDue(){
   const t=today(),mk=t.slice(0,7),d=+t.slice(8);
   const prev=addDays(mk+'-01',-1).slice(0,7);
   const want=d>=Math.max(1,PD()-1)?mk:prev;
-  if(S.salarySnooze===t)return null;
+  if(S.salarySnooze===t||S.salarySnooze===want)return null;/* dagen, eller månaden man kryssat bort */
   if(!S.salary||S.salary.month<want)return want;
   return null;
 }

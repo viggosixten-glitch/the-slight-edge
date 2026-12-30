@@ -35,11 +35,11 @@ const OBT=new Set();
 function obType(el,ex,delay=0){
   if(!el||!ex||el.value||el.dataset.obt)return;el.dataset.obt='1';
   el.placeholder='';let j=0,stop=false,ours=false,t=0;
-  const halt=()=>{if(stop)return;stop=true;clearTimeout(t);OBT.delete(halt);if(ours&&el.value===ex.slice(0,j))el.value='';el.classList.remove('obtw','obtg');el.placeholder=ex};
+  const halt=()=>{if(stop)return;stop=true;clearTimeout(t);OBT.delete(halt);if(ours&&el.value===ex.slice(0,j))el.value='';el.classList.remove('obtw','obtg');el.placeholder=ex;if(el.wrz)el.wrz()};
   OBT.add(halt);['pointerdown','keydown','beforeinput'].forEach(ev=>el.addEventListener(ev,halt,{once:true,capture:true}));
   if(RM()){halt();return}
   el.classList.add('obtw');
-  const tick=()=>{if(stop)return;if(!el.isConnected||!OB){halt();return}ours=true;el.value=ex.slice(0,++j);
+  const tick=()=>{if(stop)return;if(!el.isConnected||!OB){halt();return}ours=true;el.value=ex.slice(0,++j);if(el.wrz)el.wrz();
     if(j<ex.length)t=setTimeout(tick,42);else t=setTimeout(()=>{if(stop)return;el.classList.add('obtg');t=setTimeout(halt,520)},900)};
   t=setTimeout(tick,delay);
 }
@@ -62,25 +62,25 @@ const PG={pb:0,pr:1,edge:2,gym:3};
 const obFixN=()=>(S.fixed||[]).length+(S.bizFixed||[]).length;
 const obRules=()=>((PB&&PB.list)||[]).reduce((s,w)=>s+(w.r||[]).length,0);
 const OB_STEPS=[
- {fs:'welcome'},{fs:'epik'},{fs:'curve'},{fs:'twice'},{fs:'pages'},
+ {fs:'welcome'},{fs:'curve'},{fs:'twice'},{fs:'pages'},
  {sec:'edge',cur:'My Edge',t:$t('This is where you take your edge'),p:$t('Every day you answer the questions and check off your three things. Here you also see your journey and your finances.')},
- {sec:'edge',sel:'#app .hero',t:$t('What drives you'),p:$t('Something you dream of is shown here, with today\'s quote. A trip, something you want, the person you want to become. Tap + to add your own photos. You change them later under Photos in Settings.'),btn:1,
+ {sec:'edge',sel:'#app .hero',t:$t('What drives you'),p:$t('Something you dream of is shown here, with your why. A trip, something you want, the person you want to become. Tap + to add your own photos. You change them later under Photos in Settings.'),btn:1,
    init:f=>{f.n=imgList().length},wait:f=>imgList().length>f.n},
  {sec:'edge',sel:'#app .hero',q:1,align:'bottom',t:$t('Today\'s questions'),p:'',init:()=>{const q=obQ('#qo');if(!q||(typeof qs!=='undefined'&&qs&&qs.t!==today()))openQ()},wait:()=>!obQ('#qo')},
  {sec:'edge',sel:'#app .hwhy',block:1,t:$t('Your why'),p:$t('A purpose makes the boring parts easier to stick with. Students with a clear why kept at a boring task longer and dropped out of school less often.')+' '+$t('Tap here whenever you want to change it.'),src:'Yeager et al. (2014), Journal of Personality and Social Psychology',next:1,skip:()=>!obQ('#app .hwhy')},
  {sec:'edge',sel:'#ring',t:$t('The ring'),
    p:$t('Questions, to-dos and habits fill a third each. The habits part is full after three habits. All three give the full 1 %. Nothing at all: −1 %. Tap the ring to see what each part is.'),next:1},
  {sec:'edge',sel:()=>obQ('#app .swipe:not(.tom)>.habit:not(.done)'),t:$t('Check off'),p:$t('What you chose is in To-do. Tap it when it\'s done.'),skip:()=>!obQ('#app .swipe:not(.tom)>.habit:not(.done)'),init:f=>{f.d=doneCount(today())},wait:f=>doneCount(today())>f.d},
- {sec:'edge',sel:'#app [data-act=addrem]',t:$t('Add'),p:$t('Something new comes up during the day? Tap +.'),init:f=>{f.n=S.rem.length},wait:f=>{if(S.rem.length>f.n){OB.g.nid=S.rem[0].id;return true}}},
- {sec:'edge',sel:obRow,t:$t('Hold to edit'),p:$t('Keep your finger down until the white line has gone all the way around. That\'s how you edit things all over the app.'),skip:()=>!obRow(),init:f=>{f.cm=0},watch:f=>{if(obQ('.cm'))f.cm=1},wait:f=>f.cm&&!obQ('.cm')},
+ {sec:'edge',sel:'#app [data-act=addrem]',t:$t('Add'),p:$t('Something new comes up during the day? Tap +.'),init:f=>{f.n=S.rem.length},wait:f=>{if(S.rem.length>f.n){OB.g.nid=S.rem[S.rem.length-1].id;return true}}},
+ {sec:'edge',sel:obRow,t:$t('Hold to edit'),p:$t('Keep your finger down until the white line has gone all the way around. That\'s how you edit things all over the app.'),skip:()=>!obRow(),init:f=>{f.cm=0},watch:f=>{if(obQ('.cm'))f.cm=1},wait:f=>f.cm&&!obQ('.cm')&&!WR},
  {sec:'edge',sel:()=>{const r=obRow();return r&&r.parentNode},t:$t('Swipe to delete'),p:$t('Drag the row to the left and tap Delete.'),skip:()=>!obRow(),init:f=>{f.n=S.rem.length},wait:f=>S.rem.length<f.n},
  {sec:'edge',sel:'.bubw .bub button',t:$t('Undo'),p:$t('Changed your mind? Tap Undo before it disappears. It works everywhere you delete something.'),pad:5,skip:()=>!obQ('.bubw .bub button'),wait:()=>!obQ('.bubw .bub button')},
  {sec:'edge',sel:'#app .tomh',t:$t('Tomorrow'),p:$t('Write tomorrow\'s things in the evening with +. At 04:00 they move into the day\'s three. In a sleep study, people who wrote a to-do list before bed fell asleep about nine minutes faster.'),src:'Scullin et al. (2018), Journal of Experimental Psychology: General',next:1},
  {sec:'edge',sel:'#jcard',t:$t('Your journey'),p:$t('Your curve. The dashed line is 1 % a day. Red light under the curve marks missed days. Drag across the curve to see a day, tap to open it.'),next:1},
  {sec:'edge',sel:'#cost .full',t:$t('Finances'),p:$t('Salary and fixed costs in one line, so you see what\'s left. Tap to open.'),wait:()=>!!obQ('#cfv:not([data-closing])')},
- {sec:'edge',sel:'#cfv [data-c="fix"]',t:$t('Fixed costs'),p:$t('Rent, phone, gym. Add them once and they are deducted every month. Optional, but then the line is right.'),skip:()=>!obQ('#cfv'),
-   init:f=>{f.n=obFixN()},watch:f=>{const r=obQ('.bso #fl .fx');if(r&&!f.ty){f.ty=1;const [a,b,c]=r.querySelectorAll('input');obType(a,$t('Rent'),350);obType(b,'8500',800);obType(c,'27',1250)}if(!obQ('.bso #fl'))f.ty=0},
-   wait:f=>obFixN()>f.n&&!obQ('.bso')},
+ {sec:'edge',sel:'#cfv [data-c="addfix"]',t:$t('Fixed costs'),p:$t('Rent, phone, gym. Add them once and they are deducted every month. Optional, but then the line is right.'),skip:()=>!obQ('#cfv'),
+   init:f=>{f.n=obFixN()},watch:f=>{const r=obQ('#cfv .cfnew');if(r&&!f.ty){f.ty=1;const a=r.querySelector('.cfm input'),b=r.querySelector('.cfa input');obType(a,$t('Rent'),500);obType(b,'8500',950)}if(!r)f.ty=0},
+   wait:f=>obFixN()>f.n&&!WR},
  {sec:'edge',sel:'#cfv .cfsd',t:$t('Do you run a business?'),p:$t('Switch to Business here. Then you follow revenue, invoices and your business goals.'),next:1,skip:()=>!obQ('#cfv .cfsd')},
  {sec:'edge',sel:'#cfv .gback',t:$t('Back'),p:$t('Tap Back.'),skip:()=>!obQ('#cfv'),wait:()=>!obQ('#cfv')},
  {sec:'edge',sel:'.pager [data-page="3"]',page:3,t:$t('Switch page'),p:$t('The pills at the top switch pages. Tap the glowing blue one, Gym.'),wait:()=>ui.page===3},
@@ -138,9 +138,6 @@ const OB_FS={
   welcome:{s:'intro',t:$t('Welcome to Edge'),p:$t('One place for your whole life. Not to do more, but to get a little better every day.'),
     scene:()=>`<div class="mk"><b>Edge</b><div class="pills">${PILLS.map((g,i)=>`<i class="${i===2?'m':''}" style="background:${g}"></i>`).join('')}</div></div>`,
     play:o=>{obUp(o.querySelector('.mk b'),120,18);[...o.querySelectorAll('.pills i')].forEach((p,i)=>obAni(p,[{opacity:0,transform:'scaleX(.2)'},{opacity:1,transform:'none'}],{duration:620,delay:480+i*90,easing:'cubic-bezier(.32,.72,0,1)',fill:'backwards'}))}},
-  epik:{s:'intro',t:$t('Every day is a choice'),p:$t('The Stoic Epictetus held that there will never be a better moment than now. Every day you choose: a little better or a little worse. Standing still doesn\'t exist.'),src:$t('Epictetus, Enchiridion ch. 51 (free translation)'),
-    scene:()=>`<div class="quote">${$t('“How long will you wait before you demand the best of yourself?”')}<small>${$t('Epictetus, c. AD 125')}</small></div>`,
-    play:o=>{obUp(o.querySelector('.quote'),150,20);obUp(o.querySelector('.quote small'),900,8)}},
   curve:{s:'intro',t:$t('1 % a day'),p:$t('Full edge: 1 % better. Half: 0.5 %. Nothing: 1 % worse. After a year, 1 % a day has grown 38 times, 0.5 % six times, and −1 % leaves barely 3 %.'),src:$t('The idea comes from the book The Slight Edge by Jeff Olson.'),
     scene:()=>{const W=330,H=250,x0=10,x1=W-74,y1=120,f=[[1.01,'#10D95B','38×',5],[1.005,'#fff','6×',3.5],[.99,'#FF5B4A','0,03×',3.5]];
       const top=Math.pow(1.01,365),Y=v=>v>=1?y1-(v-1)/(top-1)*(y1-12):y1+(1-v)*(H-34-y1);
@@ -317,7 +314,7 @@ function obMin(on){if(!OB)return;const o=obRoot();OB.min=!!on;o.classList.toggle
   if(!on&&OB.st&&!OB.st.fs&&PG[OB.st.sec]!=null&&ui.page!==PG[OB.st.sec])goPage(PG[OB.st.sec])}
 document.addEventListener('pointerdown',e=>{
   if(!OB||OB.min||!OB.st||OB.st.fs||OB.cur||OB.kb)return;const o=obQ('#wk');if(!o||o.classList.contains('paused'))return;
-  const t=e.target;if(!t||!t.closest||t.closest('#wk .wkp,#wk .wkpill,#wk .wkblk,.bso,.cm,.gchoice'))return;
+  const t=e.target;if(!t||!t.closest||t.closest('#wk .wkp,#wk .wkpill,#wk .wkblk,.bso,.cm,.gchoice,.wron'))return;
   const el=obEl(OB.st);if(el&&el.contains(t))return;
   if(OB.st.q&&t.closest('#qo'))return;
   if(OB.st.allow&&t.closest(OB.st.allow))return;
@@ -411,7 +408,7 @@ function obEnd(){
   document.documentElement.classList.remove('wkon');
   S.ob=1;save();
   if(ui.page!==2)goPage(2);setTimeout(()=>scrollTo({top:0,behavior:RM()?'auto':'smooth'}),60);
-  if(!answered(today()))setTimeout(()=>{if(!OB&&!document.getElementById('qo'))openQ()},700);else afterQ();
+  if(!answered(today()))setTimeout(()=>{if(!OB&&!document.getElementById('qo'))openQ()},700);
 }
 
 (async()=>{
@@ -456,7 +453,7 @@ function obEnd(){
   save();gsave();prsave();pbsave();
   setTimeout(snapDaily,3000);
   if(S.ob===0)setTimeout(()=>obStart(false),RM()?0:650);
-  else if(!answered(today())&&S.qOff!==today())setTimeout(openQ,RM()?0:900);else afterQ();
+  else if(!answered(today())&&S.qOff!==today())setTimeout(openQ,RM()?0:900);
   let last=today();
   /* Ny dag (04:00): kollas varje minut och direkt när appen kommer tillbaka från bakgrunden */
   const newDay=()=>{if(today()!==last){last=today();day(last);{const c=autoClear(),p=promoteTom();if(c||p)save()}hbFreeze();render();renderPr();updGymHead();if(!answered(last)&&!OB)openQ()}};

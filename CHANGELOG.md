@@ -8,6 +8,54 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.35
+- **Tangentbordet:** raden glider till sin plats direkt i trycket, även allra första gången, och ligger still innan man skrivit något. Appen har tangentbordets höjd för varje iPhone-storlek från början. Den riktiga höjden sparas sedan, för bokstäver och siffror var för sig, och några pixlars skillnad glider in mjukt.
+- **Rutor längst ner** glider upp samtidigt som tangentbordet i stället för att hoppa upp efteråt.
+- **iOS 27.3** (beta) börjar följa `interactive-widget`. Den är nu `resizes-visual`, annars hade sidan krympt och glidningen slutat fungera.
+
+## v3.34
+- **Blinket i svepet är borta:** Steps gula lyste igenom hela raden i en bildruta innan den klipptes till sin plats. Dessutom slogs radens suddfilter av när svepet började, och i Safari försvann då ett vitt sken bakom texten på rader med checkar. To-do-raderna har inget suddfilter längre, det syntes ändå inte.
+- **Delete är smalare:** en femtedel av raden i stället för en fjärdedel. Steps är lika bred som förut.
+- **Ikonerna** ligger i mitten av sina ytor, med de rundade kanterna inräknade.
+
+## v3.33
+- **Svepet är en enda ruta:** raden, Steps och Delete ligger i samma ruta som to-don och delar dess kontur. Knapparna har inga egna hörn, kanter eller toningar.
+- **Rena färger:** Delete har appens ursprungliga röda och Steps är orangegul. Ersätter toningarna i v3.32.
+
+## v3.32
+- **Steps och Delete har sina riktiga färger igen:** gult och rött som i v3.30, med mörka ikoner. Ytorna ser genomskinliga ut utan att vara det: Deletes röda skymtar genom det gula, ljuset faller in uppifrån och kanten är en tunn ljus linje. Ersätter glaset i v3.31.
+
+## v3.31
+- **Svepet är omritat:** raden, Steps och Delete ritas i samma bildruta och möts exakt i varje läge. Förut läckte Steps färg fram som en hårfin linje längs radens överkant, och knapparna kunde släpa efter raden.
+- **Samma glas:** Steps och Delete är lika genomskinliga som to-do-rutan, med samma ljuskant, i orange och rött. Ikonerna har samma färg, ljusare.
+- **Ta bort:** det röda glider över Steps och följer raden ut till vänster i en enda rörelse.
+- **Ringen** på en to-do med checkar är lika tunn som den vanliga ringen (2 px, förut 2,6).
+
+## v3.30
+- **Steps i svepet** bockade av raden på telefonen i stället för att lägga till checkar. Raden gled tillbaka in under fingret innan trycket hann räknas. Nu ligger svepet stilla tills man trycker klart.
+- **Färg och ikoner:** Steps är gul med Deletes röda genomskinande, alltså orange. Båda har ikon i stället för text. När man tar bort glider samma soptunna in i mitten.
+- **Tangentbordet:** raden man skriver i glider alltid mjukt till precis ovanför tangentbordet, på alla sidor, och följer med när texten blir flera rader eller när checkar läggs till. Sidan går tillbaka när man är klar.
+
+## v3.29
+- **Skriv direkt på plats:** ingen ruta kommer upp när man lägger till eller ändrar text. Ett tryck på pluset låter en tom rad växa fram ur knappen, redo att skriva i. Raden sparas med Done eller ett tryck utanför. En tom rad glider tillbaka in i pluset, och tömmer man en gammal text kommer den tillbaka. Texten står stilla när den blir skrivbar.
+- **Gäller:** to-dos, imorgon, checkar, ditt why, dagligt mål, lön och lönedag, fakturor, fasta kostnader, intäkter, affärsmålets steg, övningar och personbästa.
+- **Ekonomin:** knappen "Fixed costs" heter "New fixed cost" och en gammal kostnad ändras direkt i listan. Man skriver där man trycker: dagen, namnet eller beloppet. Krysset tar bort, med Ångra.
+- **Lönedagen:** frågan är en rad i Finances i stället för en ruta. Krysset döljer den till nästa månad.
+- **Gym:** en ny övning är ett kort som växer fram. Prickarna gör namnet skrivbart och fäller ut set och Ta bort. Ett personbästa skrivs på sin pelare och ett nytt reser sig nerifrån.
+- **Fixat:** siffrorna under gymposen tonades in på nytt varje gång sidan ritades om.
+
+## v3.28
+- **Checkar i to-dos:** håll in en to-do och välj "Add steps". Ringen till vänster delas i lika många bitar som checkar, och klara checkar är gröna bitar. Tryck på raden så glider bitarna ner och blir checkarnas cirklar, tryck igen så går exakt samma rörelse baklänges. Det går att vända mitt i utan hopp. Rörelsen tar en sekund och har två tydliga steg: biten glider ner till sin check och ritar sedan klart sin egen cirkel. Mellanrummen i ringen är små och lika stora oavsett antal. Den översta biten hör till den översta checken, så att bitarna aldrig korsar varandra.
+- **Svep:** svep en to-do åt vänster så finns Steps bredvid Delete. Ett tryck glider raden tillbaka medan den fälls ut, redo att skriva. Kanterna mellan raden och knapparna passar exakt, utan skarv bakom glaset.
+- **Pluset** under To-do ligger nu direkt under det som är kvar att göra och ovanför de avklarade. En ny to-do hamnar precis ovanför pluset (förut överst).
+- **Klart:** den sista checken gör hela to-don klar, och ett tryck på ringen gör allt klart på en gång. To-don räknas som en i dagens ring. Öppnar man den igen är checkarna som de var innan.
+- **Notisen "+0.3% today"** efter morgonfrågorna är borta. Ringen visar det redan.
+- **Ändra eller ta bort en check:** håll in den. Checkarna följer med i arkivet, backup och import.
+
+## v3.27
+- **Citaten är borta** ur hela appen, även citatet i guiden. I bilden på Edge står ditt why i stället, stort, centrerat och i samma stil som citaten hade, med frågan "Why are you doing this?" under. Tryck på det för att ändra.
+- **Varför-frågan:** "Same as last time" är ersatt av dina tre senaste olika svar, som droppar av flytande glas där bilden syns igenom och bryts mot kanten. De är bara så breda som texten och har samma typsnitt som ditt why, så att de inte liknar skrivfältet. De rinner ner ur skrivfältet, och den man väljer glider upp och blir svaret. Done tar förklaringens plats när man skriver, så att inget hoppar.
+
 ## v3.26
 - **Habits:** söndagarnas datum låg på fel plats överst (solen i When delade klassnamnet `.sun` med söndagarna). Solen heter nu `.qsun`.
 - **Morgonfrågorna:** dagens viktigaste sak → solen → två saker till om man vill (tomt = Skip) → varför. Förklaringen är nu att det blir lättare att göra det när man vet varför.

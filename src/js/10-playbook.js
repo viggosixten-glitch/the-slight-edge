@@ -387,7 +387,7 @@ function nuTick(){if(ui.page!==2||ui.boot||document.getElementById('qo')||docume
 
 /* Fältet för en ny regel eller en ändring visas på samma plats som regeln */
 function pbFocus(sel){const f=document.querySelector('#pbg .pbw.big .pbfm');if(!f)return;const i=f.querySelector(sel);
-  try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}setTimeout(()=>{try{f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}catch(e){}},250)}
+  try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
 function pbStartAdd(){if(pbAdd)return;if(pbREd)pbRuleCommit(true);vib(6);pbSwap(()=>{pbAdd=true});pbFocus('.pbii')}
 function pbAddCommit(quiet){
   const n=document.querySelector('#pbg .pbw.big .pbnew');if(!n){pbAdd=false;return}
@@ -701,7 +701,7 @@ const SKEL='<div class="sk" style="height:22px;width:72%;border-radius:12px;marg
 
 /* ---------- Kontextmeny på påminnelser ---------- */
 let cmPress=null,rd=null;
-document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.swipe>.habit[data-act="rem"]');if(!h||e.button>0||rd)return;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.swipe>.habit[data-act="rem"],.swipe>.habit.tkr');if(!h||e.button>0||rd||wrP||h.querySelector('.wron')||e.target.closest('.tks,.tka')||(TK[h.dataset.id]||{}).busy)return;
   cmPress={h,x:e.clientX,y:e.clientY,lifted:false,touch:e.pointerType==='touch',ring:holdRing(h,350)};
   cmPress.t=setTimeout(()=>{if(!cmPress||cmPress.h!==h)return;if(openSw||(rs&&rs.drag)){cmPress.ring.cancel();return}cmPress.lifted=true;cmPress.ring.done();vib(10);h.parentNode.classList.add('lift')},350)});
 function cmMove(x,y){if(!cmPress)return;
@@ -732,12 +732,13 @@ function dragEnd(){const r=rd;rd=null;cancelAnimationFrame(r.raf);
       S.rem=[...ids.map(id=>S.rem.find(x=>x.id===id)).filter(Boolean),...S.rem.filter(x=>!ids.includes(x.id))];save();render()}},280)}
 function openCM(h){
   const id=h.dataset.id,x=S.rem.find(r=>r.id===id);if(!x)return;
-  const r=h.getBoundingClientRect(),mh=4*51,below=r.bottom+mh+24<innerHeight;
+  const dn=!!S.doneLog[id],r=h.getBoundingClientRect(),mh=(dn?4:5)*51,below=r.bottom+mh+24<innerHeight;
   const top=below?r.bottom+10:Math.max(16,r.top-10-mh),left=Math.min(Math.max(12,r.left+8),innerWidth-262);
   const o=document.createElement('div');o.className='cm';
   o.innerHTML=`<div class="cm-bg"></div><div class="cm-card" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"></div>
     <div class="cm-menu" role="menu" style="left:${left}px;top:${top}px;transform-origin:30px ${below?'0':'100%'}">
     <button role="menuitem" data-cm="edit"><span>${$t('Edit')}</span>${ico('pencil',19)}</button>
+    ${dn?'':`<button role="menuitem" data-cm="steps"><span>${$t('Add steps')}</span>${ico('steps',19)}</button>`}
     <button role="menuitem" data-cm="top"><span>${$t('Move to top')}</span>${ico('top',19)}</button>
     <button role="menuitem" data-cm="date"><span>${x.due?$t('Change date'):$t('Set date')}</span>${ico('cal',19)}</button>
     <button role="menuitem" data-cm="del" class="danger"><span>${$t('Delete')}</span>${ico('trash',19)}</button></div>`;
@@ -745,16 +746,12 @@ function openCM(h){
   document.body.appendChild(o);h.style.visibility='hidden';
   const close=cb=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{h.style.visibility='';o.remove();cb&&cb()},200)};
   o.addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b){close();return}const a=b.dataset.cm;
-    close(()=>{if(a==='edit')remEditSheet(id);else if(a==='date')remDateSheet(id);else if(a==='del')deleteRem(id);
+    if(a==='steps'){if(o.classList.contains('out'))return;close();h.style.visibility='';tkAdd(id);return}
+    if(a==='edit'){if(o.classList.contains('out'))return;close();h.style.visibility='';wrRemEdit(id);return}
+    close(()=>{if(a==='date')remDateSheet(id);else if(a==='del')deleteRem(id);
       else if(a==='top'){const k=S.rem.findIndex(q=>q.id===id);if(k>-1){S.rem.unshift(...S.rem.splice(k,1));save();flipRender();bubble($t('Moved to top'))}}})});
   o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 }
-function remEditSheet(id){const x=S.rem.find(r=>r.id===id);if(!x)return;anchorEl=document.querySelector(`.swipe[data-id="${id}"]`);
-  sheet(`<h3>${$t('Edit to-do')}</h3><div class="fld"><input id="er" value="${esc(x.t)}" autocomplete="off" enterkeyhint="done"></div>
-    <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Save')}</button></div>`,
-  o=>{const ok=()=>{const v=o.querySelector('#er').value.trim();if(!v)return;x.t=v;save();o.remove();render();bubble($t('To-do saved'))};
-    o.querySelector('[data-x=no]').onclick=()=>o.remove();o.querySelector('[data-x=ok]').onclick=ok;
-    o.querySelector('#er').addEventListener('keydown',e=>{if(e.key==='Enter')ok()});setTimeout(()=>{try{o.querySelector('#er').focus({preventScroll:true})}catch(_){}},60)})}
 function remDateSheet(id){const x=S.rem.find(r=>r.id===id);if(!x)return;anchorEl=document.querySelector(`.swipe[data-id="${id}"]`);
   sheet(`<h3>${x.due?$t('Change date'):$t('Set date')}</h3><p>${$t('The to-do shows when it is due.')}</p><div class="fld"><input id="ed" type="date" value="${x.due||''}"></div>
     <div class="acts"><button class="btn" data-x="no">${$t('Cancel')}</button><button class="btn fill" data-x="ok" style="background:var(--green)">${$t('Save')}</button></div>
@@ -764,18 +761,6 @@ function remDateSheet(id){const x=S.rem.find(r=>r.id===id);if(!x)return;anchorEl
     const c=o.querySelector('[data-x=clr]');if(c)c.onclick=()=>{delete x.due;save();o.remove();render();bubble($t('Date removed'))}})}
 
 
-(function(){ /* tangentbordet: lyft ark och bubblor ovanför, håll fältet synligt */
-  const vv=window.visualViewport;if(!vv)return;let was=false;
-  /* Om tangentbordet är uppe avgörs bara av dess höjd. Att man panorerar skärmen (offsetTop) får aldrig räknas som att det öppnas eller stängs. */
-  const upd=()=>{const open=innerHeight-vv.height>80,kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
-    document.documentElement.style.setProperty('--kb',kb+'px');document.documentElement.classList.toggle('kbd',open);
-    if(open!==was)quiet(900);
-    /* Regel: iOS flyttar redan fältet ovanför tangentbordet. Appen flyttar bara om fältet faktiskt är dolt, och då bara precis så mycket som behövs. */
-    if(open&&!was){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea')&&!a.closest('.bso,.qo,.gv')){setTimeout(()=>{const r=a.getBoundingClientRect(),top=vv.offsetTop+60,bot=vv.offsetTop+vv.height-16;
-      const d=r.bottom>bot?r.bottom-bot:r.top<top?r.top-top:0;if(d){quiet(900);scrollBy({top:d,behavior:'auto'})}},120)}}
-    was=open};
-  vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd();
-})();
 
 /* ---------- start ---------- */
 document.documentElement.classList.add('home');
@@ -789,7 +774,7 @@ function wake(){
   p.animate([{opacity:0,transform:'scale(1.03)'},{opacity:1,transform:'none'}],{duration:900,easing:'cubic-bezier(.23,1,.32,1)'});
 }
 function preEnd(noFly){const el=document.getElementById('pl');if(!el)return;wake();
-  /* Hjältens startrörelser (bilden som sätter sig, citatet som stiger) spelas om nu när appen syns, eftersom appen byggdes tidigare bakom preloadern */
+  /* Hjältens startrörelser (bilden som sätter sig, ditt why som stiger) spelas om nu när appen syns, eftersom appen byggdes tidigare bakom preloadern */
   document.querySelectorAll('#app .hero.boot').forEach(h=>{h.classList.remove('boot');void h.offsetWidth;h.classList.add('boot')});
   const br=document.querySelector('#brand [data-bt="2"]'),w=el.querySelector('.pl-w'),ps=el.querySelector('.pl-s');
   if(noFly!==true&&br&&w&&ps&&ps.animate&&!RM()&&document.documentElement.classList.contains('home')){const a=w.getBoundingClientRect(),b=br.getBoundingClientRect();

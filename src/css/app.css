@@ -15,7 +15,7 @@ body{overscroll-behavior:none;font-optical-sizing:auto}
 html{overflow-x:hidden}body{overflow-x:clip;touch-action:pan-y}
 button,[role="button"],.chip,.mini,.tl{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .swipe>.habit{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.lbl,.st,.sm,.mu,.legend span,.chip,.lbl2,.qmeta,.qlater,.hero-q span,.edge,.frow,.due,.warn{letter-spacing:.01em}
+.lbl,.st,.sm,.mu,.legend span,.chip,.lbl2,.qmeta,.qlater,.edge,.frow,.due,.warn{letter-spacing:.01em}
 .h2,.cost .ttl{letter-spacing:-.025em}
 .qstage{overscroll-behavior:contain}
 html,body{background:var(--bg);color:var(--tx);font-family:var(--disp);-webkit-font-smoothing:antialiased}
@@ -37,8 +37,6 @@ input:focus-visible,textarea:focus-visible{outline-offset:-2px}
 /* Hero */
 .hero{position:relative;margin-top:6px;border-radius:var(--r4);overflow:hidden;width:100%;height:min(calc(100vw - 2*var(--gut)),430px);background:var(--s1);transition:height .5s cubic-bezier(.32,.72,0,1)}
 .hero.tall,.hero:has(>.qo.inhero){height:min(calc((100vw - 2*var(--gut))*4/3),560px)}
-.hero-q>*{transition:opacity .25s ease}
-.hero:has(>.qo) .hero-q>*{opacity:0}
 /* Bilden har alltid den höga rutans mått och ligger still. .hero visar mer eller mindre av den, så att den aldrig skalas om när frågorna öppnas eller stängs (v3.26) */
 .hero>img{position:absolute;left:0;top:0;width:100%;height:min(calc((100vw - 2*var(--gut))*4/3),560px);object-fit:cover;object-position:50% 28%}
 /* Ingen fyllning över bilden, bara skugga på texten (ägarens beslut 27 dec, v3.26). Kortet utan bild har sin egen yta i .hero.noimg::after */
@@ -47,10 +45,14 @@ input:focus-visible,textarea:focus-visible{outline-offset:-2px}
 .hero-top .hadd{position:absolute;right:0;top:50%;margin-top:-19px}
 .hero-top .d{font-weight:600;font-size:calc(15*var(--fs))}
 .pill{display:inline-block;border-radius:999px;padding:6px 12px;font-weight:700;font-size:calc(13*var(--fs))}
-.hero-q{position:absolute;z-index:2;left:22px;right:22px;bottom:24px}
-.hero:not(.noimg) .hero-q{text-shadow:0 0 2px rgba(0,0,0,.45),0 1px 6px rgba(0,0,0,.5),0 2px 22px rgba(0,0,0,.7)}.hero:not(.noimg) .hero-q span{color:rgba(245,244,247,.92)}.hero:not(.noimg) .hero-top,.hero:not(.noimg) .hwhy{text-shadow:0 0 2px rgba(0,0,0,.4),0 1px 6px rgba(0,0,0,.45),0 2px 18px rgba(0,0,0,.6)}
-.hero-q p{font-family:var(--ser);font-style:italic;font-size:clamp(27px,7.4vw,36px);line-height:1.12;letter-spacing:-.01em}
-.hero-q span{display:block;margin-top:12px;color:var(--mu);font-size:calc(15*var(--fs));font-weight:600}
+/* Ditt why står i bilden, stort i Instrument Serif, där citaten fanns (v3.27, ägarens beslut). Ett tryck ändrar det */
+.hwhy{position:absolute;z-index:4;left:12px;right:12px;bottom:12px;min-height:44px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;text-align:center;color:#F5F4F7;transition:opacity .25s ease}
+.hwhy span{font-family:var(--ser);font-style:italic;font-weight:400;font-size:clamp(27px,7.4vw,36px);line-height:1.12;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;padding:0 .12em .08em}
+.hwhy.l0 span{font-size:clamp(33px,9.2vw,44px)}.hwhy.l2 span{font-size:clamp(24px,6.6vw,31px)}.hwhy.l3 span{font-size:clamp(21px,5.8vw,27px)}
+.hwhy small{color:var(--mu);font-size:calc(15*var(--fs));font-weight:600;letter-spacing:.01em}
+.hwhy.add{flex-direction:row;align-items:center;justify-content:center;gap:8px}.hwhy.add span{font:inherit;font-size:calc(17*var(--fs));font-weight:700;letter-spacing:0;padding:0}
+.hero:has(>.qo) .hwhy{opacity:0;pointer-events:none}
+.hero:not(.noimg) .hwhy{text-shadow:0 0 2px rgba(0,0,0,.45),0 1px 6px rgba(0,0,0,.5),0 2px 22px rgba(0,0,0,.7)}.hero:not(.noimg) .hwhy small{color:rgba(245,244,247,.92)}.hero:not(.noimg) .hero-top{text-shadow:0 0 2px rgba(0,0,0,.4),0 1px 6px rgba(0,0,0,.45),0 2px 18px rgba(0,0,0,.6)}
 
 /* Cards */
 .card{background:var(--s1);border-radius:var(--r4);padding:20px}
@@ -132,13 +134,15 @@ input:focus-visible,textarea:focus-visible{outline-offset:-2px}
 .goal{margin-top:14px}
 .goal .gl{display:flex;justify-content:space-between;font-weight:600;font-size:calc(15*var(--fs))}
 .swipe{position:relative;border-radius:var(--r3);overflow:hidden}
-.swipe>.del{position:absolute;top:1.5px;bottom:1.5px;right:1.5px;left:1.5px;clip-path:inset(0 0 0 100% round 0 28px 28px 0);border-radius:var(--r3);background:var(--red);display:flex;align-items:center;justify-content:flex-end;padding-right:20px;color:var(--bg);font-weight:700;font-size:calc(15*var(--fs));overflow:hidden;white-space:nowrap}
-.swipe:not(.sw)>.del{visibility:hidden}
-.swipe>.del>.dt{position:absolute;right:0;top:0;bottom:0;width:25%;display:flex;align-items:center;justify-content:center}
-.swipe>.del.snap{transition:clip-path .32s var(--ease-out)}
-.swipe.sw>.habit,.swipe.sw>.del{will-change:transform,clip-path}
-.swipe>.del.full{transition:clip-path .22s var(--ease-out);clip-path:inset(-1px round 28px)!important;inset:0!important;border-radius:var(--r3)}
-.swipe>.del.full>.dt{opacity:0;transition:opacity .15s var(--ease-out)}
+/* Samma glas som raden, med färg i. Rad, Steps och Delete har samma mått, hörn och ljuskant */
+.swipe>.del,.swipe>.adst{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;color:var(--bg)}
+/* rena färger utan egna hörn eller kanter: rutan (.swipe) klipper allt med samma kontur som to-don */
+.swipe>.del{background:var(--red)}.swipe>.adst{background:#FFA921}
+.swipe:not(.sw)>.del,.swipe:not(.sw)>.adst{visibility:hidden}
+.swipe>.del.full~.adst>.dt{opacity:0;transition:opacity .12s ease}
+.swipe>.del>.dt,.swipe>.adst>.dt{position:absolute;right:0;top:0;height:100%;width:25%;display:flex;align-items:center;justify-content:center}.swipe>.del>.dt{width:20%}.swipe>.del>.dt>svg,.swipe>.adst>.dt>svg{position:relative;left:calc(-1*var(--ox,6px))}
+.swipe.sw>.habit,.swipe.sw>.del,.swipe.sw>.adst{will-change:transform,clip-path;transition:none}
+.swipe>.del.full>.dt{transform:translateX(calc(-200% + 1.5*var(--ox,6px))) scale(1.5);transition:transform .42s cubic-bezier(.32,.72,0,1)}/* soptunnan glider in i mitten */
 .swipe.gone{transition:transform .45s var(--ease-io),opacity .45s var(--ease-io)!important;opacity:0}
 .swipe.gone-l{transform:translateX(-112%)}.swipe.gone-r{transform:translateX(112%)}
 .bubble{position:fixed;z-index:60;display:grid;place-items:center;pointer-events:none;overflow:hidden;will-change:transform,opacity}
@@ -151,9 +155,7 @@ body{overflow-anchor:none}
 .swipe.arriving{opacity:0;transform:scale(.96)}
 .swipe.landed{transition:none!important;opacity:1;transform:none}
 .swipe.arrived{transition:opacity .28s var(--ease-out),transform .32s var(--ease-out)}
-.habit .ck,.del .ck{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1}
-.del .ck svg{width:38px;height:38px;animation:popin .3s var(--ease-out) .12s both}
-.del .ck path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .3s var(--ease-out) .2s forwards}
+.habit .ck{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:1}
 .habit .ck svg{width:40px;height:40px;animation:popin .3s var(--ease-out) both}
 .habit .ck path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .28s var(--ease-out) .1s forwards}
 .habit.clearing .dot,.habit.clearing .mid{opacity:0;transition:opacity .15s var(--ease-out)}
@@ -178,7 +180,6 @@ body{overflow-anchor:none}
 .arch .ai span{flex:1;min-width:0}
 .arch .ai small{font-size:calc(13*var(--fs));opacity:.8}
 .swipe>.habit{position:relative;touch-action:pan-y}
-.swipe>.habit.snap{transition:transform .32s var(--ease-out),background-color .18s ease}
 .swipe>.habit.out{transition:transform .2s var(--ease-out),opacity .2s var(--ease-out);transform:translateX(-110%)!important;opacity:0}
 .hbtn{display:flex;gap:8px;align-items:center}
 .rbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s1);color:var(--tx);font-size:calc(22*var(--fs));font-weight:700}
@@ -212,6 +213,26 @@ body{overflow-anchor:none}
 .tomh.open .tch{transform:rotate(90deg)}
 .tomh.anim .tch{animation:tchO .3s var(--ease-out) both}
 @keyframes tchO{from{transform:rotate(-90deg)}}
+/* Checkar i to-dos (v3.28, 02-steps.js). Glaset är ett eget lager (.tkg) som får rätt höjd varje bildruta, raden själv är genomskinlig */
+.swipe>.habit.tkr,.cm-card>.habit.tkr{display:block;padding:0;cursor:pointer;will-change:auto;clip-path:none!important}
+.swipe:not(.tom)>.habit.tkr:not(.done){background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.swipe.sw>.habit.tkr{will-change:transform}
+.swipe.lift>.habit.tkr .tkg,.cm-card .tkr .tkg{background:#17171D}
+.cm-card>.habit.tkr{background:none;box-shadow:none}
+.habit.tkr:active{transform:none}.habit.tkr:has(>.tkh:active,>.tkb:active){transform:scale(.985)}
+.tkg{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:var(--r3);overflow:hidden;overflow:clip;background:var(--s2);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.tkv{position:absolute;left:0;top:0;pointer-events:none}.tkc{stroke:rgba(245,244,247,.3)}
+.tkl{position:absolute;left:0;right:0;top:64px}
+.tks,.tka{display:block;width:100%;min-height:44px;padding:12px 20px 12px 68px;font-size:calc(16*var(--fs));font-weight:600;line-height:20px;text-align:left;color:var(--tx);overflow-wrap:anywhere}
+.tka{padding:0 20px 0 68px;cursor:text}
+.tks,.tks:active,.tkh,.tkh:active,.tkb,.tkb:active{transition:none;transform:none}
+.tki,.tki:focus-visible{height:44px;padding:0;background:none;border-radius:0;outline:none;font-size:calc(16*var(--fs));font-weight:600;caret-color:var(--green)}
+.tki::placeholder{color:var(--mu);opacity:1}
+.tkh{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:16px;text-align:left;border-radius:var(--r3)}
+.tkb{position:absolute;left:0;top:0;width:62px;height:100%;border-radius:var(--r3)}
+.cm-card.drow>.tks .tkv{left:12px}
+.cm-card.drow>.tks{position:relative;padding:12px 20px 12px 80px;opacity:1!important;transform:none!important;border-radius:14px}
+@media (prefers-reduced-transparency:reduce){.tkg{-webkit-backdrop-filter:none;backdrop-filter:none}}
 .swipe.tom>.habit{padding:12px 16px}
 .swipe.tom .dot{width:30px;height:30px;background:rgba(16,217,91,.1)}
 .swipe.tom .txt{color:var(--mu)}
@@ -365,7 +386,7 @@ body{overflow-anchor:none}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}}
 .hero.boot img{animation:settle 1.6s cubic-bezier(.23,1,.32,1) both}
 @keyframes settle{from{transform:scale(1.07);opacity:.75}}
-.hero.boot .hero-q{animation:rise .7s cubic-bezier(.23,1,.32,1) .35s both}
+.hero.boot .hwhy{animation:rise .7s cubic-bezier(.23,1,.32,1) .35s both}
 .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s cubic-bezier(.65,0,.35,1) .12s forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 /* Resans linje (v3.10): egen vektor ovanpå lystret, ritas fram med ett växande streck. Låg den i lystrets grupp
@@ -652,12 +673,6 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 .gsheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:520px;margin:0 auto;background:#16161B;border-radius:28px 28px 0 0;padding:10px 18px calc(28px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .gshh{display:block;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:0 auto 14px;cursor:pointer}
 .gsec{font-size:calc(15*var(--fs));font-weight:700;padding:14px 6px 0;color:var(--mu)}
-.gform{background:var(--bg);border-radius:var(--r2);padding:18px;animation:sheet .3s cubic-bezier(.23,1,.32,1) both}
-.gform h3{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.02em}
-.gform .fld{margin-top:14px;min-width:0}
-.gform .fld span{display:block;font-size:calc(13*var(--fs));font-weight:600;color:var(--mu);margin-bottom:6px}
-.gform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gform .acts{margin-top:18px}
 .gdel{display:block;width:100%;margin-top:10px;padding:12px;border-radius:var(--r2);color:var(--red);font-weight:700;font-size:calc(15*var(--fs))}
 .lad{background:var(--bg);border-radius:var(--r2);padding:18px 18px 8px}
 .lad h3{font-size:calc(22*var(--fs));font-weight:700;letter-spacing:-.02em}
@@ -920,7 +935,8 @@ button.wbig{padding:2px 8px;margin-left:-8px;border-radius:var(--r2);transition:
 /* v3.25: ringen med sin statusrad är en del, To-do är nästa. Pluset sitter mitt under rubriken, i en mild grå. */
 .rst .tts{justify-content:center;margin-top:10px}
 .today-h.tdh{flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-top:46px;padding:0 4px 6px;text-align:center}
-.tdh .rbtn{width:44px;height:44px;background:var(--s2);color:rgba(245,244,247,.72)}
+#remh{display:grid;place-items:center;padding:2px 0}
+#remh .rbtn{width:44px;height:44px;background:var(--s2);color:rgba(245,244,247,.72)}
 @media (max-height:740px){.today-h.tdh{margin-top:34px}}
 /* Luft mellan sektionerna (v3.10), som Apple: 12 px inom en sektion, 32 px mellan sektionerna
    (hjälten · ringen med To-do och Tomorrow · Your journey · Finances). Ekonomins luft ligger i rubriken. */
@@ -1333,7 +1349,7 @@ html .cfw .sum,html .cfbig,html .cfs b,html .cfr .cfd b,html .cfr .cfa,html .sta
 @keyframes cmLift{to{transform:scale(1.03)}}
 .cm-menu{position:fixed;width:250px;border-radius:var(--r2);overflow:hidden;background:rgba(40,40,48,.9);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
   box-shadow:0 22px 50px rgba(0,0,0,.5);animation:cmIn .32s cubic-bezier(.23,1,.32,1) both}
-.cm-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:51px;padding:0 16px;font-size:calc(17*var(--fs));font-weight:600;color:var(--tx);text-align:left}
+.cm-menu .wron,.cm-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:51px;padding:0 16px;font-size:calc(17*var(--fs));font-weight:600;color:var(--tx);text-align:left}
 .cm-menu button+button{box-shadow:inset 0 .5px 0 rgba(255,255,255,.1)}
 .cm-menu button:active{background:rgba(255,255,255,.08)}
 .cm-menu button.danger{color:#FF5B4A}
@@ -1355,10 +1371,10 @@ html .cfw .sum,html .cfbig,html .cfs b,html .cfr .cfd b,html .cfr .cfa,html .sta
 
 .smenu .cm-menu{padding:0;background:rgba(36,36,43,.94)}
 .smenu .smg+.smg{border-top:7px solid rgba(8,8,11,.55)}
-.smenu .cm-menu button{justify-content:flex-start;gap:13px;height:50px}
-.smenu .cm-menu button svg{flex:none;color:var(--tx);opacity:.92}
-.smenu .cm-menu button span{flex:1;min-width:0}
-.smenu .cm-menu button small{flex:none;font-size:calc(15*var(--fs));font-weight:600;color:var(--mu)}
+.smenu .cm-menu .wron,.smenu .cm-menu button{justify-content:flex-start;gap:13px;height:50px}
+.smenu .cm-menu .wron svg,.smenu .cm-menu button svg{flex:none;color:var(--tx);opacity:.92}
+.smenu .cm-menu .wron>span,.smenu .cm-menu button span{flex:1;min-width:0}
+.smenu .cm-menu .wron small,.smenu .cm-menu button small{flex:none;font-size:calc(15*var(--fs));font-weight:600;color:var(--mu)}
 .smenu .sver{padding:10px 16px 12px;font-size:calc(13*var(--fs));font-weight:600;color:var(--mu);border-top:7px solid rgba(8,8,11,.55)}
 .rsl{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
 .rsl .btn{justify-content:flex-start;text-align:left}
@@ -1533,8 +1549,6 @@ html.wkon .pager{z-index:2}
 #wk .ttl{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;height:100%;justify-content:center}
 #wk .ttl>b{font-weight:700;font-size:clamp(56px,18vw,84px);line-height:.95;letter-spacing:-.045em;color:#fff;text-align:center}
 #wk .ttl>div{flex:1 1 0;min-height:0;display:grid;place-items:center;width:100%}
-#wk .quote{width:min(340px,88vw);font-family:var(--ser);font-style:italic;font-size:clamp(30px,8.6vw,38px);line-height:1.1;color:#fff}
-#wk .quote small{display:block;margin-top:16px;font-family:var(--disp,system-ui);font-style:normal;font-weight:600;font-size:calc(15*var(--fs));color:rgba(255,255,255,.78)}
 #wk svg.cv,#wk svg.rg{width:min(340px,90vw);height:auto;overflow:visible}
 #wk svg text{font-family:inherit}
 #wk .pg4{width:min(340px,90vw);display:flex;flex-direction:column;gap:10px}
@@ -1652,12 +1666,6 @@ html.wkon .pager{z-index:2}
 .gv.gpb .gvh h2,.gv.gpb .gvh small{color:#fff;text-shadow:0 1px 2px rgba(120,70,0,.3)}
 .gv.gpb .gvh small{opacity:.9}
 .gv.gpb .gback{background:rgba(255,255,255,.24);color:#fff}
-.gv.gpb .gform{background:rgba(255,255,255,.16);border-radius:var(--r3);padding:16px;margin-top:18px}
-.gv.gpb .gform h3,.gv.gpb .gform .fld span{color:#fff}
-.gv.gpb .gform input{background:rgba(255,255,255,.26);color:#fff}
-.gv.gpb .gform input::placeholder{color:rgba(255,255,255,.7)}
-.gv.gpb .gform .btn:not(.fill){background:rgba(255,255,255,.22);color:#fff}
-.gv.gpb .gform .btn.fill{background:#fff!important;color:#C98612!important}
 .gv.gpb .gdel{color:#fff}
 
 /* v3.13 runda 7 */
@@ -1690,14 +1698,6 @@ html.wkon .pager{z-index:2}
 .pbadd{position:absolute;right:2px;top:9px;width:40px;height:40px;display:grid;place-items:center;margin:0;background:none;color:#fff;filter:drop-shadow(0 1px 2px rgba(120,70,0,.3))}
 .pbadd:active{transform:scale(.9)}
 .pbscr{position:fixed;inset:0;z-index:7;background:rgba(80,45,0,.25)}
-.pbsheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:520px;margin:0 auto;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));animation:rise .32s var(--ease-out) both}
-.gv.gpb .pbsheet .gform{margin:0;background:#FFF9EC;border-radius:28px;padding:18px;box-shadow:0 -8px 40px rgba(90,50,0,.3)}
-.gv.gpb .pbsheet .gform h3,.gv.gpb .pbsheet .gform .fld span{color:#5A4210}
-.gv.gpb .pbsheet .gform input{background:rgba(120,80,0,.08);color:#2A1E05}
-.gv.gpb .pbsheet .gform input::placeholder{color:rgba(90,60,10,.45)}
-.gv.gpb .pbsheet .gform .btn:not(.fill){background:rgba(120,80,0,.1);color:#5A4210}
-.gv.gpb .pbsheet .gform .btn.fill{background:#E9A91E!important;color:#fff!important}
-.gv.gpb .pbsheet .gdel{color:#C2410C}
 /* v3.14: iOS 26+ lägger en suddig, mörk toning över toppen av hemskärmsappar om inget fast element täcker toppen.
    Den här osynliga remsan (fast, full bredd, 11 px, med bakgrundsfärg men som inte målar något) gör att iOS i stället
    fyller statusfältet med appens svarta färg. Kräver att statusfältet inte är black-translucent. */
@@ -1952,12 +1952,18 @@ html.segmv .seg2 button.on{transition:color .18s ease}
 /* Flaggor i språkvalet */
 .flag{display:block;width:34px;height:23px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14)}.flag svg{display:block;width:100%;height:100%}
 .smenu .cm-menu button small .flag{display:inline-block;width:24px;height:16px;border-radius:4px;vertical-align:-2.5px;margin-right:8px}.smenu .cm-menu button small .flag svg{opacity:1}
-/* Ditt why överst i bilden */
-.hwhy{position:absolute;z-index:4;left:18px;right:18px;top:38px;min-height:44px;padding:6px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;color:#fff;font-size:calc(17*var(--fs));font-weight:700;line-height:1.25;text-shadow:0 1px 14px rgba(0,0,0,.6)}
-.hwhy small{font-size:calc(13*var(--fs));font-weight:700;color:rgba(255,255,255,.74)}
-.hwhy span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.hwhy.add{flex-direction:row;gap:6px;font-size:calc(15*var(--fs));color:rgba(255,255,255,.86)}
-.hero:has(>.qo) .hwhy{opacity:0;pointer-events:none}
+/* ---------- Dina senaste why som flytande glas (02-liquid.js, v3.27) ---------- */
+/* Dropparna ska inte likna skrivfältet (ägarens beslut 29 dec): de är bara så breda som texten, runda, och har samma typsnitt som ditt why i bilden */
+.liqs{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:12px;padding-bottom:12px}
+.liq{position:relative;max-width:100%;min-height:46px;padding:7px 24px 9px;border-radius:32px;color:#fff;font-family:var(--ser);font-style:italic;font-size:calc(22*var(--fs));line-height:1.12;letter-spacing:-.005em;text-align:center;box-shadow:0 5px 12px -6px rgba(0,0,0,.55);transition:scale .22s var(--ease-out)}
+.liq:active{scale:.97 .92}
+.liq canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+.liq:not(.clear){background:rgba(255,255,255,.12)}
+.liq.lng{font-size:calc(19*var(--fs))}
+.liq span{position:relative;display:-webkit-box;-webkit-line-clamp:3;padding:0 3px;text-wrap:balance;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-shadow:0 0 1px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.55)}
+/* Förklaringen och Done delar plats, så att inget flyttar sig när man börjar skriva */
+.qo:not(.qed) .qstage.whyq+.qnav{display:flex;visibility:hidden;opacity:0;transition:opacity .25s ease}.qo:not(.qed) .qstage.whyq.typed+.qnav{visibility:visible;opacity:1}
+.qo.inhero:not(.qed) .qstage.whyq .qwx{position:absolute;left:20px;right:20px;bottom:20px;min-height:50px;padding:0;margin:0 auto;display:grid;place-items:center;transition:opacity .2s ease}.qstage.whyq.typed .qwx{opacity:0}
 
 /* ---------- When? som en sol (v3.22) ---------- */
 .qsky,.qsky .sky,.qsky .sky i,.qsky .stars{position:absolute;inset:0}
@@ -1999,3 +2005,40 @@ html.segmv .seg2 button.on{transition:color .18s ease}
 @keyframes sambin{from{opacity:0}}
 .mesh{transition:opacity .6s ease}body:has(>.samb) .mesh{opacity:.25}
 .samb i{position:absolute;inset:0}
+/* Skriv direkt (v3.29): fältet har exakt samma mått som texten det ersätter, så inget rör sig när man börjar skriva */
+.wri,.wri:focus-visible{display:block;width:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;outline:none;resize:none;overflow:hidden;font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit;text-shadow:inherit;caret-color:#10D95B;-webkit-user-select:text;user-select:text;touch-action:auto;transition:height .18s var(--ease-out);-webkit-appearance:none;appearance:none}
+.wri::placeholder{color:var(--mu);opacity:1;-webkit-text-fill-color:currentColor}
+.done .wri,.wron.done .wri{caret-color:var(--bg)}
+.wron,.wron:active{cursor:text;-webkit-user-select:text;user-select:text}
+.habit.wron:active,.habit.tkr:has(>.tkh.wron:active){transform:none}
+.wrm{position:relative;display:inline-block;min-width:.6em}.wrm>i{visibility:hidden;font-style:normal;white-space:pre}.wrm>.wri{position:absolute;inset:0;width:calc(100% + 3px);text-align:left;white-space:nowrap}
+.hwhy.wron span{display:block;width:100%;overflow:visible}.hwhy .wri{text-wrap:balance}
+.hwhy .wri::placeholder{color:rgba(245,244,247,.6)}
+/* Ekonomin: rutan med dagen, namnet och beloppet skrivs direkt i raden */
+.cfr.wron{padding-right:6px}.cfr.wron .cfd{position:relative;box-shadow:inset 0 0 0 1.5px rgba(var(--acr,16,217,91),.45)}.cfr.wron .wri,.cfs.wron .wri,.wrl .wri{caret-color:var(--acc,#10D95B)}
+.cfr.wron .cfm b{overflow:visible}.cfr .cfd .wrm>.wri,.wrdy .wri{text-align:center;width:100%}.cfr .cfm small{overflow-wrap:anywhere}
+.wrd{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;min-width:0;font-size:16px;cursor:pointer}
+.cfx,.wrx,.salx{flex:none;width:34px;height:44px;display:grid;place-items:center;color:var(--mu)}.cfr.wron:not(:has(.cfx)){padding-right:14px}
+.cfs.wron span{font-size:inherit;color:inherit;font-weight:inherit}.cfs.wron>span:first-child{font-size:calc(13*var(--fs));font-weight:700}.cfs.wron small .wri{font-size:16px}.cfs .wrdy{color:var(--tx)}
+.wrdy .wrm{font-size:16px;line-height:20px;height:20px;margin:-6px 0;vertical-align:-1px;min-width:1.6em;text-align:center;border-bottom:1.5px solid rgba(var(--acr,16,217,91),.6)}
+.wrl{overflow:hidden}.cfs .wrl{margin:0 -4px}.wrlr{display:flex;align-items:center;gap:8px;height:48px;padding-left:4px}.cfs .wrl .wrlr{border-top:.5px solid rgba(255,255,255,.1)}.stcard .wrlr{border-top:.5px solid rgba(255,255,255,.1)}
+.cfs .wrlr span,.wrlr span{font-size:calc(17*var(--fs));font-weight:600;color:var(--tx);letter-spacing:0}.wrlr .wn{flex:1;min-width:0}.wrlr .wn.ro{color:var(--mu)}.wrlr .wv2{flex:none;font-variant-numeric:tabular-nums;font-weight:700}.wrlr.emp .wv2,.wrlr.emp .wv2 span{color:var(--mu)}
+.wrlr.emp .wrx{visibility:hidden}.wrli{padding-top:10px}.wrreset{display:block;margin:6px auto 0;padding:10px 16px;color:var(--mu);font-weight:700;font-size:calc(15*var(--fs))}
+.salq{position:relative;margin:0 0 14px;flex:none}.salq .cfr{background:rgba(16,217,91,.08);padding-right:40px}.salq .cfr.wron{padding-right:40px}.salq .salx{position:absolute;right:4px;top:50%;translate:0 -50%}.cfr .cfa.mu{color:var(--mu)}
+.cfr.wron .cfm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfs.wron b span,.cfr.wron .cfa span{letter-spacing:inherit;font:inherit}
+.cfx{overflow:hidden}
+.smenu .wrdy .wrm{min-width:0;border:0;font-size:inherit;line-height:inherit;height:auto;margin:0;vertical-align:baseline}.smenu .cm-menu .wron .wrdy{color:var(--tx)}.smenu .wri{font-size:16px}
+.exnm .wrm{vertical-align:bottom}.exnew .qset{opacity:.45}.gv .wri{caret-color:#3E7BFF}.gv.gpb .wri{caret-color:#fff}
+.exed{overflow:hidden;outline:none}.exed:focus-visible{outline:none}.exset{display:flex;align-items:center;gap:6px;height:52px;padding:0 14px 0 18px}.exset span{flex:1;font-weight:600;font-size:calc(17*var(--fs));color:var(--mu)}.exset b{min-width:30px;text-align:center;font-family:var(--round);font-size:calc(22*var(--fs));font-weight:700}
+.exset button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--tx)}.exdel{display:block;width:100%;height:48px;color:var(--red);font-weight:700;font-size:calc(15*var(--fs))}
+.exedw .exh{padding-right:60px}.mlname .exnm .wri{font-size:inherit}
+.podium .ped{transition:opacity .28s ease}.podium.editing .ped:not(.edit){opacity:.28}.podium .pedl{transition:opacity .28s ease}.podium.editing .ped:not(.edit) .pedl{opacity:.25}.ped.edit{z-index:4;cursor:default;-webkit-user-select:text;user-select:text}.ped.edit .pedl{max-width:none;width:max-content;min-width:100%}
+.ped.edit .pedl small{display:block;overflow:visible;font-size:max(16px,calc(12*var(--fs)*max(1,var(--z,1)*.85)))}.ped.edit .pedl b{font-size:max(22px,calc(24*var(--fs)*var(--z,1)))}.gv.gpb .wri::placeholder{color:rgba(255,255,255,.72);opacity:1}
+.ped.edit .colsh>span{opacity:0}.pedx{position:absolute;left:50%;top:14px;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;color:#C2410C}
+.ped.edit .colsh{position:relative}
+body.kbpad{padding-bottom:calc(56px + var(--kbp,0px))}.cfv.kbpad::after,.gv.kbpad::after{content:'';display:block;height:var(--kbp,0px)}
+/* To-do-raderna har inget suddfilter: bakom dem finns bara den jämna bakgrunden, så det syns ingen skillnad.
+   När filtret slogs av och på i svepet blinkade raden till, och i Safari fick texten på rader med checkar ett vitt sken */
+.swipe:not(.tom)>.habit:not(.done),.swipe>.habit.tkr .tkg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.swipe:not(.tom)>.habit:not(.done):not(.tkr){will-change:transform}/* eget lager även i vila, annars ritas texten om när svepet börjar */
