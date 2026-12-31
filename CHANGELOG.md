@@ -8,6 +8,9 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.36
+- **Tangentbordet i hemskärmsappen:** raden hamnade bakom tangentbordet. iOS uppger där en höjd som är en statusrad (59) för låg, och räknar från iOS 26 inte in listen med pilar och bock (58). Appen gled därför upp rätt och sedan ner igen när telefonen sa till. Nu rättas höjden (`kbFix`), även den som redan sparats, och gäller också rutor längst ner.
+
 ## v3.35
 - **Tangentbordet:** raden glider till sin plats direkt i trycket, även allra första gången, och ligger still innan man skrivit något. Appen har tangentbordets höjd för varje iPhone-storlek från början. Den riktiga höjden sparas sedan, för bokstäver och siffror var för sig, och några pixlars skillnad glider in mjukt.
 - **Rutor längst ner** glider upp samtidigt som tangentbordet i stället för att hoppa upp efteråt.

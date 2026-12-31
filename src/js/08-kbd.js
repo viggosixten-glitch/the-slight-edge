@@ -9,13 +9,24 @@ const kbVV=()=>window.visualViewport,kbOpen=()=>{const v=kbVV();return !!v&&inne
 const kbTouch=()=>window.matchMedia&&matchMedia('(pointer:coarse)').matches;
 const kbPhone=/iPhone|iPod/.test(navigator.userAgent);
 const kbNum=i=>!!i&&/^(numeric|decimal|tel)$/.test(i.inputMode||''),kbKey=i=>kbNum(i)?'edge:kbn':'edge:kb';
+/* iOS 26 och senare: Safaris list med pilar och bock svävar ovanför tangenterna och räknas inte in i höjden som telefonen uppger */
+const kb26=kbPhone&&!!window.CSS&&CSS.supports('animation-timeline:scroll()'),KB_BAR=58;
+const kbHome=()=>navigator.standalone===true||!!window.matchMedia&&matchMedia('(display-mode:standalone)').matches;
 /* Höjden från start (v3.35), stående iPhone: tangentbordet med förslagsraden (iOS 26–27: 328 och 347, äldre iOS: 336 och 346, med hemknapp 260 och 271)
-   plus Safaris egen list ovanför (45). Sifferknapparna saknar förslagsraden */
+   plus Safaris list ovanför (58 från iOS 26, uppmätt på ägarens iPhone, annars 45). Sifferknapparna saknar förslagsraden */
 function kbStd(i){if(!kbPhone||innerWidth>innerHeight)return 0;const w=Math.min(screen.width,screen.height),h=Math.max(screen.width,screen.height),n=kbNum(i);
+  if(kb26)return h<=736?(w>=414?(n?284:329):(n?274:318)):w>=414?(n?378:405):(n?359:386);
   return h<=736?(w>=414?(n?271:316):(n?261:305)):w>=414?(n?356:392):(n?342:378)}
-const kbLast=(i=KB.i)=>{try{return +localStorage.getItem(kbKey(i))||kbStd(i)}catch(e){return kbStd(i)}};
+/* Rättar höjden som telefonen uppger (v3.36). I hemskärmsappen börjar sidan under statusraden, men iOS räknar den synliga höjden från skärmens
+   överkant, så höjden blir en statusrad för låg (242 i stället för 301). Ett tangentbord är aldrig så lågt, därför rättas bara omöjliga värden.
+   Sedan läggs Safaris list till om den saknas. En redan rättad höjd ändras inte */
+function kbFix(r){if(!kbPhone||r<=80||innerWidth>innerHeight)return r;const w=Math.min(screen.width,screen.height),sh=Math.max(screen.width,screen.height),old=sh<=736,o=sh-innerHeight;
+  if(kbHome()&&o>=20&&o<=80&&r<(old?212:290))r+=o;
+  if(kb26&&r<(old?262:w>=414?356:340))r+=KB_BAR;return r}
+const kbRaw=()=>{const v=kbVV();return v?Math.round(innerHeight-v.height):0};
+const kbLast=(i=KB.i)=>{try{return kbFix(+localStorage.getItem(kbKey(i))||0)||kbStd(i)}catch(e){return kbStd(i)}};
 /* Tangentbordets överkant. 0 = det är inte uppe och väntas inte upp */
-function kbTop(){const v=kbVV();if(!v)return 0;if(kbOpen())return v.offsetTop+v.height;
+function kbTop(){const v=kbVV();if(!v)return 0;if(kbOpen())return v.offsetTop+innerHeight-kbFix(kbRaw());
   const h=kbLast();return h&&!KB.no&&kbTouch()&&h<innerHeight*.7?innerHeight-h:0}
 /* Frågorna, arken och guiden ligger redan ovanför tangentbordet */
 const kbSkip=i=>!i.matches||!i.matches('input:not([type=date]):not([type=file]):not([type=checkbox]):not([type=range]),textarea')||i.readOnly||!!i.closest('.bso,.bs,.qo,#wk');
@@ -70,10 +81,10 @@ document.addEventListener('touchend',e=>{const q=kbTap;kbTap=null;if(!q||!e.canc
   e.preventDefault();try{q.i.focus({preventScroll:true});q.i.setSelectionRange(q.i.value.length,q.i.value.length)}catch(_){}},{passive:false});
 (function(){const vv=kbVV();if(!vv)return;let was=false;
   /* Om tangentbordet är uppe avgörs bara av dess höjd. Att man panorerar skärmen (offsetTop) får aldrig räknas som att det öppnas eller stängs. */
-  const upd=()=>{const open=kbOpen(),kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));
+  const upd=()=>{const open=kbOpen(),h=kbFix(kbRaw()),kb=Math.max(0,Math.round(h-vv.offsetTop));
     const a=document.activeElement;if(open||!(kbPhone&&KV.to&&kbField(a)&&a.closest('.bs,.qo')))kbVar(open?kb:0,open&&was);
     if(open!==was)quiet(900);
-    if(open){KB.no=false;clearTimeout(KB.w);const h=Math.round(innerHeight-vv.height);if(innerWidth<innerHeight&&kbField(a)&&h!==kbLast(a)){try{localStorage.setItem(kbKey(a),h)}catch(e){}}
+    if(open){KB.no=false;clearTimeout(KB.w);if(innerWidth<innerHeight&&kbField(a)&&h!==kbLast(a)){try{localStorage.setItem(kbKey(a),h)}catch(e){}}
       if(KB.on&&!KB.back&&!KB.free)kbRun()}
     was=open};
   vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);setTimeout(upd,0)})();
