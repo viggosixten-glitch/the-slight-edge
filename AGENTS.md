@@ -144,7 +144,8 @@ GitHub Actions (`.github/workflows/test.yml`, "Tester") kör check, enhetstester
 ### Tangentbord
 - **Raden man skriver i glider alltid mjukt till precis ovanför tangentbordet (12 px)** och sidan går tillbaka när man är klar (ägaren 29 dec, v3.30). Allt sköts av `08-kbd.js`, lägg aldrig till egen `scrollIntoView`. Drar man själv i sidan släpper appen. iOS säger till först när tangentbordet är uppe, därför har appen höjden för varje iPhone-storlek från början (`kbStd`), sparar sedan den riktiga (`edge:kb`, siffror `edge:kbn`) och börjar i samma tryck, innan man skrivit något (v3.35). `interactive-widget` ska vara `resizes-visual`. Rutor längst ner använder `--kb`, som glider med samma fjäder (`kbVar`).
 - Nya fält fokuseras med `focus({preventScroll:true})`. Frågorna, arken och guiden har egen placering och rörs inte.
-- Om tangentbordet är uppe avgörs bara av `innerHeight − visualViewport.height`. **Använd aldrig det talet som höjd**, gå via `kbFix` (v3.36): i hemskärmsappen är det en statusrad för lågt, och från iOS 26 saknas Safaris list (58). Uppmätt på ägarens iPhone (393×852, sidan 793 hög från y=59): iOS uppger 242, tangenterna är 301, med listen 359.
+- **På iPhone står raden ALLTID på samma inbyggda höjd, innan man skrivit något** (ägaren 31 dec, v3.37: innanför y 133–492 på en skärm som är 852 hög). `kbStd` gäller, telefonens värde (via `kbFix`) får bara lyfta mer, aldrig sänka. Lita aldrig på `visualViewport` som höjd: i hemskärmsappen är den en statusrad för låg och från iOS 26 saknas Safaris list (58). Uppmätt på ägarens iPhone (393×852, sidan 793 hög från y=59): iOS uppger 242, tangenterna är 301, med listen 359.
+- Om tangentbordet är uppe avgörs bara av `innerHeight − visualViewport.height`.
 - Inget fast överlägg (dimning, ring, panel) får synas medan man skriver.
 
 ### Inget får röra sig i sidled
