@@ -68,14 +68,17 @@ const hem=(hojd,topp=0,extra='')=>`Object.defineProperty(navigator,'standalone',
 const MAC="Object.defineProperty(navigator,'vendor',{get:()=>'Apple Computer, Inc.'});Object.defineProperty(navigator,'maxTouchPoints',{get:()=>5});";
 for(const [namn,mock,ua,ls] of [
   ['telefonen uppger 242 (en statusrad för lite)',hem(551),HEMUA,{'edge:kb':'242'}],
-  ['telefonen uppger 301 och en förskjutning som inte finns',hem(492,59),HEMUA,{}],
+  ['telefonen uppger en förskjutning på 117 som redan är inräknad (det som hände på ägarens iPhone i v3.35–v3.37)',hem(434,117),HEMUA,{'edge:kb':'359'}],
+  ['förskjutningen växer och hoppar medan tangentbordet kommer upp',hem(434,'(60+Math.round(60*Math.abs(Math.sin(performance.now()/90))))'),HEMUA,{}],
   ['telefonen säger aldrig till',hem('null'),HEMUA,{}],
   ['telefonen utger sig för att vara en Mac',hem(551,0,MAC),MACUA,{}]])
-test('hemskärmsappen, alltid på samma höjd innan man skrivit: '+namn+' (v3.37)',async()=>{
+test('hemskärmsappen, alltid på samma höjd innan man skrivit: '+namn+' (v3.38)',async()=>{
   const {ctx,p,errors}=await start({mock,ua,size:[393,793],scr:[393,852],ls});
   const T=await follow(p,"document.querySelector('#remh .rbtn').click()",1700);
   const b=T.filter(x=>x[0]<590).at(-1);assert.ok(Math.abs(b[1]-395)<8,'framme före beskedet: '+b);
   for(const x of T.filter(x=>x[0]>600))assert.ok(x[1]<404&&x[1]>390,'ligger still: '+x);assert.ok(Math.abs(T.at(-1)[1]-395)<1.5,'slutläge: '+T.at(-1));
+  /* En enda mjuk rörelse: raden vänder aldrig ("ska inte va studsigt, det ska va mjuk slide") */
+  let min=1e9;for(const x of T){assert.ok(x[1]<min+1,'vänder: '+x+' efter '+min);min=Math.min(min,x[1])}
   /* iOS flyttar sidan själv: raden glider tillbaka */
   await p.evaluate(()=>scrollBy(0,-130));await p.waitForTimeout(1300);assert.ok(Math.abs(await bot(p)-395)<1.5,'tillbaka efter att iOS flyttat sidan');
   /* Drar man själv släpper appen, men raden kommer tillbaka när man skriver */
@@ -86,7 +89,7 @@ test('hemskärmsappen, alltid på samma höjd innan man skrivit: '+namn+' (v3.37
   assert.equal(await p.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kb'))),386);
   assert.deepEqual(errors,[]);await ctx.close()});
 
-test('ett högre tangentbord lyfter raden mer, och dator och Android är oförändrade (v3.37)',async()=>{
+test('ett högre tangentbord lyfter raden mer, och dator och Android är oförändrade (v3.38)',async()=>{
   const A=await start({mock:hem(393),ua:HEMUA,size:[393,793],scr:[393,852]});await A.p.evaluate(()=>document.querySelector('#remh .rbtn').click());await A.p.waitForTimeout(1900);
   assert.ok(Math.abs(await bot(A.p)-381)<1.5,'400 högt: '+await bot(A.p));await A.ctx.close();
   const C=await start();assert.deepEqual(await C.p.evaluate(()=>[242,301,380].map(kbFix)),[242,301,380]);await C.ctx.close()});

@@ -8,6 +8,9 @@ Versionen står i appen (Settings, längst ner) och i `APP_V` i `src/js/01-core.
 3. `npm run release` bygger och kör kontroll, enhetstester och röktester. Allt ska vara grönt.
 4. Commit `vX: …` och push. GitHub Actions kör samma tester igen.
 
+## v3.38
+- **Tangentbordet på iPhone:** raden gled upp och sedan ner igen. iOS uppger en förskjutning (`visualViewport.offsetTop`) som redan är inräknad i radernas läge, så appen räknade den två gånger, och i v3.37 kunde den hoppa mellan två lägen. Förskjutningen används inte längre på iPhone: radens plats i dokumentet räknas mot sidans scroll och den inbyggda höjden. Det blir en enda mjuk glidning som aldrig vänder.
+
 ## v3.37
 - **Raden man skriver i stannar alltid på samma höjd på iPhone**, tydligt ovanför Safaris list, i samma stund som man trycker och innan man skrivit något. Höjden är inbyggd per iPhone-storlek. Det telefonen uppger får bara lyfta raden högre, aldrig sänka den. Flyttar iOS sidan själv glider raden tillbaka, och har man dragit bort den kommer den tillbaka när man skriver. Fungerar även när telefonen utger sig för att vara en Mac.
 
